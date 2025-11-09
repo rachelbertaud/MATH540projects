@@ -127,13 +127,30 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 
 	// ===============YOUR CODE BEGINS HERE============================================
 	// initialize the simulation of interest
-
+	sim *newSim = (sim *)malloc(sizeof(sim));
+	if(newSim == NULL){  
+		printf("WARNING: newSim is NULL. \n");
+		flag = flag + 1;
+	} 
+	flag += initSim(newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
+	
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
-
+	checkPtTime *timeCheck = (checkPtTime *)malloc(sizeof(checkPtTime));
+	if(timeCheck == NULL){  
+		printf("WARNING: TimeCheck is NULL. \n");
+		flag = flag + 1;
+	} 
+	flag += initCheckPtTime(timeCheck, thisSuite->thisMaterial, newSim, 0);
+	
 	// checkPtTime that will not record any time snapshots
-
-
+	checkPtSpace *spaceCheck = (checkPtSpace *)malloc(sizeof(checkPtSpace));
+	if(spaceCheck == NULL){  
+		printf("WARNING: spaceCheck is NULL. \n");
+		flag = flag + 1;
+	} 
+	flag += initCheckPtSpace(spaceCheck, thisSuite->thisMaterial, newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
+		
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
 
 	// =============YOUR CODE ENDS HERE===================================================	
