@@ -72,10 +72,10 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 	for(i=0; i<nBdryVals; ++i){
 		float bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
 		for(j=0; j<(thisSuite->nSrcX); j++){
-			unsigned int srcIdxX = // ****fill in here****
+			unsigned int srcIdxX = minSrcIdxX + j; // ****fill in here****
 			for(k=0; k<nSrcTemps; ++k){
 				// calculate source temperature initially
-				float temp = // ****fill in here*****
+				float temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
 				// fill bdryVal, srcIdxX and srcTemp arrays
 				thisSuite->bdryVal[index] = bdry;
 				thisSuite->srcIdxX[index] = srcIdxX;
