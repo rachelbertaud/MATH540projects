@@ -136,23 +136,23 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
-	checkPtTime *timeCheck = (checkPtTime *)malloc(sizeof(checkPtTime));
-	if(timeCheck == NULL){  
-		printf("WARNING: TimeCheck is NULL. \n");
+	checkPtTime *placeholder = (checkPtTime *)malloc(sizeof(checkPtTime));
+	if(placeholder == NULL){  
+		printf("WARNING: placeholder is NULL. \n");
 		flag = flag + 1;
 	} 
-	flag += initCheckPtTime(timeCheck, thisSuite->thisMaterial, newSim, 0);
+	flag += initCheckPtTime(placeholder, thisSuite->thisMaterial, newSim, 0);
 	
 	// checkPtTime that will not record any time snapshots
-	checkPtSpace *spaceCheck = (checkPtSpace *)malloc(sizeof(checkPtSpace));
-	if(spaceCheck == NULL){  
-		printf("WARNING: spaceCheck is NULL. \n");
+	checkPtSpace *timeSeries = (checkPtSpace *)malloc(sizeof(checkPtSpace));
+	if(timeSeries == NULL){  
+		printf("WARNING: timeSeries is NULL. \n");
 		flag = flag + 1;
 	} 
-	flag += initCheckPtSpace(spaceCheck, thisSuite->thisMaterial, newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
+	flag += initCheckPtSpace(timeSeries, thisSuite->thisMaterial, newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
 		
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
-	flag += runSim(newSim, thisSuite->nSteps, 0, timeCheck, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], thisSuite->xIDHist, thisSuite->yIDHist, spaceCheck);
+	flag += runSim(newSim, thisSuite->nSteps, 0, placeholder, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], thisSuite->xIDHist, thisSuite->yIDHist, timeSeries);
 	// =============YOUR CODE ENDS HERE===================================================	
 
 	// generate filename based on testNumber
@@ -162,7 +162,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	
 	// =================================YOUR CODE BEGINS HERE=============================
 	// write the time series to file
-	writeTimeSnapsToFile(timeCheck, filename);
+	writeTimeSnapsToFile(placeholder, filename);
 	// =================YOUR CODE ENDS HERE=============================================
 
 
@@ -187,7 +187,16 @@ int runSuiteStatic(suite *thisSuite, int verbose){
 	// actually run the suite of all tests in parallel
 	int testNumber, thisFlag; 
 // ==================YOUR CODE BEGINS HERE================================
+	#pragma omp parallel for private(thisFlag) schedule(static) reduction(+:flag)
+	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 0);
+		flag += thisFlag;
 
+		if (verbose == 1) {
+			int threadNum = omp_get_thread_num();
+			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
+		}
+	}
  
 // ====================YOUR CODE ENDS HERE=================================	
 	return flag;
@@ -201,7 +210,16 @@ int runSuiteDynamic(suite *thisSuite, int verbose){
 	// actually run the suite of all tests in parallel
 	int testNumber, thisFlag;
 // ==================YOUR CODE BEGINS HERE================================
+	#pragma omp parallel for private(thisFlag) schedule(dynamic) reduction(+:flag)
+	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 1);
+		flag += thisFlag;
 
+		if (verbose == 1) {
+			int threadNum = omp_get_thread_num();
+			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
+		}
+	}
  
 // ====================YOUR CODE ENDS HERE=================================	
 	return flag;
@@ -216,7 +234,16 @@ int runSuiteGuided(suite *thisSuite, int verbose){
 	// actually run the suite of all tests in parallel
 	int testNumber, thisFlag;
 // ==================YOUR CODE BEGINS HERE================================
+	#pragma omp parallel for private(thisFlag) schedule(guided) reduction(+:flag)
+	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 2);
+		flag += thisFlag;
 
+		if (verbose == 1) {
+			int threadNum = omp_get_thread_num();
+			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
+		}
+	}
 
 // ====================YOUR CODE ENDS HERE=================================	
 	return flag;
