@@ -152,7 +152,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	flag += initCheckPtSpace(spaceCheck, thisSuite->thisMaterial, newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
 		
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
-
+	flag += runSim(newSim, thisSuite->nSteps, 0, timeCheck, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], thisSuite->xIDHist, thisSuite->yIDHist, spaceCheck);
 	// =============YOUR CODE ENDS HERE===================================================	
 
 	// generate filename based on testNumber
