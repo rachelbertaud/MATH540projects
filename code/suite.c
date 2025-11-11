@@ -70,12 +70,20 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 	int i,j,k;
 	int index = 0;
 	for(i=0; i<nBdryVals; ++i){
-		float bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
+		if (nBdryVals == 1) {
+			float bdry = minBdryVal;
+		} else {
+			float bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
+		}
 		for(j=0; j<(thisSuite->nSrcX); j++){
 			unsigned int srcIdxX = minSrcIdxX + j; // ****fill in here****
 			for(k=0; k<nSrcTemps; ++k){
 				// calculate source temperature initially
-				float temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
+				if (nSrcTemps == 1) {
+					float temp = minSrcTemp;
+				} else {
+					float temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
+				}
 				// fill bdryVal, srcIdxX and srcTemp arrays
 				thisSuite->bdryVal[index] = bdry;
 				thisSuite->srcIdxX[index] = srcIdxX;
@@ -127,32 +135,20 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 
 	// ===============YOUR CODE BEGINS HERE============================================
 	// initialize the simulation of interest
-	sim *newSim = (sim *)malloc(sizeof(sim));
-	if(newSim == NULL){  
-		printf("WARNING: newSim is NULL. \n");
-		flag = flag + 1;
-	} 
-	flag += initSim(newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
+	sim newSim;
+	flag += initSim(&newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
 	
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
-	checkPtTime *placeholder = (checkPtTime *)malloc(sizeof(checkPtTime));
-	if(placeholder == NULL){  
-		printf("WARNING: placeholder is NULL. \n");
-		flag = flag + 1;
-	} 
-	flag += initCheckPtTime(placeholder, thisSuite->thisMaterial, newSim, 0);
+	checkPtTime placeholder;
+	flag += initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, 0);
 	
 	// checkPtTime that will not record any time snapshots
-	checkPtSpace *timeSeries = (checkPtSpace *)malloc(sizeof(checkPtSpace));
-	if(timeSeries == NULL){  
-		printf("WARNING: timeSeries is NULL. \n");
-		flag = flag + 1;
-	} 
-	flag += initCheckPtSpace(timeSeries, thisSuite->thisMaterial, newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
+	checkPtSpace timeSeries;
+	flag += initCheckPtSpace(&timeSeries, thisSuite->thisMaterial, &newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
 		
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
-	flag += runSim(newSim, thisSuite->nSteps, 0, placeholder, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], thisSuite->xIDHist, thisSuite->yIDHist, timeSeries);
+	flag += runSim(&newSim, thisSuite->nSteps, 0, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
 	// =============YOUR CODE ENDS HERE===================================================	
 
 	// generate filename based on testNumber
@@ -162,7 +158,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	
 	// =================================YOUR CODE BEGINS HERE=============================
 	// write the time series to file
-	writeTimeSnapsToFile(placeholder, filename);
+	writeTimeSnapsToFile(&placeholder, filename);
 	// =================YOUR CODE ENDS HERE=============================================
 
 
@@ -189,7 +185,7 @@ int runSuiteStatic(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(static) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 0);
+		thisFlag = wholeSimulation(thisSuite, testNumber, thisSuite->meanTemp[testNumber], thisSuite->maxTemp[testNumber], 0);
 		flag += thisFlag;
 
 		if (verbose == 1) {
@@ -212,7 +208,7 @@ int runSuiteDynamic(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(dynamic) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 1);
+		thisFlag = wholeSimulation(thisSuite, testNumber, thisSuite->meanTemp[testNumber], thisSuite->maxTemp[testNumber], 1);
 		flag += thisFlag;
 
 		if (verbose == 1) {
@@ -236,7 +232,7 @@ int runSuiteGuided(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(guided) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 2);
+		thisFlag = wholeSimulation(thisSuite, testNumber, thisSuite->meanTemp[testNumber], thisSuite->maxTemp[testNumber], 2);
 		flag += thisFlag;
 
 		if (verbose == 1) {
