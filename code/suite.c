@@ -70,19 +70,21 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 	int i,j,k;
 	int index = 0;
 	for(i=0; i<nBdryVals; ++i){
+		float bdry;
 		if (nBdryVals == 1) {
-			float bdry = minBdryVal;
+			bdry = minBdryVal;
 		} else {
-			float bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
+			bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
 		}
 		for(j=0; j<(thisSuite->nSrcX); j++){
 			unsigned int srcIdxX = minSrcIdxX + j; // ****fill in here****
 			for(k=0; k<nSrcTemps; ++k){
 				// calculate source temperature initially
+				float temp;
 				if (nSrcTemps == 1) {
-					float temp = minSrcTemp;
+					temp = minSrcTemp;
 				} else {
-					float temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
+					temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
 				}
 				// fill bdryVal, srcIdxX and srcTemp arrays
 				thisSuite->bdryVal[index] = bdry;
@@ -158,7 +160,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	
 	// =================================YOUR CODE BEGINS HERE=============================
 	// write the time series to file
-	writeTimeSnapsToFile(&placeholder, filename);
+	writeTimeSnapsToFile(&timeSeries, filename);
 	// =================YOUR CODE ENDS HERE=============================================
 
 
@@ -167,7 +169,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	initState = NULL;
 	
 	// cleanup thisSim
-	flag += cleanupSim(&thisSim);
+	flag += cleanupSim(&newSim);
 
 	// cleanup the checkPtSpace and checkPtTime
 	flag += cleanupCheckPtTime(&placeholder);
@@ -185,7 +187,7 @@ int runSuiteStatic(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(static) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, thisSuite->meanTemp[testNumber], thisSuite->maxTemp[testNumber], 0);
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 0);
 		flag += thisFlag;
 
 		if (verbose == 1) {
@@ -208,7 +210,7 @@ int runSuiteDynamic(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(dynamic) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, thisSuite->meanTemp[testNumber], thisSuite->maxTemp[testNumber], 1);
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 1);
 		flag += thisFlag;
 
 		if (verbose == 1) {
@@ -232,7 +234,7 @@ int runSuiteGuided(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(guided) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, thisSuite->meanTemp[testNumber], thisSuite->maxTemp[testNumber], 2);
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 2);
 		flag += thisFlag;
 
 		if (verbose == 1) {
