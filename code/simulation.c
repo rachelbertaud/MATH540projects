@@ -160,9 +160,20 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 	flag += recordStateHist(thisPt); // always record 0th time step at point of interest
 	// =================YOUR CODE STARTS HERE==========================
 	// compare all points to max value and update
-
+	int i,j;
+    for (i=0; i<((thisSim->thisMaterial)->Nx); i++) {
+		for (j=0; j<((thisSim->thisMaterial)->Ny); j++) {
+			if(thisSim->currentState[i,j] > maxVal){
+				maxVal = thisSim->currentState[i,j];
+			}
+		}
+	};
 	// add all points to mean value
-
+	for (i=0; i<((thisSim->thisMaterial)->Nx); i++) {
+		for (j=0; j<((thisSim->thisMaterial)->Ny); j++) {
+			mean += thisSim->currentState[i,j];
+		}
+	};
 	// ==============END OF YOUR CODE===========================
 
 	// actually start iterating through time steps
