@@ -28,7 +28,10 @@ nSims = len(relevantFiles)
 times = np.zeros(nTimeSteps,dtype=np.float32)
 for i in range(nSims):
     # ------------YOUR CODE HERE for each time step--------------
-
-
+    plt.plot(times,)
 # ---------your code here to set labels, title, and save fig
+plt.title("Title")
+plt.xlabel("")
+plt.ylabel("")
+plt.savefig(figName)
 
