@@ -1,7 +1,10 @@
 #!/bin/bash
 #SBATCH -A math440_fall2025_eileenrmartin
 #SBATCH -p student
-#-----------missing stuff here---------------
+#SBATCH -p student
+#SBATCH -t 00:10:00
+#SBATCH --n_tasks_per_node=32
+#SBATCH -N 1
 
 
 # In this file you will write your weak scalability test that increases the number of
@@ -13,8 +16,11 @@
 echo "Running guided weak scaling test"
 
 #Record the node that we ran on
-#-----------missing stuff here---------------
+echo "Job ran on: $SLURM_NODELIST"
 
+#Purge modules then load gcc default version
+module purge 
+module load mpi/openmpi/gcc
 
 #Build.
 make buildPointSim
@@ -27,7 +33,7 @@ for nthr in 1 2 4 8 16 32; do
   echo "---------------------------------------------"
   echo "Run pointSim with $OMP_NUM_THREADS threads"
   ntemp=$(( $nthr * $ntempperthread ))
-  # ----------missing call to run code---------
+  ./pointSim 4*$nthr 3 2
   echo "---------------------------------------------"
 done
 echo "$( date ): End loop"
