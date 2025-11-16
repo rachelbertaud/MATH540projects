@@ -73,7 +73,8 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 		float bdry;
 		if (nBdryVals == 1) {
 			bdry = minBdryVal;
-		} else {
+		} 
+		else {
 			bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
 		}
 		for(j=0; j<(thisSuite->nSrcX); j++){
@@ -83,7 +84,8 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 				float temp;
 				if (nSrcTemps == 1) {
 					temp = minSrcTemp;
-				} else {
+				} 
+				else {
 					temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
 				}
 				// fill bdryVal, srcIdxX and srcTemp arrays
