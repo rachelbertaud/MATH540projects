@@ -162,7 +162,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	
 	// =================================YOUR CODE BEGINS HERE=============================
 	// write the time series to file
-	writeTimeSnapsToFile(&timeSeries, filename);
+	writeTimeSnapsToFile(&placeholder, filename);
 	// =================YOUR CODE ENDS HERE=============================================
 
 

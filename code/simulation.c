@@ -147,7 +147,7 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 	}
 	// ================YOUR CODE STARTS HERE================================
 	// do the initialization of the checkpointing struct for time series at xID, yID
-	flag += initCheckPtSpace(thisPt, thisSuite->thisMaterial, thisSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
+	flag += initCheckPtSpace(thisPt, thisSim->thisMaterial, thisSim, stepsPerCheckPt, xID, yID);
 
 	// ===============END OF YOUR CODE================================
 
