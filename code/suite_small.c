@@ -98,3 +98,14 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 			}
 		}
 	}	
+	// allocate arrays to track mean and max temperratures (one value in each array per simulation)
+	thisSuite->meanTemp = (float *)malloc((thisSuite->nSims) * sizeof(float));
+	thisSuite->maxTemp = (float *)malloc((thisSuite->nSims) * sizeof(float));
+	if((thisSuite->maxTemp == NULL) || (thisSuite->meanTemp == NULL)){
+		printf("WARNING: bad allocation for suite meanTemp or maxTemp arrays\n");
+		flag++;
+	}
+	
+	return flag;
+};
+ 
