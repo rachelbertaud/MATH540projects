@@ -84,7 +84,7 @@ int suite_int(){
 		}
 	
        
-		if( thisSuite.srcIdxY != srcidxY)){
+		if( thisSuite.srcIdxY != srcidxY){
 		     printf("ERROR in src index y initialization \n");
 	    } 
 
