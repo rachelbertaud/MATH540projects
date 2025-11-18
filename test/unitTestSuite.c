@@ -40,19 +40,19 @@ int suite_int(){
         int minSrcIdxX = 0; 
         int maxSrcIdxX = 2;
   
-	
+		double tolerance = 1e-5
 	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
 	    if(thisSuite.nSteps != nSteps){
 	     printf("ERROR in number of steps initialization \n");
         } 
 
-	    if( abs(thisSuite.minBdryVal - minBdryval) > (5*10^(-3))){
-	     printf("ERROR in min. boundary value initialization: %f \n", abs(thisSuite.minBdryVal - minBdryval) );
+	    if( fabs(thisSuite.minBdryVal - minBdryval) > tolerance){
+	     printf("ERROR in min. boundary value initialization: %.10f \n", abs(thisSuite.minBdryVal - minBdryval) );
         } 
 
-		if( abs(thisSuite.maxBdryVal - maxBdryval) > (5*10^(-3))){
-	     printf("ERROR in max. boundary value initialization: %f \n", abs(thisSuite.maxBdryVal - maxBdryval) );
+		if( fabs(thisSuite.maxBdryVal - maxBdryval) > tolerance){
+	     printf("ERROR in max. boundary value initialization: %.10f \n", abs(thisSuite.maxBdryVal - maxBdryval) );
         } 
 
 		if( thisSuite.minSrcIdxX != minSrcIdxX){
@@ -63,12 +63,12 @@ int suite_int(){
 			printf("ERROR in max src index x initialization \n");
 		} 
 	
-	 	if( abs(thisSuite.minSrcTemp - minSrcTemp) > (5*10^(-3))){
-	     printf("ERROR in min. source temp initialization: %f \n", abs(thisSuite.minSrcTemp - minSrcTemp) );
+	 	if( fabs(thisSuite.minSrcTemp - minSrcTemp) > tolerance){
+	     printf("ERROR in min. source temp initialization: %.10f \n", abs(thisSuite.minSrcTemp - minSrcTemp) );
         } 
 
-	   if( abs(thisSuite.maxSrcTemp - maxSrcTemp) > (5*10^(-3))){
-	     printf("ERROR in max. source temp initialization: %f \n", abs(thisSuite.maxSrcTemp - maxSrcTemp));
+	   if( fabs(thisSuite.maxSrcTemp - maxSrcTemp) > tolerance){
+	     printf("ERROR in max. source temp initialization: %.10f \n", abs(thisSuite.maxSrcTemp - maxSrcTemp));
         } 
 
 		if( thisSuite.nSrcTemps != nsrctemp){
@@ -79,8 +79,8 @@ int suite_int(){
          printf("ERROR in num. boundary value initialization \n");
 		}
 
-		if( abs(thisSuite.dt - dt) > (5*10^(-3)) ){
-         printf("ERROR in dt initialization: %f \n", abs(thisSuite.dt - dt) > (5*10^(-3)));
+		if( fabs(thisSuite.dt - dt) > tolerance ){
+         printf("ERROR in dt initialization: %.10f \n", fabs(thisSuite.dt - dt) > (5*10^(-3)));
 		}
 	
        
