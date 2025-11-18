@@ -132,7 +132,7 @@ int suite_valueChecks(){
 
 	int i = 0;
 	while (i < thisSuite.nSims) {
-		printf("combination (bdryval, srcIdx, srcTemp: %f, %f, %f", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
+		printf("combination (bdryval, srcIdx, srcTemp: %f, %f, %f \n", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
 		i +=1;
 	}
 
