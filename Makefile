@@ -12,7 +12,7 @@ oldTest:
 
 newTest:
 	# ****your commands (2 lines) here to build and run your new unit tests*****
-	gcc test/unitTestSuite.c code/material.c code/suite.c -o obj/SuiteTest -lm
+	gcc test/unitTestSuite.c  code/material.c code/bruh.c  -o obj/SuiteTest -lm
 	./obj/SuiteTest
 
 test:

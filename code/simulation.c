@@ -164,11 +164,11 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
     for (i=0; i<((thisSim->thisMaterial)->Nx); i++) {
 		for (j=0; j<((thisSim->thisMaterial)->Ny); j++) {
 			// compare all points to max value and update
-			if(thisSim->currentState[i,j] > maxVal){
-				maxVal = thisSim->currentState[i,j];
+			if((thisSim->currentState)[i,j] > maxVal){
+				maxVal = (thisSim->currentState)[i,j];
 			}
 			// add all points to mean value
-			meanVal += thisSim->currentState[i,j];
+			meanVal += (thisSim->currentState)[i,j];
 		}
 	}
 	// ==============END OF YOUR CODE===========================
@@ -193,10 +193,10 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 			for (j=0; j<((thisSim->thisMaterial)->Ny); j++) {
 		    // compare each value to current max value (replace max value if bigger)
                 if(thisSim->currentState[i,j] > maxVal){
-					maxVal = thisSim->currentState[i,j];
+					maxVal = (thisSim->currentState)[i,j];
 				}
 		    // add each temperature to the overall array sum
-				meanVal += thisSim->currentState[i,j];
+				meanVal += (thisSim->currentState)[i,j];
 			}
 		}
 		// ===============END OF YOUR CODE ====================

@@ -2,6 +2,9 @@
 #include <math.h>
 #include "../code/material.h"
 #include "../code/suite.h"
+#include <stdlib.h>
+#include "../code/checkPt.h"
+
 //lol
 
 // testing the intialization of the suites
@@ -12,29 +15,30 @@ int suite_int(suite *thisSuite, material *aMaterial){
 	float dx = 0.7;
 	float dy = 0.6;
 	float alpha = 0.5;
-	int flag = initMaterial(aMaterial,Nx,Ny,dx,dy,alpha);
+int flag; 
+	flag = initMaterial(aMaterial,Nx,Ny,dx,dy,alpha);
 
   int nSteps = 30;
 	// setup the simulation
 
-  int minSrcTemp = 10;
-  int maxSrcTemp = 100;
+  float minSrcTemp = 10;
+  float maxSrcTemp = 100;
 
-  int minBdryval = 0.1;
-  int maxBdryval = 10;
+  float minBdryval = 0.1;
+  float maxBdryval = 10;
 
   int nBdryval = 3;
   int nsrctemp = 3; 
 
-  int dt = 0.1; 
+  float dt = 0.1; 
 
   int srcidxY = 2; 
 
   int minSrcIdxX = 0; 
   int maxSrcIdxX = 2;
-
+  
 	
-	flag = initalizeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSecTemp, maxSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxy, 1, 1); ;
+	flag = initializeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
   if(thisSuite->minSrcTemp != minSrcTemp){
     printf("ERROR in min source temp initialization \n");
@@ -44,12 +48,12 @@ int suite_int(suite *thisSuite, material *aMaterial){
     free(aMaterial);
 	thisSuite = NULL;
     aMaterial = NULL;
-	return 0;
+	return flag;
 };
 
 
 int main(){
-	int flag;
+        int flag;
 	material aMaterial; 
 	suite testSuite; 
 	flag = suite_int(&testSuite, &aMaterial); 
