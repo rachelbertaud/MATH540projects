@@ -43,9 +43,51 @@ int suite_int(){
 	
 	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
-        if(thisSuite.minSrcTemp != minSrcTemp){
-	     printf("ERROR in min source temp initialization \n");
+	    if(thisSuite.nSteps != nSteps){
+	     printf("ERROR in number of steps initialization \n");
         } 
+
+	    if( abs(thisSuite.minBdryVal - minBrdyval) > 5*10^(-5)){
+	     printf("ERROR in min. boundary value initialization \n");
+        } 
+
+		if( abs(thisSuite.maxBdryVal - maxBrdyval) > 5*10^(-5)){
+	     printf("ERROR in max. boundary value initialization \n");
+        } 
+
+		if( thisSuite.minSrcIdxX != minSrcIdxX)){
+			printf("ERROR in min src index x initialization \n");
+		} 
+	
+		if( thisSuite.maxSrcIdxX != maxSrcIdxX)){
+			printf("ERROR in max src index x initialization \n");
+		} 
+	
+	 	if( abs(thisSuite.minSrcTemp - minSrcTemp) > 5*10^(-5)){
+	     printf("ERROR in min. source temp initialization \n");
+        } 
+
+	   if( abs(thisSuite.maxSrcTemp - maxSrcTemp) > 5*10^(-5)){
+	     printf("ERROR in max. source temp initialization \n");
+        } 
+
+		if( thisSuite.nSrcTemps != nsrctemp){
+         printf("ERROR in num. of source temps initialization \n");
+		}
+	
+		if( thisSuite.nBdryVals != nBdryval){
+         printf("ERROR in num. boundary value initialization \n");
+		}
+
+		if( abs(thisSuite.dt - dt) > 5*10^(-5) ){
+         printf("ERROR in dt initialization \n");
+		}
+	
+       
+		if( thisSuite.srcIdxY != srcidxY)){
+		     printf("ERROR in src index y initialization \n");
+	    } 
+
   
 	return flag;
 };
