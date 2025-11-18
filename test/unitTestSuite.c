@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <math.h>
+#include "../code/material.h"
+#include "../code/suite.h"
+//lol
+
 // testing the intialization of the suites
 int suite_int(suite *thisSuite, material *aMaterial){
 	// setup the material
