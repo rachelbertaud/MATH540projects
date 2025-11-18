@@ -48,7 +48,7 @@ int suite_int(){
         } 
 
 	    if( abs(thisSuite.minBdryVal - minBdryval) > (5*10^(-3))){
-	     printf("ERROR in min. boundary value initialization \n");
+	     printf("ERROR in min. boundary value initialization: %f \n", abs(thisSuite.minBdryVal - minBdryval) );
         } 
 
 		if( abs(thisSuite.maxBdryVal - maxBdryval) > (5*10^(-3))){
