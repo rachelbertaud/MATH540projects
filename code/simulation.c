@@ -159,16 +159,16 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 	if(nSnaps > 0) recordSnap(theseTimes); // always record 0th  time step if whole-material snapshots are recorded
 	flag += recordStateHist(thisPt); // always record 0th time step at point of interest
 	// =================YOUR CODE STARTS HERE==========================
-	
+
 	int i,j;
     for (i=0; i<((thisSim->thisMaterial)->Nx); i++) {
 		for (j=0; j<((thisSim->thisMaterial)->Ny); j++) {
 			// compare all points to max value and update
-			if((thisSim->currentState)[i,j] > maxVal){
-				maxVal = (thisSim->currentState)[i,j];
+			if(thisSim->priorState[((thisSim->thisMaterial)->Nx)*i + j] > maxVal){
+				maxVal = thisSim->priorState[((thisSim->thisMaterial)->Nx)*i + j];
 			}
 			// add all points to mean value
-			meanVal += (thisSim->currentState)[i,j];
+			meanVal += thisSim->priorState[((thisSim->thisMaterial)->Nx)*i + j];
 		}
 	}
 	// ==============END OF YOUR CODE===========================
@@ -193,10 +193,10 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 			for (j=0; j<((thisSim->thisMaterial)->Ny); j++) {
 		    // compare each value to current max value (replace max value if bigger)
                 if(thisSim->currentState[i,j] > maxVal){
-					maxVal = (thisSim->currentState)[i,j];
+					maxVal = (thisSim->currentState)[((thisSim->thisMaterial)->Nx)*i + j];
 				}
 		    // add each temperature to the overall array sum
-				meanVal += (thisSim->currentState)[i,j];
+				meanVal += (thisSim->currentState)[((thisSim->thisMaterial)->Nx)*i + j];
 			}
 		}
 		// ===============END OF YOUR CODE ====================
