@@ -40,7 +40,7 @@ int suite_int(){
         int minSrcIdxX = 0; 
         int maxSrcIdxX = 2;
   
-		double tolerance = 1e-5
+		double tolerance = 1e-5;
 	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
 	    if(thisSuite.nSteps != nSteps){
