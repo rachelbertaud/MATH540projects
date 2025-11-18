@@ -93,8 +93,61 @@ int suite_int(){
 };
 
 
+
+// Check the testing values of bdryvals, srcIdx, and srcTemp for each simulation
+int suite_valueChecks(){
+	material aMaterial;
+        suite thisSuite;
+        // setup the material
+	int Nx = 8;
+	int Ny = 10;
+	float dx = 0.7;
+	float dy = 0.6;
+	float alpha = 0.5;
+        
+        int flag; 
+	flag = initMaterial(&aMaterial,Nx,Ny,dx,dy,alpha);
+
+        int nSteps = 30;
+	// setup the simulation
+
+        float minSrcTemp = 10;
+        float maxSrcTemp = 100;
+
+        float minBdryval = 0.1;
+        float maxBdryval = 10;
+
+        int nBdryval = 3;
+        int nsrctemp = 3; 
+
+        float dt = 0.1; 
+
+        int srcidxY = 2; 
+
+        int minSrcIdxX = 0; 
+        int maxSrcIdxX = 2;
+  
+		double tolerance = 1e-5;
+	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
+
+	int i = 0;
+	for (i < thisSuite->nSims) {
+		printf("combination (bdryval, srcIdx, srcTemp: %f, %f, %f", thisSuite->bdryVal[i], thisSuite->srcIdxX[index], thisSuite->srcTemp[index]);
+	}
+
+
+  
+	return flag;
+};
+
+
+
+
 int main(){
         int flag;
 	flag = suite_int(); 
 	if(flag != 0){ printf("ERROR in test setup \n"); }
+	flag = 0;
+	flag = suite_valueChecks();
+	if(flag != 0){ printf("ERROR in value setup \n"); }
 }
