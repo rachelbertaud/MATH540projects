@@ -37,20 +37,21 @@ int suite_int(suite *thisSuite, material *aMaterial){
 	flag = initalizeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSecTemp, maxSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxy, 1, 1); ;
 
   if(thisSuite->minSrcTemp != minSrcTemp){
-    printf("ERROR in min source temp initialization \n")
+    printf("ERROR in min source temp initialization \n");
       } 
   
 	free(thisSuite);
-  free(aMaterial);
+    free(aMaterial);
 	thisSuite = NULL;
-  aMaterial = NULL;
+    aMaterial = NULL;
 	return 0;
 };
 
 
 int main(){
+	int flag;
 	material aMaterial; 
 	suite testSuite; 
 	flag = suite_int(&testSuite, &aMaterial); 
-	if(flag) printf("ERROR in test setup \n");
+	if(flag){ printf("ERROR in test setup \n"); }
 }
