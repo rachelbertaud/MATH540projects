@@ -145,14 +145,14 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
 	checkPtTime placeholder;
-	flag += initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, 0);
+	flag += initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, 5);
 	
 	// checkPtTime that will not record any time snapshots
 	checkPtSpace timeSeries;
 	flag += initCheckPtSpace(&timeSeries, thisSuite->thisMaterial, &newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
 		
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
-	flag += runSim(&newSim, thisSuite->nSteps, 0, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
+	flag += runSim(&newSim, thisSuite->nSteps, 5, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
 	// =============YOUR CODE ENDS HERE===================================================	
 
 	// generate filename based on testNumber
