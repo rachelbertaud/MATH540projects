@@ -12,7 +12,8 @@ oldTest:
 
 newTest:
 	# ****your commands (2 lines) here to build and run your new unit tests*****
-
+	gcc test/unitTestSuite.c code/material.c -o code/suite.c obj/SuiteTest -lm
+	./obj/SuiteTest
 
 test:
 	make oldTest
