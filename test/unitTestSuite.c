@@ -106,7 +106,7 @@ int suite_valueChecks(){
 	float alpha = 0.5;
         
         int flag; 
-	flag = initMaterial(&aMaterial,Nx,Ny,dx,dy,alpha);
+	flag = initMaterial(&bMaterial,Nx,Ny,dx,dy,alpha);
 
         int nSteps = 30;
 	// setup the simulation
@@ -131,7 +131,7 @@ int suite_valueChecks(){
 	flag = initializeSuite(&bthisSuite, &bMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
 	int i = 0;
-	while (i < thisSuite.nSims) {
+	while (i < bthisSuite.nSims) {
 		printf("combination (bdryval, srcIdx, srcTemp: %f, %f, %f \n", bthisSuite.bdryVal[i], bthisSuite.srcIdxX[i], bthisSuite.srcTemp[i]);
 		i +=1;
 	}
