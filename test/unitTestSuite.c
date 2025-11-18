@@ -31,14 +31,14 @@ int suite_int(){
         float maxBdryval = 10;
 
         int nBdryval = 3;
-        int nsrctemp = 3; 
+        int nsrctemp = 4; 
 
         float dt = 0.1; 
 
         int srcidxY = 2; 
 
-        int minSrcIdxX = 0; 
-        int maxSrcIdxX = 2;
+        int minSrcIdxX = 10; 
+        int maxSrcIdxX = 12;
   
 		double tolerance = 1e-5;
 	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
