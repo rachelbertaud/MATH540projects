@@ -47,19 +47,19 @@ int suite_int(){
 	     printf("ERROR in number of steps initialization \n");
         } 
 
-	    if( abs(thisSuite.minBdryVal - minBrdyval) > 5*10^(-5)){
+	    if( abs(thisSuite.minBdryVal - minBdryval) > 5*10^(-5)){
 	     printf("ERROR in min. boundary value initialization \n");
         } 
 
-		if( abs(thisSuite.maxBdryVal - maxBrdyval) > 5*10^(-5)){
+		if( abs(thisSuite.maxBdryVal - maxBdryval) > 5*10^(-5)){
 	     printf("ERROR in max. boundary value initialization \n");
         } 
 
-		if( thisSuite.minSrcIdxX != minSrcIdxX)){
+		if( thisSuite.minSrcIdxX != minSrcIdxX){
 			printf("ERROR in min src index x initialization \n");
 		} 
 	
-		if( thisSuite.maxSrcIdxX != maxSrcIdxX)){
+		if( thisSuite.maxSrcIdxX != maxSrcIdxX){
 			printf("ERROR in max src index x initialization \n");
 		} 
 	
