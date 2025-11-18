@@ -12,8 +12,8 @@ int suite_int(){
 	material aMaterial;
         suite thisSuite;
         // setup the material
-	int Nx = 8;
-	int Ny = 10;
+	int Nx = 200;
+	int Ny = 300;
 	float dx = 0.7;
 	float dy = 0.6;
 	float alpha = 0.5;
