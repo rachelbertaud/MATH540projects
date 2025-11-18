@@ -131,8 +131,9 @@ int suite_valueChecks(){
 	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
 	int i = 0;
-	for (i < thisSuite.nSims) {
+	while (i < thisSuite.nSims) {
 		printf("combination (bdryval, srcIdx, srcTemp: %f, %f, %f", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
+		i +=1;
 	}
 
 
