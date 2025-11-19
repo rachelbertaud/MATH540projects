@@ -187,8 +187,8 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 		
 		// =================YOUR CODE HERE ====================
 		// record temperature at point of interest
-		if(step % stepsPerCheckPt == 0) {
-        	flag += recordStateHist(thisPt);
+		if (stepsPerCheckPt > 0 && step % stepsPerCheckPt == 0) {
+    		flag += recordStateHist(thisPt);
 		}
 		// for loop here over points
         for (i=0; i<((thisSim->thisMaterial)->Ny); i++) {
