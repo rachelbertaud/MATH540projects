@@ -108,4 +108,73 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 	
 	return flag;
 };
+
+int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, float *max, int parCode){
+	int flag = 0;
+
+	// create intial state array based on bdryVal, srcIdxX and srcTemp at testNumber index
+	unsigned int Nx = (thisSuite->thisMaterial)->Nx;
+	unsigned int Ny = (thisSuite->thisMaterial)->Ny;
+	float *initState = (float *)malloc(Nx*Ny*sizeof(float));
+	if(initState == NULL) flag++; // check for bad allocation of initState
+	float bdryVal = thisSuite->bdryVal[testNumber];
+	unsigned int srcIdxX = thisSuite->srcIdxX[testNumber];
+	float srcTemp = thisSuite->srcTemp[testNumber];
+	unsigned int row,col;
+
+	// fill entries of initState with the initial distribution 
+	for(row=0; row<Ny; ++row){
+		for(col=0; col<Nx; ++col){
+			// all other points are set to bdryVal to start
+			initState[row*Nx + col] = bdryVal;
+			// inject single source point
+			if((row == thisSuite->srcIdxY) && (col == srcIdxX)) initState[row*Nx + col] = srcTemp;
+		}
+	}
+
+	// ===============YOUR CODE BEGINS HERE============================================
+	// initialize the simulation of interest
+	sim newSim;
+	flag += initSim(&newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
+	
+    // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
+    // will have record of time series at (col xIDHist, row yIDHist)
+	checkPtTime placeholder;
+	flag += initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, 5);
+	
+	// checkPtTime that will not record any time snapshots
+	checkPtSpace timeSeries;
+	flag += initCheckPtSpace(&timeSeries, thisSuite->thisMaterial, &newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
+		
+	// run the simulation of interest and record the mean and max values, and a time series at location of interest
+	flag += runSim(&newSim, thisSuite->nSteps, 5, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
+	// =============YOUR CODE ENDS HERE===================================================	
+
+	// generate filename based on testNumber
+	const size_t nChars = 50; // max number of characters in the file name
+	char filename[nChars];
+	snprintf(filename, nChars, "results/timeseries_%d_%d.txt", testNumber, parCode);
+	
+	// =================================YOUR CODE BEGINS HERE=============================
+	// write the time series to file
+	writeTimeSnapsToFile(&placeholder, filename);
+	snprintf(filename, nChars, "results/stateHist_%d_%d.txt", testNumber, parCode);
+	writeStateHistToFile(&timeSeries, filename);
+	// =================YOUR CODE ENDS HERE=============================================
+
+
+	// cleanup initState
+	free(initState);
+	initState = NULL;
+	
+	// cleanup thisSim
+	flag += cleanupSim(&newSim);
+
+	// cleanup the checkPtSpace and checkPtTime
+	flag += cleanupCheckPtTime(&placeholder);
+	flag += cleanupCheckPtSpace(&timeSeries);
+	
+	return flag;
+};
+
  
