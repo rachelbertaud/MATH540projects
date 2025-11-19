@@ -158,7 +158,7 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 	double meanVal = 0; // will add onto with all array temperatures
 	int step;
 	if(nSnaps > 0) recordSnap(theseTimes); // always record 0th  time step if whole-material snapshots are recorded
-	flag += recordStateHist(thisPt); // always record 0th time step at point of interest
+	// flag += recordStateHist(thisPt); // always record 0th time step at point of interest
 	// =================YOUR CODE STARTS HERE==========================
 
 	int i,j;
@@ -187,9 +187,9 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 		
 		// =================YOUR CODE HERE ====================
 		// record temperature at point of interest
-		if (stepsPerCheckPt > 0 && step % stepsPerCheckPt == 0) {
-    		flag += recordStateHist(thisPt);
-		}
+		//if (stepsPerCheckPt > 0 && step % stepsPerCheckPt == 0) {
+    	//	flag += recordStateHist(thisPt);
+		//}
 		// for loop here over points
         for (i=0; i<((thisSim->thisMaterial)->Ny); i++) {
 			for (j=0; j<((thisSim->thisMaterial)->Nx); j++) {
