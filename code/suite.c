@@ -163,6 +163,8 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	// =================================YOUR CODE BEGINS HERE=============================
 	// write the time series to file
 	writeTimeSnapsToFile(&placeholder, filename);
+	snprintf(filename, nChars, "results/stateHist_%d_%d.txt", testNumber, parCode);
+	writeStateHistToFile(&timeSeries, filename);
 	// =================YOUR CODE ENDS HERE=============================================
 
 
