@@ -125,7 +125,7 @@ int suite_noSourceTemp(){
 	thisSuite.minBdryVal = 1;
     thisSuite.maxBdryVal = 1;
 
-	flag = wholeSimulation(thisSuite, 0, thisSuite.meanTemp[0], thisSuite.maxTemp[0], 0);
+	flag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0], 0);
 
 	return flag;
 }
