@@ -40,7 +40,7 @@ int setup(material *aMaterial, suite *thisSuite){
   
 	double tolerance = 1e-5;
 	
-	flag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
+	flag = initializeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
 
 
 
@@ -102,10 +102,10 @@ int suite_valueChecks(){
 
 	int flag = setup(&aMaterial, &thisSuite);
 	int i = 0;
-	while (i < thisSuite->nSims) {
-		printf("combination (bdryval): %f \n", thisSuite->bdryVal[i]);
-		printf("combination (srcIdx): %f \n", thisSuite->srcIdxX[i]);
-		printf("combination (srcTemp): %f \n", thisSuite->srcTemp[i]);
+	while (i < thisSuite.nSims) {
+		printf("combination (bdryval): %f \n", thisSuite.bdryVal[i]);
+		printf("combination (srcIdx): %f \n", thisSuite.srcIdxX[i]);
+		printf("combination (srcTemp): %f \n", thisSuite.srcTemp[i]);
 		i +=1;
 	}
 	return flag;
@@ -119,13 +119,13 @@ int suite_noSourceTemp(){
 	int flag = setup(&aMaterial, &thisSuite);
 
 	//Reset needed values for this test to 1, 1, and 1, so that the source temp will be 1, the boundary value will be 1, and there is only one combination.
-	thisSuite->minSrcTemp = 1;
-	thisSuite->maxSrcTemp = 1;
+	thisSuite.minSrcTemp = 1;
+	thisSuite.maxSrcTemp = 1;
 
-	thisSuite->minBdryVal = 1;
-    thisSuite->maxBdryVal = 1;
+	thisSuite.minBdryVal = 1;
+    thisSuite.maxBdryVal = 1;
 
-	flag = wholeSimulation(thisSuite, 0, &thisSuite->meanTemp[0], &thisSuite->maxTemp[0], 0);
+	flag = wholeSimulation(thisSuite, 0, thisSuite.meanTemp[0], thisSuite.maxTemp[0], 0);
 
 	return flag;
 }
