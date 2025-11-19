@@ -44,48 +44,48 @@ int setup(material *aMaterial, suite *thisSuite){
 
 
 
-	if(thisSuite.nSteps != nSteps){
+	if(thisSuite->nSteps != nSteps){
 	     printf("ERROR in number of steps initialization \n");
     } 
 
-	if( fabs(thisSuite.minBdryVal - minBdryval) > tolerance){
-		printf("ERROR in min. boundary value initialization: %.10f \n", abs(thisSuite.minBdryVal - minBdryval) );
+	if( fabs(thisSuite->minBdryVal - minBdryval) > tolerance){
+		printf("ERROR in min. boundary value initialization: %.10f \n", abs(thisSuite->minBdryVal - minBdryval) );
 	} 
 
-	if( fabs(thisSuite.maxBdryVal - maxBdryval) > tolerance){
-		printf("ERROR in max. boundary value initialization: %.10f \n", abs(thisSuite.maxBdryVal - maxBdryval) );
+	if( fabs(thisSuite->maxBdryVal - maxBdryval) > tolerance){
+		printf("ERROR in max. boundary value initialization: %.10f \n", abs(thisSuite->maxBdryVal - maxBdryval) );
     } 
 
-	if( thisSuite.minSrcIdxX != minSrcIdxX){
+	if( thisSuite->minSrcIdxX != minSrcIdxX){
 		printf("ERROR in min src index x initialization \n");
 	} 
 	
-	if( thisSuite.maxSrcIdxX != maxSrcIdxX){
+	if( thisSuite->maxSrcIdxX != maxSrcIdxX){
 		printf("ERROR in max src index x initialization \n");
 	} 
 	
-	 if( fabs(thisSuite.minSrcTemp - minSrcTemp) > tolerance){
-	    printf("ERROR in min. source temp initialization: %.10f \n", abs(thisSuite.minSrcTemp - minSrcTemp) );
+	 if( fabs(thisSuite->minSrcTemp - minSrcTemp) > tolerance){
+	    printf("ERROR in min. source temp initialization: %.10f \n", abs(thisSuite->minSrcTemp - minSrcTemp) );
     } 
 
-	if( fabs(thisSuite.maxSrcTemp - maxSrcTemp) > tolerance){
-		printf("ERROR in max. source temp initialization: %.10f \n", abs(thisSuite.maxSrcTemp - maxSrcTemp));
+	if( fabs(thisSuite->maxSrcTemp - maxSrcTemp) > tolerance){
+		printf("ERROR in max. source temp initialization: %.10f \n", abs(thisSuite->maxSrcTemp - maxSrcTemp));
 	} 
 
-	if( thisSuite.nSrcTemps != nsrctemp){
+	if( thisSuite->nSrcTemps != nsrctemp){
 		printf("ERROR in num. of source temps initialization \n");
 	}
 	
-	if( thisSuite.nBdryVals != nBdryval){
+	if( thisSuite->nBdryVals != nBdryval){
         printf("ERROR in num. boundary value initialization \n");
 	}
 
-	if( fabs(thisSuite.dt - dt) > tolerance ){
-        printf("ERROR in dt initialization: %.10f \n", fabs(thisSuite.dt - dt) > (5*10^(-3)));
+	if( fabs(thisSuite->dt - dt) > tolerance ){
+        printf("ERROR in dt initialization: %.10f \n", fabs(thisSuite->dt - dt) > (5*10^(-3)));
 	}
 	
        
-	if( thisSuite.srcIdxY != srcidxY){
+	if( thisSuite->srcIdxY != srcidxY){
 		printf("ERROR in src index y initialization \n");
 	} 
 
@@ -102,14 +102,14 @@ int suite_valueChecks(){
 
 	int flag = setup(&aMaterial, &thisSuite);
 	int i = 0;
-	while (i < thisSuite.nSims) {
-		printf("combination (bdryval): %f \n", bthisSuite.bdryVal[i]);
-		printf("combination (srcIdx): %f \n", bthisSuite.srcIdxX[i]);
-		printf("combination (srcTemp): %f \n", bthisSuite.srcTemp[i]);
+	while (i < thisSuite->nSims) {
+		printf("combination (bdryval): %f \n", thisSuite->bdryVal[i]);
+		printf("combination (srcIdx): %f \n", thisSuite->srcIdxX[i]);
+		printf("combination (srcTemp): %f \n", thisSuite->srcTemp[i]);
 		i +=1;
 	}
 	return flag;
-}
+};
 
 int suite_noSourceTemp(){
 
@@ -119,11 +119,11 @@ int suite_noSourceTemp(){
 	int flag = setup(&aMaterial, &thisSuite);
 
 	//Reset needed values for this test to 1, 1, and 1, so that the source temp will be 1, the boundary value will be 1, and there is only one combination.
-	thisSuite.minSrcTemp = 1;
-	thisSuite.maxSrcTemp = 1;
+	thisSuite->minSrcTemp = 1;
+	thisSuite->maxSrcTemp = 1;
 
-	thisSuite.minBdryVal = 1;
-    thisSuite.maxBdryVal = 1;
+	thisSuite->minBdryVal = 1;
+    thisSuite->maxBdryVal = 1;
 
 	flag = wholeSimulation(thisSuite, 0, &thisSuite->meanTemp[0], &thisSuite->maxTemp[0], 0);
 
