@@ -137,6 +137,19 @@ int suite_noSourceTemp(float temp_check){
 };
 
 
+int suite_max_source_check(){
+
+
+        material aMaterial;
+        suite thisSuite;
+
+        int flag = setup(&aMaterial, &thisSuite);
+        flag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0],0);
+	if(thisSuite.srcTemp[0] != thisSuite.maxTemp[0]){
+		printf("Error in heat distribution! \n");
+}
+	return 0;
+};
 
 int main(){
     	int flag;
@@ -145,6 +158,9 @@ int main(){
 	flag = 0;
 	flag = suite_noSourceTemp(0);
 	if(flag != 0){ printf("ERROR in no source temp \n"); }
+        flag = 0;
+        flag = suite_max_source_check();
+        if(flag != 0){ printf("ERROR in checking between max and source temp \n"); }
 }
 
 
