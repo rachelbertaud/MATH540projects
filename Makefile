@@ -50,6 +50,11 @@ plotTimeSeries:
 	python test/plotTimeSeries.py 1 50
 	python test/plotTimeSeries.py 2 50
 
+plotMaxMean:
+	python test/plotMaxMean.py 0 
+	python test/plotMaxMean.py 1 
+	python test/plotMaxMean.py 2 
+
 
 
 
