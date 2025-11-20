@@ -20,8 +20,19 @@ means = meansMaxs[:,0]
 maxs = meansMaxs[:,1]
 
 # --------your code here for histogram of means--------
-
+counts, bins = np.histogram(means)
+plt.stairs(counts, bins)
+plt.title("Title")
+plt.xlabel("")
+plt.ylabel("")
+plt.savefig(meanFigName)
 
 plt.clf()
 
 # ---------your code here for histogram of maxs--------
+counts, bins = np.histogram(maxs)
+plt.stairs(counts, bins)
+plt.title("Title")
+plt.xlabel("")
+plt.ylabel("")
+plt.savefig(maxFigName)
