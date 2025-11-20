@@ -46,9 +46,9 @@ valTest:
 # to run either on Wendian or on your personal computer. 
 
 plotTimeSeries:
-	python test/plotTimeSeries.py 0 50 
-	python test/plotTimeSeries.py 1 50
-	python test/plotTimeSeries.py 2 50
+	python3 test/plotTimeSeries.py 0 50 
+	python3 test/plotTimeSeries.py 1 50
+	python3 test/plotTimeSeries.py 2 50
 
 
 
