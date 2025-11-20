@@ -28,7 +28,31 @@ nSims = len(relevantFiles)
 times = np.zeros(nTimeSteps,dtype=np.float32)
 for i in range(nSims):
     # ------------YOUR CODE HERE for each time step--------------
-    plt.plot(times,relevantFiles[i])
+    
+    # combines into full path, ex: results/timeseries_0_0.txt
+    path = os.path.join(resultsPath, relevantFiles[i])
+
+    # read file path and skip first 3 lines, and make content reads the rest of file.
+    with open(path, 'r') as f:
+        for _ in range(3):  # skip first 3 lines
+            next(f)
+        content = f.read()
+
+    # split data by comma
+    temp_strings = content.split(',')
+
+    # remove whitespace and extra commas
+    clean_strings = [x.strip() for x in temp_strings if x.strip() != '']
+
+    # convert string to float
+    temps = [float(x) for x in clean_strings]
+ 
+    # makes list of integers of length temps
+    times = np.arange(len(temps))
+    
+    # Plot only up to nTimeSteps
+    plt.plot(times[:nTimeSteps], temps[:nTimeSteps], linewidth=1)
+    
 # ---------your code here to set labels, title, and save fig
 plt.title("Title")
 plt.xlabel("")
