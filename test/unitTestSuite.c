@@ -2,9 +2,10 @@
 #include <math.h>
 #include "../code/material.h"
 #include "../code/suite.h"
+#include "../code/simulation.h"
 #include <stdlib.h>
 #include "../code/checkPt.h"
-
+#include <omp.h>
 //lol
 
 // setting up and testing the intialization of the suites
@@ -111,30 +112,36 @@ int suite_valueChecks(){
 	return flag;
 };
 
-int suite_noSourceTemp(){
+int suite_noSourceTemp(float temp_check){
 
 	material aMaterial;
-    suite thisSuite;
+        suite thisSuite;
 
 	int flag = setup(&aMaterial, &thisSuite);
 
-	//Reset needed values for this test to 1, 1, and 1, so that the source temp will be 1, the boundary value will be 1, and there is only one combination.
-	thisSuite.minSrcTemp = 1;
-	thisSuite.maxSrcTemp = 1;
-
-	thisSuite.minBdryVal = 1;
-    thisSuite.maxBdryVal = 1;
-
+	//Reset needed values for this test to 1, 1, and 1, so that the source temp will be 1, the boundary value will be 1, and there is only one combination
+	
+	thisSuite.srcTemp[0] = temp_check;
+	thisSuite.bdryVal[0] = temp_check;
 	flag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0], 0);
-
-	return flag;
-}
-
+        
+	if(thisSuite.meanTemp[0] || thisSuite.maxTemp[0] != temp_check){
+	printf("Error in simulation!");
+	}
+	//printf("Mean Temp of Simulation: %f \n", thisSuite.meanTemp[0]);
+       // printf("Max Temp of Simulation: %f \n", thisSuite.maxTemp[0]);
+	return 0;
+};
 
 
 
 int main(){
-    int flag;
+    	int flag;
 	flag = suite_valueChecks();
-	if(flag != 0){ printf("ERROR \n"); }
+	if(flag != 0){ printf("ERROR in value checks \n"); }
+	flag = 0;
+	flag = suite_noSourceTemp(0);
+	if(flag != 0){ printf("ERROR in no source temp \n"); }
 }
+
+
