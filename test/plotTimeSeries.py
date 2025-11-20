@@ -39,10 +39,10 @@ for i in range(nSims):
         content = f.read()
 
     # split data by comma
-    temp_strings = content.split(',')
+    temps = content.split(',')
 
     # remove whitespace and extra commas
-    clean_strings = [x.strip() for x in temp_strings if x.strip() != '']
+    temps = [x.strip() for x in temp_strings if x.strip() != '']
 
     # convert string to float
     temps = [float(x) for x in clean_strings]
