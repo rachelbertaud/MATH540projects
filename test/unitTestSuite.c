@@ -104,9 +104,12 @@ int suite_valueChecks(){
 	int flag = setup(&aMaterial, &thisSuite);
 	int i = 0;
 	while (i < thisSuite.nSims) {
-		printf("combination (bdryval): %f \n", thisSuite.bdryVal[i]);
-		printf("combination (srcIdx): %d \n", thisSuite.srcIdxX[i]);
-		printf("combination (srcTemp): %f \n", thisSuite.srcTemp[i]);
+		printf("---------------------------------------- \n");
+		printf("Simulation number %d \n", i+1);
+		printf("combination (bdryval): %.2f \n", thisSuite.bdryVal[i]);
+		printf("combination (srcIdx): %.2d \n", thisSuite.srcIdxX[i]);
+		printf("combination (srcTemp): %.2f \n", thisSuite.srcTemp[i]);
+		printf("---------------------------------------- \n");
 		i +=1;
 	}
 	return flag;
