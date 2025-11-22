@@ -132,9 +132,8 @@ int suite_valueChecks(){
 
             if (bdryCheck && srcIdxCheck && srcTempCheck) {
                 printf("ERROR: DUPLICATION FOUND \n");
-                printf("   bdryVal = %.4f, srcIdx = %d, srcTemp = %.4f\n",
-                       thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
-                return 1;   // duplicate found
+                printf("   bdryVal = %.4f, srcIdx = %d, srcTemp = %.4f\n", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
+                flag += 1;
             }
         }
     }
