@@ -42,10 +42,10 @@ for i in range(nSims):
     temps = content.split(',')
 
     # remove whitespace and extra commas
-    temps = [x.strip() for x in temp_strings if x.strip() != '']
+    temps = [x.strip() for x in temps if x.strip() != '']
 
     # convert string to float
-    temps = [float(x) for x in clean_strings]
+    temps = [float(x) for x in temps]
  
     # makes list of integers of length temps
     times = np.arange(len(temps))
