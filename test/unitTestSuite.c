@@ -123,8 +123,8 @@ int suite_valueChecks(){
 
 	double tolerance = 1e-5;
 
-	for (int i = 0; i < n; i++) {
-        for (int j = i + 1; j < n; j++) {
+	for (int i = 0; i < thisSuite.nSims; i++) {
+        for (int j = i + 1; j < thisSuite.nSims; j++) {
 
             int bdryCheck = fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance;
             int srcIdxCheck = (thisSuite.srcIdxX[i] == thisSuite.srcIdxX[j]);
