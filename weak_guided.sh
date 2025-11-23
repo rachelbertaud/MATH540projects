@@ -3,7 +3,7 @@
 #SBATCH -p student
 #SBATCH -p student
 #SBATCH -t 00:10:00
-#SBATCH --n_tasks_per_node=32
+#SBATCH --ntasks-per-node=32
 #SBATCH -N 1
 
 
