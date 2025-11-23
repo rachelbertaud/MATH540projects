@@ -2,7 +2,7 @@
 #SBATCH -A math440_fall2025_eileenrmartin
 #SBATCH -p student
 #SBATCH -t 00:10:00
-#SBATCH --n_tasks_per_node=32
+#SBATCH --ntasks-per-node=32
 #SBATCH -N 1
 
 
