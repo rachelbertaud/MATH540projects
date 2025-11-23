@@ -55,7 +55,8 @@ plotMaxMean:
 	python test/plotMaxMean.py 1 
 	python test/plotMaxMean.py 2 
 
-
+plotScalability:
+	python3 test/plotScalability.py
 
 
 clean:
