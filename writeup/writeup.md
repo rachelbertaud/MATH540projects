@@ -27,9 +27,10 @@ values of bdryvals, srcIdx, and srcTemp for each simulation. We know each simula
 of these three values, so we wanted to make sure each simulation was unique and not repeating. We did this by first 
 using our setup test to initalize and check our suite and material. We then iterated through each combination of values
 and checked the other combinations of values in the simulations ahead. This was done by subtracting the values of the
-differing simulations from each other, and if they were all 0 we knew we had a duplicate. The expected outcome of this
-test would be to have no print error statements and for our function to return a flag of value 0. If there was an error
-we would have a print statement that told us so, and also a flag return value of greater than 0.
+differing simulations from each other. If the difference was 0 or below tolerance, the check for that value would become 
+a 1 (like a boolean). We then test to see if in any instances if all these values are 1, then we have a deuplicate.
+The expected outcome of this test would be to have no print error statements and for our function to return a flag of 
+value 0. If there was an error we would have a print statement that told us so, and also a flag return value of greater than 0.
 
 test 3//
 
