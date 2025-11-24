@@ -126,11 +126,22 @@ int suite_valueChecks(){
 	for (int i = 0; i < thisSuite.nSims; i++) {
         for (int j = i + 1; j < thisSuite.nSims; j++) {
 
-            int bdryCheck = fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance;
-            int srcIdxCheck = (thisSuite.srcIdxX[i] == thisSuite.srcIdxX[j]);
-            int srcTempCheck = fabs(thisSuite.srcTemp[i] - thisSuite.srcTemp[j]) < tolerance;
+            int bdryCheck;
+			if (fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance) {
+				bdryCheck = 1;
+			}
+			
+            int srcIdxCheck;
+			if (thisSuite.srcIdxX[i] == thisSuite.srcIdxX[j]) {
+				srcIdxCheck = 1;
+			}
 
-            if (bdryCheck && srcIdxCheck && srcTempCheck) {
+            int srcTempCheck;
+			if (fabs(thisSuite.srcTemp[i] - thisSuite.srcTemp[j]) < tolerance) {
+				srcTempCheck = 1;
+			}
+
+            if ((bdryCheck==1) && (srcIdxCheck==1) && (srcTempCheck==1)) {
                 printf("ERROR: DUPLICATION FOUND \n");
                 printf("   bdryVal = %f, srcIdx = %d, srcTemp = %f\n", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
                 flag += 1;
