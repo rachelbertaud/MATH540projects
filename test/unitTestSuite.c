@@ -130,7 +130,7 @@ int suite_valueChecks(){
             int srcIdxCheck = (thisSuite.srcIdxX[i] == thisSuite.srcIdxX[j]);
             int srcTempCheck = fabs(thisSuite.srcTemp[i] - thisSuite.srcTemp[j]) < tolerance;
 
-            if (bdryCheck && srcIdxCheck && (srcTempCheck) {
+            if (bdryCheck && srcIdxCheck && srcTempCheck) {
                 printf("ERROR: DUPLICATION FOUND \n");
                 printf("   bdryVal = %f, srcIdx = %d, srcTemp = %f\n", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
                 flag += 1;
