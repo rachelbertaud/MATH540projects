@@ -20,15 +20,11 @@ means = meansMaxs[:,0]
 maxs = meansMaxs[:,1]
 
 # --------your code here for histogram of means--------
-<<<<<<< HEAD
 counts, bins = np.histogram(means,bins='auto')
-=======
-counts, bins = np.histogram(means, bins=10000)
->>>>>>> refs/remotes/origin/main
 plt.stairs(counts, bins)
-plt.title("Title")
-plt.xlabel("")
-plt.ylabel("")
+plt.title("Histogram of Mean Distribution")
+plt.xlabel("Value of Mean")
+plt.ylabel("Number of Instances")
 plt.savefig(meanFigName)
 
 plt.clf()
@@ -36,7 +32,7 @@ plt.clf()
 # ---------your code here for histogram of maxs--------
 counts, bins = np.histogram(maxs, bins='auto')
 plt.stairs(counts, bins)
-plt.title("Title")
-plt.xlabel("")
-plt.ylabel("")
+plt.title("Histogram of Max Distribution")
+plt.xlabel("Value of Max")
+plt.ylabel("Number of Instances")
 plt.savefig(maxFigName)
