@@ -18,9 +18,9 @@ plt.xlabel("Number of Threads")
 plt.ylabel("Time (Seconds)")
 plt.savefig('writeup/fig/scalability.png')
 
-dynamicEff = dynamic[0] / (x * dynamic)
-guidedEff = guided[0] / (x * guided)
-staticEff = static[0] / (x * static)
+dynamicEff = dynamic[0] / (dynamic)
+guidedEff = guided[0] / (guided)
+staticEff = static[0] / (static)
 
 
 plt.figure()
