@@ -58,16 +58,18 @@ for i in range(nSims):
     times = []
     temps = []
     with open(path, 'r') as f:
-    for _ in range(5):      # skip first 5 lines
-        next(f)
-    for line in f:
-        values = line.split(',')
-        time = values[0].strip()
-        time = float(values[0])
-        temp = parts[1].strip()
-        temp = float(parts[1])
-        times.append(time)
-        temps.append(temp)
+        for _ in range(5):      # skip first 5 lines
+            next(f)
+        for line in f:
+            values = line.split(',')
+            time = values[0].strip()
+            time = float(time)
+            temp = values[1].strip()
+            temp = float(temp)
+            times.append(time)
+            temps.append(temp)
+
+    plt.plot(times[:nTimeSteps], temps[:nTimeSteps], linewidth=1)
     
 # ---------your code here to set labels, title, and save fig
 plt.title("Time Series for Scheduling")
