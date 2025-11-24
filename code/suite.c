@@ -159,29 +159,58 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	// ===============YOUR CODE BEGINS HERE============================================
 	// initialize the simulation of interest
 	sim newSim;
-	if (&newSim == NULL){printf("WARNING: Bad allocation for new simulation. \n");}
-	flag += initSim(&newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
-	
+	if (&newSim == NULL){
+		printf("WARNING: Bad allocation for new simulation. \n");
+		flag ++;
+		}
+	int intSimFlag = initSim(&newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
+	if(intSimFlag){
+		printf("WARNING: Error initializing simulation in runSim! \n");
+		flag += intSimFlag;
+	}
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
 	checkPtTime placeholder;
-	if (&placeholder == NULL){printf("WARNING: Bad allocation for place holder. \n");}
+	if (&placeholder == NULL){i
+		printf("WARNING: Bad allocation for place holder. \n");
+		flag ++;
+		}
 
 	int nSnaps = 5; //number of time snapshots to be recorde
-	if (nSnaps <= 0){printf("WARNING: Bad allocation for the number the steps. \n");}
+	if (nSnaps <= 0){
+		printf("WARNING: Bad allocation for the number the steps. \n");
+		flag ++;
+}
 
-	flag += initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, nSnaps);
-	
+	int intChPtFlag = initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, nSnaps);
+	 if(intChPtFlag){
+                 printf("WARNING: Error initializing simulation in runSim! \n");
+                 flag += intChPtFlag;
+        }
 	// checkPtTime that will not record any time snapshots
 	checkPtSpace timeSeries;
-	if (&timeSeries == NULL){printf("WARNING: Bad allocation for time series. \n");}
-	flag += initCheckPtSpace(&timeSeries, thisSuite->thisMaterial, &newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
-		
+	if (&timeSeries == NULL){
+		printf("WARNING: Bad allocation for time series. \n");
+		flag ++;
+	}
+	int ChPtSpFlag = initCheckPtSpace(&timeSeries, thisSuite->thisMaterial, &newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
+       if(ChPtSpFlag){
+                 printf("WARNING: Error initializing check point space in runSim! \n");
+                 flag += ChPtSpFlag;
+	}
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
 	int stepsPerCheckPt = 5;
-	if (stepsPerCheckPt <= 0){printf("WARNING: Bad allocation for steps per check point. \n");}
-	flag += runSim(&newSim, thisSuite->nSteps, stepsPerCheckPt, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
-	// =============YOUR CODE ENDS HERE===================================================	
+	if (stepsPerCheckPt <= 0){
+		printf("WARNING: Bad allocation for steps per check point. \n");
+		flag ++;
+	}
+	int runSimFlag = runSim(&newSim, thisSuite->nSteps, stepsPerCheckPt, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
+	if (runSimFlag){
+		printf("WARNING: Error in running simulation in runSim! \n");
+		flag += runSimFlag;
+	}	
+
+// =============YOUR CODE ENDS HERE===================================================	
 
 	// generate filename based on testNumber
 	const size_t nChars = 50; // max number of characters in the file name
@@ -221,11 +250,17 @@ int runSuiteStatic(suite *thisSuite, int verbose){
 	#pragma omp parallel for private(thisFlag) schedule(static) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
 		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 0);
-		flag += thisFlag;
+		if(thisFlag){
+                         printf("Error in whole simulation with static schedule! \n");
+                         flag += thisFlag;
+                 }
 
 		if (verbose == 1) {
 			int threadNum = omp_get_thread_num();
-			if (threadNum < 0){printf("WARNING: Error in OMP get thread num \n");}
+			if (threadNum < 0){
+				printf("WARNING: Error in OMP get thread num \n");
+				flag ++;
+			}
 			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
 		}
 	}
@@ -245,11 +280,17 @@ int runSuiteDynamic(suite *thisSuite, int verbose){
 	#pragma omp parallel for private(thisFlag) schedule(dynamic) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
 		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 1);
-		flag += thisFlag;
+		if(thisFlag){
+                         printf("Error in whole simulation with dyan. schedule! \n");
+                         flag += thisFlag;
+                 }
 
 		if (verbose == 1) {
 			int threadNum = omp_get_thread_num();
-			if (threadNum < 0){printf("WARNING: Error in OMP get thread num \n");}
+			if (threadNum < 0){
+				printf("WARNING: Error in OMP get thread num \n");
+				flag ++; 
+			}
 			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
 		}
 	}
@@ -270,11 +311,16 @@ int runSuiteGuided(suite *thisSuite, int verbose){
 	#pragma omp parallel for private(thisFlag) schedule(guided) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
 		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 2);
-		flag += thisFlag;
-
+		if(thisFlag){
+			printf("Error in whole simulation with guided schedule! \n");
+			flag += thisFlag;
+		}
 		if (verbose == 1) {
 			int threadNum = omp_get_thread_num();
-			if (threadNum < 0){printf("WARNING: Error in OMP get thread num \n");}
+			if (threadNum < 0){
+				printf("WARNING: Error in OMP get thread num \n");
+				flag ++;
+			}
 			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
 		}
 	}
