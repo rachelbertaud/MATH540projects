@@ -102,6 +102,14 @@ int suite_valueChecks(){
     suite thisSuite;
 
 	int flag = setup(&aMaterial, &thisSuite);
+
+	if (flag > 0) {
+		printf("ERROR IN SETUP \n");
+		return 0;
+	}
+
+	
+	
 	int i = 0;
 	while (i < thisSuite.nSims) {
 		printf("---------------------------------------- \n");
@@ -112,6 +120,35 @@ int suite_valueChecks(){
 		printf("---------------------------------------- \n");
 		i +=1;
 	}
+
+	double tolerance = 1e-5;
+
+	for (int i = 0; i < thisSuite.nSims; i++) {
+        for (int j = i + 1; j < thisSuite.nSims; j++) {
+
+            int bdryCheck = 0;
+			if (fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance) {
+				bdryCheck = 1;
+			}
+			
+            int srcIdxCheck = 0;
+			if (thisSuite.srcIdxX[i] == thisSuite.srcIdxX[j]) {
+				srcIdxCheck = 1;
+			}
+
+            int srcTempCheck = 0;
+			if (fabs(thisSuite.srcTemp[i] - thisSuite.srcTemp[j]) < tolerance) {
+				srcTempCheck = 1;
+			}
+
+            if ((bdryCheck==1) && (srcIdxCheck==1) && (srcTempCheck==1)) {
+                printf("ERROR: DUPLICATION FOUND \n");
+                printf("   bdryVal = %f, srcIdx = %d, srcTemp = %f\n", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
+                flag += 1;
+            }
+        }
+    }
+	
 	return flag;
 };
 
@@ -121,6 +158,11 @@ int suite_noSourceTemp(float temp_check){
         suite thisSuite;
 
 	int flag = setup(&aMaterial, &thisSuite);
+
+	if (flag > 0) {
+		printf("ERROR IN SETUP \n");
+		return 0;
+	}
 
 	//Reset needed values for this test to 1, 1, and 1, so that the source temp will be 1, the boundary value will be 1, and there is only one combination
 	

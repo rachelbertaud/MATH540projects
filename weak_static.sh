@@ -2,7 +2,7 @@
 #SBATCH -A math440_fall2025_eileenrmartin
 #SBATCH -p student
 #SBATCH -t 00:10:00
-#SBATCH --n_tasks_per_node=32
+#SBATCH --ntasks-per-node=32
 #SBATCH -N 1
 
 
@@ -33,7 +33,7 @@ for nthr in 1 2 4 8 16 32; do
   echo "---------------------------------------------"
   echo "Run pointSim with $OMP_NUM_THREADS threads"
   ntemp=$(( $nthr * $ntempperthread ))
-  ./pointSim 4*$nthr 3 0
+  obj/pointSim 4*$nthr 3 0
   echo "---------------------------------------------"
 done
 echo "$( date ): End loop"

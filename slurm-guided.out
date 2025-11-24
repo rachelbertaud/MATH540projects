@@ -1,0 +1,29 @@
+Running guided weak scaling test
+Job ran on: c080
+gcc test/pointSim.c code/material.c code/checkPt.c code/simulation.c code/suite.c -o obj/pointSim -lm -fopenmp
+Sat Nov 22 07:22:20 PM MST 2025: Start loop
+---------------------------------------------
+Run pointSim with 1 threads
+Guided time (s) is: 5.834286e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 2 threads
+Guided time (s) is: 3.785506e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 4 threads
+Guided time (s) is: 2.925246e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 8 threads
+Guided time (s) is: 2.560177e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 16 threads
+Guided time (s) is: 2.388775e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 32 threads
+Guided time (s) is: 2.320640e+00 
+---------------------------------------------
+Sat Nov 22 07:22:40 PM MST 2025: End loop
