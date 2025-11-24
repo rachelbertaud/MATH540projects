@@ -77,8 +77,19 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 		else {
 			bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
 		}
+		if (bdry < minBdryVal) {
+                                printf("Error in boundary temperature initialization! \n");
+                                flag ++;
+}
+
 		for(j=0; j<(thisSuite->nSrcX); j++){
 			unsigned int srcIdxX = minSrcIdxX + j; // ****fill in here****
+			if (srcIdxX < minSrcIdxX) {
+                                printf("Error in source index initializationn! \n");
+                                flag ++;
+}
+
+
 			for(k=0; k<nSrcTemps; ++k){
 				// calculate source temperature initially
 				float temp;
@@ -88,6 +99,14 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 				else {
 					temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
 				}
+				if (temp < minSrcTemp) {
+				printf("Error in temperature initialization! \n");
+				flag ++;
+}
+				if (index == 0 || index < 0){
+				printf("WARNING: Error in indexing for setting boundaries, source temps, and source indexing. \n");
+				flag ++;
+}
 				// fill bdryVal, srcIdxX and srcTemp arrays
 				thisSuite->bdryVal[index] = bdry;
 				thisSuite->srcIdxX[index] = srcIdxX;
@@ -140,25 +159,33 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	// ===============YOUR CODE BEGINS HERE============================================
 	// initialize the simulation of interest
 	sim newSim;
+	if (newSim == NULL){printf("WARNING: Bad allocation for new simulation. \n");}
 	flag += initSim(&newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
 	
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
 	checkPtTime placeholder;
-	int nSnaps = 5; //number of time snapshots to be recorded
+	if (placeholder == NULL){printf("WARNING: Bad allocation for place holder. \n");}
+
+	int nSnaps = 5; //number of time snapshots to be recorde
+	if (nSnaps == NULL){printf("WARNING: Bad allocation for the number the steps. \n");}
+
 	flag += initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, nSnaps);
 	
 	// checkPtTime that will not record any time snapshots
 	checkPtSpace timeSeries;
+	if (timeSeries == NULL){printf("WARNING: Bad allocation for time series. \n");}
 	flag += initCheckPtSpace(&timeSeries, thisSuite->thisMaterial, &newSim, thisSuite->nSteps, thisSuite->xIDHist, thisSuite->yIDHist);
 		
 	// run the simulation of interest and record the mean and max values, and a time series at location of interest
 	int stepsPerCheckPt = 5;
+	if (stepsPerCheckPt == NULL){printf("WARNING: Bad allocation for steps per check point. \n");}
 	flag += runSim(&newSim, thisSuite->nSteps, stepsPerCheckPt, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
 	// =============YOUR CODE ENDS HERE===================================================	
 
 	// generate filename based on testNumber
 	const size_t nChars = 50; // max number of characters in the file name
+	if (nChars == NULL){printf("WARNING: Bad Initialization of nChars for time series data save. \n");}
 	char filename[nChars];
 	snprintf(filename, nChars, "results/timeseries_%d_%d.txt", testNumber, parCode);
 	
@@ -198,6 +225,7 @@ int runSuiteStatic(suite *thisSuite, int verbose){
 
 		if (verbose == 1) {
 			int threadNum = omp_get_thread_num();
+			if (threadNum < 0){print("WARNING: Error in OMP get thread num \n");}
 			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
 		}
 	}
@@ -221,6 +249,7 @@ int runSuiteDynamic(suite *thisSuite, int verbose){
 
 		if (verbose == 1) {
 			int threadNum = omp_get_thread_num();
+			if (threadNum < 0){print("WARNING: Error in OMP get thread num \n");}
 			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
 		}
 	}
@@ -245,6 +274,7 @@ int runSuiteGuided(suite *thisSuite, int verbose){
 
 		if (verbose == 1) {
 			int threadNum = omp_get_thread_num();
+			if (threadNum < 0){print("WARNING: Error in OMP get thread num \n");}
 			printf("The simulation number is %d, and the thread number is %d \n", testNumber, threadNum);
 		}
 	}
