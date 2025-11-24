@@ -126,17 +126,17 @@ int suite_valueChecks(){
 	for (int i = 0; i < thisSuite.nSims; i++) {
         for (int j = i + 1; j < thisSuite.nSims; j++) {
 
-            int bdryCheck;
+            int bdryCheck = 0;
 			if (fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance) {
 				bdryCheck = 1;
 			}
 			
-            int srcIdxCheck;
+            int srcIdxCheck = 0;
 			if (thisSuite.srcIdxX[i] == thisSuite.srcIdxX[j]) {
 				srcIdxCheck = 1;
 			}
 
-            int srcTempCheck;
+            int srcTempCheck = 0;
 			if (fabs(thisSuite.srcTemp[i] - thisSuite.srcTemp[j]) < tolerance) {
 				srcTempCheck = 1;
 			}
