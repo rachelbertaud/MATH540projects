@@ -177,18 +177,6 @@ int suite_valueChecks(){
 		flag += setupflag; 
 	}
 
-	
-	
-//	int i = 0;
-//	while (i < thisSuite.nSims) {
-//		printf("---------------------------------------- \n");
-//		printf("Simulation number %d \n", i+1);
-//		printf("combination (bdryval): %.2f \n", thisSuite.bdryVal[i]);
-//		printf("combination (srcIdx): %.2d \n", thisSuite.srcIdxX[i]);
-///		printf("combination (srcTemp): %.2f \n", thisSuite.srcTemp[i]);
-//		printf("---------------------------------------- \n");
-//		i +=1;
-//	}
 
 	double tolerance = 1e-5;
 
@@ -255,8 +243,7 @@ int suite_noSourceTemp(float temp_check){
 		printf("WARNING: Error in simulation! Temperatures are not the same during no source check!  \n");
 		flag ++;
 	}
-	//printf("Mean Temp of Simulation: %f \n", thisSuite.meanTemp[0]);
-       // printf("Max Temp of Simulation: %f \n", thisSuite.maxTemp[0]);
+
 	return flag;
 };
 
