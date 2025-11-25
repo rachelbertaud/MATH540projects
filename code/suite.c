@@ -72,20 +72,20 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 	for(i=0; i<nBdryVals; ++i){
 		float bdry;
 		if (nBdryVals == 1) {
-			bdry = minBdryVal;
+			bdry = minBdryVal; // edge case to make sure doesnt fail when nBdryVal=1
 		} 
 		else {
-			bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // *****fill in here*****
+			bdry = minBdryVal + i * ((maxBdryVal-minBdryVal) / (nBdryVals-1)); // Iterate thorugh bdryvals
 		}
 		if (bdry < minBdryVal) {
-                                printf("Error in boundary temperature initialization! \n");
+                                printf("Error in boundary temperature initialization! \n"); // check for errors
                                 flag ++;
 }
 
 		for(j=0; j<(thisSuite->nSrcX); j++){
-			unsigned int srcIdxX = minSrcIdxX + j; // ****fill in here****
+			unsigned int srcIdxX = minSrcIdxX + j; // iterate by one index
 			if (srcIdxX < minSrcIdxX) {
-                                printf("Error in source index initializationn! \n");
+                                printf("Error in source index initializationn! \n"); //check for errors
                                 flag ++;
 }
 
@@ -93,14 +93,14 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 			for(k=0; k<nSrcTemps; ++k){
 				// calculate source temperature initially
 				float temp;
-				if (nSrcTemps == 1) {
+				if (nSrcTemps == 1) { // edge case for nSrcTemps = 1
 					temp = minSrcTemp;
 				} 
 				else {
-					temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // ****fill in here*****
+					temp = minSrcTemp + k * ((maxSrcTemp - minSrcTemp) / (nSrcTemps-1)); // iterate through temps
 				}
 				if (temp < minSrcTemp) {
-				printf("Error in temperature initialization! \n");
+				printf("Error in temperature initialization! \n"); // error checking
 				flag ++;
 }
 				if (index < -1){
@@ -163,11 +163,15 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 		printf("WARNING: Bad allocation for new simulation. \n");
 		flag ++;
 		}
+
+	// error checking
 	int intSimFlag = initSim(&newSim, thisSuite->dt, initState, bdryVal, thisSuite->thisMaterial);
 	if(intSimFlag){
 		printf("WARNING: Error initializing simulation in runSim! \n");
 		flag += intSimFlag;
 	}
+
+	
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
 	checkPtTime placeholder;
@@ -176,12 +180,13 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 		flag ++;
 		}
 
-	int nSnaps = 5; //number of time snapshots to be recorde
+	int nSnaps = 5; //number of time snapshots to be recorded
 	if (nSnaps <= 0){
 		printf("WARNING: Bad allocation for the number the steps. \n");
 		flag ++;
 }
 
+	// initialize checkpoint
 	int intChPtFlag = initCheckPtTime(&placeholder, thisSuite->thisMaterial, &newSim, nSnaps);
 	 if(intChPtFlag){
                  printf("WARNING: Error initializing simulation in runSim! \n");
@@ -206,7 +211,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
 	}
 	int runSimFlag = runSim(&newSim, thisSuite->nSteps, stepsPerCheckPt, &placeholder, mean, max, thisSuite->xIDHist, thisSuite->yIDHist, &timeSeries);
 	if (runSimFlag){
-		printf("WARNING: Error in running simulation in runSim! \n");
+		printf("WARNING: Error in running simulation in runSim! \n"); // error checking
 		flag += runSimFlag;
 	}	
 
@@ -249,13 +254,13 @@ int runSuiteStatic(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(static) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 0);
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 0); // initialize whole simulation
 		if(thisFlag){
                          printf("Error in whole simulation with static schedule! \n");
                          flag += thisFlag;
                  }
 
-		if (verbose == 1) {
+		if (verbose == 1) {    // print simulation and thread numbers if wanted
 			int threadNum = omp_get_thread_num();
 			if (threadNum < 0){
 				printf("WARNING: Error in OMP get thread num \n");
@@ -279,13 +284,13 @@ int runSuiteDynamic(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(dynamic) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 1);
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 1);  // initialize whole simulation
 		if(thisFlag){
                          printf("Error in whole simulation with dyan. schedule! \n");
                          flag += thisFlag;
                  }
 
-		if (verbose == 1) {
+		if (verbose == 1) {      // print simulation and thread numbers if wanted
 			int threadNum = omp_get_thread_num();
 			if (threadNum < 0){
 				printf("WARNING: Error in OMP get thread num \n");
@@ -310,12 +315,12 @@ int runSuiteGuided(suite *thisSuite, int verbose){
 // ==================YOUR CODE BEGINS HERE================================
 	#pragma omp parallel for private(thisFlag) schedule(guided) reduction(+:flag)
 	for (testNumber=0; testNumber < thisSuite->nSims; testNumber++) {
-		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 2);
+		thisFlag = wholeSimulation(thisSuite, testNumber, &thisSuite->meanTemp[testNumber], &thisSuite->maxTemp[testNumber], 2);  // initialize whole simulation
 		if(thisFlag){
 			printf("Error in whole simulation with guided schedule! \n");
 			flag += thisFlag;
 		}
-		if (verbose == 1) {
+		if (verbose == 1) {         // print simulation and thread numbers if wanted
 			int threadNum = omp_get_thread_num();
 			if (threadNum < 0){
 				printf("WARNING: Error in OMP get thread num \n");
