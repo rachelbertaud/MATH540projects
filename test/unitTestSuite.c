@@ -11,6 +11,7 @@
 // setting up suite for further use
 int setup(material *aMaterial, suite *thisSuite){
 
+	// initialize variables
 	int flag = 0;
 	int Nx = 200;
 	int Ny = 300;
@@ -18,6 +19,7 @@ int setup(material *aMaterial, suite *thisSuite){
 	float dy = 0.6;
 	float alpha = 0.5;
 
+	// initialize materials
 	int initMatFlag = initMaterial(aMaterial,Nx,Ny,dx,dy,alpha);
 	if(initMatFlag){
 		printf("WARNING: Error in initalizing material in setup! \n");
@@ -42,7 +44,7 @@ int setup(material *aMaterial, suite *thisSuite){
     	int minSrcIdxX = 10; 
 	int maxSrcIdxX = 12;
 
- 	int initSuiteFlag = initializeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt, srcidxY, 1,1); 
+ 	int initSuiteFlag = initializeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt, srcidxY, 1,1); // initialize suite
 	if (initSuiteFlag){
 		printf("WARNING: Error in suite init. during setup! \n");
 		flag += 1;	
@@ -52,6 +54,8 @@ int setup(material *aMaterial, suite *thisSuite){
 
 // This function tests the initialization of the suite. We define values, initalize the suite, then compare the initialized suite value to the value we initialized it with! This way, we are looking at two different memeory addresses to see whether they match in the two independent cases.
 int suite_init_test(){
+
+	// initialize material and suite
         material aMaterial;
 	suite thisSuite;
 
@@ -91,7 +95,7 @@ int suite_init_test(){
 
 	double tolerance = 1e-5;
 	
- 
+ 	// error checking
 	if (initSuiteFlag){
 		printf("WARNING: Error in initalizing suite during suite init test! \n");
 		flag += initSuiteFlag;
@@ -188,9 +192,11 @@ int suite_valueChecks(){
 
 	double tolerance = 1e-5;
 
+	// iterate through all simuklations and make sure there are no duplicates
 	for (int i = 0; i < thisSuite.nSims; i++) {
         	for (int j = i + 1; j < thisSuite.nSims; j++) {
 
+			// cehck for duplicates (1 if same, 0 if different)
             	int bdryCheck = 0;
 			if (fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance) {
 				bdryCheck = 1;		
@@ -206,6 +212,7 @@ int suite_valueChecks(){
 				srcTempCheck = 1;
 			}
 
+			// comparison (if all 1's, duplicate is found)
             if ((bdryCheck==1) && (srcIdxCheck==1) && (srcTempCheck==1)) {
                 printf("ERROR: DUPLICATION FOUND \n");
                 printf("   bdryVal = %f, srcIdx = %d, srcTemp = %f\n", thisSuite.bdryVal[i], thisSuite.srcIdxX[i], thisSuite.srcTemp[i]);
@@ -243,6 +250,7 @@ int suite_noSourceTemp(float temp_check){
 		flag += wholeSimFlag;
 	}        
 
+	// check if mean or max temps are not the source temp
 	if(fabs(thisSuite.meanTemp[0] - temp_check) || fabs(thisSuite.maxTemp[0] - temp_check) > tolerance){
 		printf("WARNING: Error in simulation! Temperatures are not the same during no source check!  \n");
 		flag ++;
@@ -273,7 +281,8 @@ int suite_max_source_check(){
                 printf("WARNING: Error in whole sim during max source check! \n");
                 flag += wholeSimFlag;
         }
-	
+
+	// check if max temp is the source temp
 	if(fabs(thisSuite.srcTemp[0] - thisSuite.maxTemp[0]) > tolerance){
 		printf("WARNING: Error in heat distribution during max source check! \n");
 		flag ++;
