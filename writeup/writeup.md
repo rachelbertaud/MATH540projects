@@ -33,13 +33,13 @@ The third unit test we created had the goal of verifying our heat distribution s
 ```
 fabs(thisSuite.meanTemp[0] - temp_check) || fabs(thisSuite.maxTemp[0] - temp_check) > tolerance),
 ```
-where tolerance was defined as $1 \times 10^{5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. 
+where tolerance was defined as $1 \times 10^{-5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. 
 
 Our fourth and final unit test worked similarly to test number 3, however this test confirmed that for the general simulation, the maximum temperature was equivalent to the source temperature. Note that for the simulations of interest in this project, our boundary temperatures are always less than the source temperature. Then, if the heat equation held, the source tempreature would be the maximum temperature achieved by the simulation, else there wuld be an external and unseen positive flux of heat in the system. In other words, we expect the heat to dissipate through the system. We made our test by first using our setup test to initalize and check our suite and material. Then, similarly to above, we investigated if 
 ```
 fabs(thisSuite.srcTemp[0] - thisSuite.maxTemp[0]) > tolerance,
 ```
-where tolerance was defined as $1 \times 10^{5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. 
+where tolerance was defined as $1 \times 10^{-5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. 
 
 ## Question 2:
 
