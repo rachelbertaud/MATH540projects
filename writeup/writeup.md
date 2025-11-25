@@ -37,9 +37,13 @@ test 3//
 test 4//
 
 
-Question 2: // 
+Question 2: // change header for title for schedluling type?
 
+![Guided Time series](../results/guided_timeSeries.png)
+![Static Time series](../results/static_timeSeries.png)
+![Dynamic Time series](../results/dynamic_timeSeries.png)
 
+We see at this point that the temepratrue starts at the boundry value temperature, which makes sense. The heat stays at this temperature for about a half second until then the heat seems to increase quickly. After about a second and a half of the temperature at the point increasing (from about .5 to 2 seconds), the rate of increasing heat quickly dies out and stabilizes. We even see a slight decrease in termperature fomr about a time of 3 seconds to the end. The variability definitely makes sense considering our differing initial conditions. The most obvious difference is our initial starting value of our simulations which comes from our starting boundary temperatures of .1, 5.05, and 10, which explains the 3 differnet starting points in our graphs. The differneces in the lines comes from the differing heat source termperature and x coordinate starting point of our heat source. These different starting points and heats will result in different rates of heat increase for our designated point (xIDHist, yIDHist), explaining the different lines coming from our initial starting temperatures in each plot. 
 
 Question 3:
 
