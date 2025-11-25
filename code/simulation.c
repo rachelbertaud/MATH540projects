@@ -150,7 +150,7 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 	if(stepsPerCheckPt > 0){
 		int checkPtInitSpFlag = initCheckPtSpace(thisPt, thisSim->thisMaterial, thisSim, nSnaps , xID, yID);
 		if(checkPtInitSpFlag){
-                        printf("WARNING: issue initializing checkpoint space in runSim \n");
+                        printf("WARNING: issue initializing checkpoint space in runSim \n"); // error checking
                         flag +=  checkPtInitSpFlag;
                 }	
 }
@@ -168,14 +168,14 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 	// =================YOUR CODE STARTS HERE==========================
 
 	int i,j;
-    for (i=0; i<((thisSim->thisMaterial)->Ny); i++) {
-		for (j=0; j<((thisSim->thisMaterial)->Nx); j++) {
+    for (i=0; i<((thisSim->thisMaterial)->Ny); i++) {  // iterate through rows
+		for (j=0; j<((thisSim->thisMaterial)->Nx); j++) {     // iterate through columns
 			// compare all points to max value and update
 			if(thisSim->priorState[((thisSim->thisMaterial)->Nx)*i + j] > maxVal){
 				maxVal = thisSim->priorState[((thisSim->thisMaterial)->Nx)*i + j];
 			}
 			if (maxVal < 0){
-			printf("WARNING: Error in initial max val calculation in runSim! \n");
+			printf("WARNING: Error in initial max val calculation in runSim! \n"); // error checkign
 			flag ++;
 			}
 			// add all points to mean value
@@ -201,19 +201,19 @@ int runSim(sim *thisSim, int nSteps, int stepsPerCheckPt, checkPtTime *theseTime
 		if (stepsPerCheckPt > 0 && step % stepsPerCheckPt == 0) {
     		int StHisFlag = recordStateHist(thisPt);
 		if(StHisFlag){
-		printf("WARNING: Error recording state history in run sim during step %d \n", step);
+		printf("WARNING: Error recording state history in run sim during step %d \n", step); // error checking
 		flag += StHisFlag;		
 }
 		}
 		// for loop here over points
-        for (i=0; i<((thisSim->thisMaterial)->Ny); i++) {
-			for (j=0; j<((thisSim->thisMaterial)->Nx); j++) {
+        for (i=0; i<((thisSim->thisMaterial)->Ny); i++) { // iterate through rows
+			for (j=0; j<((thisSim->thisMaterial)->Nx); j++) {   // iterate through columns
 		    // compare each value to current max value (replace max value if bigger)
                 if(thisSim->priorState[((thisSim->thisMaterial)->Nx)*i + j] > maxVal){
 					maxVal = (thisSim->priorState)[((thisSim->thisMaterial)->Nx)*i + j];
 				}
 		if (maxVal < 0){
-                        printf("WARNING: Error in initial max val calculation in runSim during step %d! \n", step);
+                        printf("WARNING: Error in initial max val calculation in runSim during step %d! \n", step); // error checking
                         flag ++;
                         }
 		    // add each temperature to the overall array sum
