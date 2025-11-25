@@ -72,7 +72,7 @@ for i in range(nSims):
     plt.plot(times[:nTimeSteps], temps[:nTimeSteps], linewidth=1) # plot times to max index of nTimeSteps
     
 # ---------your code here to set labels, title, and save fig
-plt.title("Time Series for Scheduling")
+plt.title("Time Series for Scheduling "+str(thisParType))
 plt.xlabel("Time")
 plt.ylabel("Temperature")
 plt.savefig(figName)
