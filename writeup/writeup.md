@@ -64,22 +64,31 @@ For the histogram of the means, as seen in our time series plots, we see a three
 
 For the histogram of the maxes, as discussed above in our unit test, we expect the maxes of each simulation to be equivalent to the initalized source temperature of that simulation. Recall that we define our initalized source temperature to be between $10$ and $100$ and be evenly space. Therefore, we can expect to see our bins containing the values $10, 40, 70$ and $100$. Recall as well that we ran $36$ simulations, and thus expect each of these maxes to occur 9 times, based off how our suites run. Upon review of the histogram for the static scheduling, we see that all of our expectations hold. There are found distinct bins containing our source temperatures, and all have a height of $9$. 
 
-Question 4:
+## Question 4:
 
 ![Weak Scaling Time Plot](fig/scalability.png)
 
-Looking at our weak scalability testing times, each scheduling time takes about 6 seconds to complete our heat simulation with one thread. Each time we double our threads, our time to complete the ehat simulation goes down. For 2 threads it took
-about 3.9 seconds on average. For 4 threads it took about 3 seconds on average. For 8 threads it took about 2.6 seconds
-on average. For 16 threads it took about 2.4 seconds on average. Finally, for 32 threads it took about 2.3 seconds on
-average. This makes sense as the more threads we have the less time it should theoretically take to complete our heat 
-simulation. 
+We can interpret these results as the amount of time it takes to run our heat simulation (time depicted on the $y$-axis) on a certain number of threads (number of threads depicted on the $x$-axis). Each point on the line shows an exact evaluation we conducted, witha  general line of fit between each point drawn as well. The different lines show the results for different scheduling types, with blue being dynamic, orange static, and green guided.
+
+Looking at our weak scalability testing times, each scheduling time takes approximately $6$ seconds to complete with one thread.  With 2 threads, each took
+approximately $3.9$ seconds on average. For $4$ threads it took approximately $3$ seconds on average. For $8$ threads it took approximately $2.6$ seconds
+on average. For $16$ threads it took approximately $2.4$ seconds on average. Finally, for $32$ threads it took approximately $2.3$ seconds on
+average. 
+
+These results make intuitive sense, as the more threads we have the less time it should theoretically take to complete our heat simulation. We can see however, that there is a significant decrease in time between $1$ and $2$ threads and $2$ and $4$ threads, but a marginally less significant decrease in time between $4$ through $32$ threads. This suggests that the increase in resources to run the simulatiosn with more than 4 threads might not be outweighed by the time it takes toi achieve results of the simulation. 
 
 ![Weak Scaling Efficiency Plot](fig/efficiency.png)
 
-For our weak scalibiliy efficiency, we see another downward trend with our graph. This tells us that our threads
-are becoming less efficient the more we add. For exmaple at 1 thread we had a efficiency of 1. At 2 we had an efficiency
-of about .8. At 4 we had an efficiency of about .55. At 8 we had an efficiency of about .3. At 16 we had an efficiency of about .17. Finally, at 42 we had an efficiency of about .08. At the end with 32 threads, this tells us that our thread sare only about .08 times as efficient as our original 1 thread simulation.
+We can interpret these results as the efficiency of our heat simulation (time depicted on the $y$-axis) on a certain number of threads (number of threads depicted on the $x$-axis). Each point on the line shows an exact evaluation we conducted, witha  general line of fit between each point drawn as well. The different lines show the results for different scheduling types, with blue being dynamic, orange static, and green guided. 
 
+
+We follow a systematic and intutive approch to calculating efficiency. We use a thread count of 1 as a baseline time, and to find the efficiency, we use the following equation: 
+
+$$ \text{efficiency} = \frac{\text{baseline time}}{\text{(number of threads)(time simulation took with number of threads)}}. $$
+
+One can interpret this equation as follows. Let's start with an example. If my simulation took one second to run on one thread, and half a second to run on two threads, we would measure the efficiency as one using the equation above. In other terms, the simulation was equally split between the two threads, and my time of simulation decreased by $\frac{1}{\text{number of threads}}$. One can imagine that, if on two threads, the simulation took less than half a second, our efficiency would be greater than one, and if the simulation took more than half a second, the efficiency would be less than one. Obviously, an efficiency of one is an ideal case, and not one we always see in practice. We can make more general trends though. If our simulation with a certain number of threads has an efficiency close to one, we can state that might be worth running. If our efficiency is closer to zero, we can state that it might not be worth running.
+
+So, for interpreting our results, we see that there exists downward trend with our graph. This tells us that our threadsare becoming less efficient the more we add, since as we increase the number of threads, our efficiency trends towards zero rather quickly. One can also note that static scheduling outperforms guided and dynamic in terms of efficiency, which we will discuss in the next question.
 
 Question 5:
 
