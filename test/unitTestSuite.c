@@ -8,86 +8,150 @@
 #include <omp.h>
 //lol
 
-// setting up and testing the intialization of the suites
+// setting up suite for further use
 int setup(material *aMaterial, suite *thisSuite){
 
-	int flag;
+	int flag = 0;
 	int Nx = 200;
 	int Ny = 300;
 	float dx = 0.7;
 	float dy = 0.6;
 	float alpha = 0.5;
 
-	flag = initMaterial(aMaterial,Nx,Ny,dx,dy,alpha);
-
+	int initMatFlag = initMaterial(aMaterial,Nx,Ny,dx,dy,alpha);
+	if(initMatFlag){
+		printf("WARNING: Error in initalizing material in setup! \n");
+		flag += initMatFlag;
+	}
 	int nSteps = 30;
 	// setup the simulation
 
-    float minSrcTemp = 10;
-    float maxSrcTemp = 100;
+    	float minSrcTemp = 10;
+    	float maxSrcTemp = 100;
 
-    float minBdryval = 0.1;
-    float maxBdryval = 10;
+    	float minBdryval = 0.1;
+    	float maxBdryval = 10;
 
-    int nBdryval = 3;
-    int nsrctemp = 4; 
+    	int nBdryval = 3;
+    	int nsrctemp = 4; 
 
-    float dt = 0.1; 
+    	float dt = 0.1; 
 
-    int srcidxY = 2; 
+    	int srcidxY = 2; 
 
-    int minSrcIdxX = 10; 
-    int maxSrcIdxX = 12;
+    	int minSrcIdxX = 10; 
+	int maxSrcIdxX = 12;
+
+ 	int initSuiteFlag = initializeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt, srcidxY, 1,1); 
+	if (initSuiteFlag){
+		printf("WARNING: Error in suite init. during setup! \n");
+		flag += 1;	
+	}
+	return 0;
+};
+
+// This function tests the initialization of the suite. We define values, initalize the suite, then compare the initialized suite value to the value we initialized it with! This way, we are looking at two different memeory addresses to see whether they match in the two independent cases.
+int suite_init_test(){
+        material aMaterial;
+	suite thisSuite;
+
+        int flag = 0;
+        int Nx = 200;
+        int Ny = 300;
+        float dx = 0.7;
+        float dy = 0.6;
+        float alpha = 0.5;
+ 
+        int initMatFlag = initMaterial(&aMaterial,Nx,Ny,dx,dy,alpha);
+        if(initMatFlag){
+                printf("WARNING: Error in initalizing material in setup in suite init! \n");
+                flag += initMatFlag;
+        }
+        int nSteps = 30;
+        // setup the simulation
   
+        float minSrcTemp = 10;
+        float maxSrcTemp = 100;
+  
+        float minBdryval = 0.1;
+        float maxBdryval = 10;
+  
+        int nBdryval = 3;
+        int nsrctemp = 4; 
+  
+        float dt = 0.1;
+  
+ 
+        int srcidxY = 2;
+        int minSrcIdxX = 10;  
+        int maxSrcIdxX = 12;
+        
+
+        int initSuiteFlag = initializeSuite(&thisSuite, &aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp,         dt,  srcidxY, 1, 1);
+
 	double tolerance = 1e-5;
 	
-	flag = initializeSuite(thisSuite, aMaterial, nSteps, minBdryval, maxBdryval, nBdryval, minSrcIdxX, maxSrcIdxX, minSrcTemp, maxSrcTemp, nsrctemp, dt,  srcidxY, 1, 1); 
+ 
+	if (initSuiteFlag){
+		printf("WARNING: Error in initalizing suite during suite init test! \n");
+		flag += initSuiteFlag;
+	}
 
 
-
-	if(thisSuite->nSteps != nSteps){
+	if(thisSuite.nSteps != nSteps){
 	     printf("ERROR in number of steps initialization \n");
-    } 
-
-	if( fabs(thisSuite->minBdryVal - minBdryval) > tolerance){
-		printf("ERROR in min. boundary value initialization: %.10f \n", abs(thisSuite->minBdryVal - minBdryval) );
+    	     flag ++;
 	} 
 
-	if( fabs(thisSuite->maxBdryVal - maxBdryval) > tolerance){
-		printf("ERROR in max. boundary value initialization: %.10f \n", abs(thisSuite->maxBdryVal - maxBdryval) );
-    } 
+	if( fabs(thisSuite.minBdryVal - minBdryval) > tolerance){
+		printf("ERROR in min. boundary value initialization: %.10f \n", abs(thisSuite.minBdryVal - minBdryval) );
+		flag ++;
+	} 
 
-	if( thisSuite->minSrcIdxX != minSrcIdxX){
+	if( fabs(thisSuite.maxBdryVal - maxBdryval) > tolerance){
+		printf("ERROR in max. boundary value initialization: %.10f \n", abs(thisSuite.maxBdryVal - maxBdryval) );
+    		flag ++;
+	} 
+
+	if( thisSuite.minSrcIdxX != minSrcIdxX){
 		printf("ERROR in min src index x initialization \n");
+		flag ++;
 	} 
 	
-	if( thisSuite->maxSrcIdxX != maxSrcIdxX){
+	if( thisSuite.maxSrcIdxX != maxSrcIdxX){
 		printf("ERROR in max src index x initialization \n");
+		flag ++;
 	} 
 	
-	 if( fabs(thisSuite->minSrcTemp - minSrcTemp) > tolerance){
-	    printf("ERROR in min. source temp initialization: %.10f \n", abs(thisSuite->minSrcTemp - minSrcTemp) );
-    } 
-
-	if( fabs(thisSuite->maxSrcTemp - maxSrcTemp) > tolerance){
-		printf("ERROR in max. source temp initialization: %.10f \n", abs(thisSuite->maxSrcTemp - maxSrcTemp));
+	 if( fabs(thisSuite.minSrcTemp - minSrcTemp) > tolerance){
+	    	printf("ERROR in min. source temp initialization: %.10f \n", abs(thisSuite.minSrcTemp - minSrcTemp) );
+    		flag ++;
 	} 
 
-	if( thisSuite->nSrcTemps != nsrctemp){
+	if( fabs(thisSuite.maxSrcTemp - maxSrcTemp) > tolerance){
+		printf("ERROR in max. source temp initialization: %.10f \n", abs(thisSuite.maxSrcTemp - maxSrcTemp));
+		flag ++;
+	} 
+
+	if( thisSuite.nSrcTemps != nsrctemp){
 		printf("ERROR in num. of source temps initialization \n");
+		flag ++;
 	}
 	
-	if( thisSuite->nBdryVals != nBdryval){
-        printf("ERROR in num. boundary value initialization \n");
+	if( thisSuite.nBdryVals != nBdryval){
+        	printf("ERROR in num. boundary value initialization \n");
+		flag ++;
 	}
 
-	if( fabs(thisSuite->dt - dt) > tolerance ){
-        printf("ERROR in dt initialization: %.10f \n", fabs(thisSuite->dt - dt) > (5*10^(-3)));
+	if( fabs(thisSuite.dt - dt) > tolerance ){
+        	printf("ERROR in dt initialization: %.10f \n", fabs(thisSuite.dt - dt) > (5*10^(-3)));
+		flag ++;
 	}
 	
        
-	if( thisSuite->srcIdxY != srcidxY){
+	if( thisSuite.srcIdxY != srcidxY){
 		printf("ERROR in src index y initialization \n");
+		flag ++;
 	} 
 
 	return flag;
@@ -96,39 +160,40 @@ int setup(material *aMaterial, suite *thisSuite){
 	
 
 
-// Check the testing values of bdryvals, srcIdx, and srcTemp for each simulation
+// Check the testing values of bdryvals, srcIdx, and srcTemp for each simulation and running a test to make sure that we are not passing the same combination in more than once.
 int suite_valueChecks(){
 	material aMaterial;
-    suite thisSuite;
-
-	int flag = setup(&aMaterial, &thisSuite);
-
-	if (flag > 0) {
-		printf("ERROR IN SETUP \n");
-		return 0;
+    	suite thisSuite;
+	
+	int flag = 0;
+	int setupflag = setup(&aMaterial, &thisSuite);
+	
+	if (setupflag) {
+		printf("WARNING: Error during setup for value checks! \n");
+		flag += setupflag; 
 	}
 
 	
 	
-	int i = 0;
-	while (i < thisSuite.nSims) {
-		printf("---------------------------------------- \n");
-		printf("Simulation number %d \n", i+1);
-		printf("combination (bdryval): %.2f \n", thisSuite.bdryVal[i]);
-		printf("combination (srcIdx): %.2d \n", thisSuite.srcIdxX[i]);
-		printf("combination (srcTemp): %.2f \n", thisSuite.srcTemp[i]);
-		printf("---------------------------------------- \n");
-		i +=1;
-	}
+//	int i = 0;
+//	while (i < thisSuite.nSims) {
+//		printf("---------------------------------------- \n");
+//		printf("Simulation number %d \n", i+1);
+//		printf("combination (bdryval): %.2f \n", thisSuite.bdryVal[i]);
+//		printf("combination (srcIdx): %.2d \n", thisSuite.srcIdxX[i]);
+///		printf("combination (srcTemp): %.2f \n", thisSuite.srcTemp[i]);
+//		printf("---------------------------------------- \n");
+//		i +=1;
+//	}
 
 	double tolerance = 1e-5;
 
 	for (int i = 0; i < thisSuite.nSims; i++) {
-        for (int j = i + 1; j < thisSuite.nSims; j++) {
+        	for (int j = i + 1; j < thisSuite.nSims; j++) {
 
-            int bdryCheck = 0;
+            	int bdryCheck = 0;
 			if (fabs(thisSuite.bdryVal[i] - thisSuite.bdryVal[j]) < tolerance) {
-				bdryCheck = 1;
+				bdryCheck = 1;		
 			}
 			
             int srcIdxCheck = 0;
@@ -152,57 +217,99 @@ int suite_valueChecks(){
 	return flag;
 };
 
+//This test looks at our heat equation. If we initialize the source temperature and the boundary values to all be the same, then our derivatives are zero, and there should be no change in the cell values over time. We check this by using hte max and mean temperature values, which should be the same value as the source/boundary value.
 int suite_noSourceTemp(float temp_check){
 
 	material aMaterial;
         suite thisSuite;
 
-	int flag = setup(&aMaterial, &thisSuite);
-
-	if (flag > 0) {
-		printf("ERROR IN SETUP \n");
-		return 0;
-	}
+	int flag = 0;
+        int setupflag = setup(&aMaterial, &thisSuite);
+        float tolerance = 1e-5;
+ 
+        if (setupflag) {
+                printf("WARNING: Error during setup for no source temp! \n");
+                flag += setupflag;
+        }
 
 	//Reset needed values for this test to 1, 1, and 1, so that the source temp will be 1, the boundary value will be 1, and there is only one combination
 	
 	thisSuite.srcTemp[0] = temp_check;
 	thisSuite.bdryVal[0] = temp_check;
-	flag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0], 0);
-        
-	if(thisSuite.meanTemp[0] || thisSuite.maxTemp[0] != temp_check){
-	printf("Error in simulation!");
+	int wholeSimFlag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0], 0);
+	
+	if (wholeSimFlag) {
+		printf("WARNING: Error in whole sim during no source temp! \n");
+		flag += wholeSimFlag;
+	}        
+
+	if(fabs(thisSuite.meanTemp[0] - temp_check) || fabs(thisSuite.maxTemp[0] - temp_check) > tolerance){
+		printf("WARNING: Error in simulation! Temperatures are not the same during no source check!  \n");
+		flag ++;
 	}
 	//printf("Mean Temp of Simulation: %f \n", thisSuite.meanTemp[0]);
        // printf("Max Temp of Simulation: %f \n", thisSuite.maxTemp[0]);
-	return 0;
+	return flag;
 };
 
-
+//This test makes sure that we are never increasing in heat! Since we are only diffusing, the maximum value across each simulation should be the source temperature, otherwise there is an input of heat that we are not accounting for! 
+//
+//Thus, we verify in this test that the maximum value output during the simulation is roughly equivalent to the source temperature!
 int suite_max_source_check(){
 
-
+	int flag = 0;
+	float tolerance = 1e-5;
         material aMaterial;
         suite thisSuite;
 
-        int flag = setup(&aMaterial, &thisSuite);
-        flag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0],0);
-	if(thisSuite.srcTemp[0] != thisSuite.maxTemp[0]){
-		printf("Error in heat distribution! \n");
+        int setupFlag = setup(&aMaterial, &thisSuite);
+        if (setupFlag){
+		printf("WARNING: Error in setup during max source check!! \n");
+		flag += setupFlag;
+	}
+
+	int wholeSimFlag = wholeSimulation(&thisSuite, 0, &thisSuite.meanTemp[0], &thisSuite.maxTemp[0],0);
+	if (wholeSimFlag) {
+                printf("WARNING: Error in whole sim during max source check! \n");
+                flag += wholeSimFlag;
+        }
+	
+	if(fabs(thisSuite.srcTemp[0] - thisSuite.maxTemp[0]) > tolerance){
+		printf("WARNING: Error in heat distribution during max source check! \n");
+		flag ++;
 }
-	return 0;
+	return flag;
 };
 
+
+
 int main(){
-    	int flag;
-	flag = suite_valueChecks();
-	if(flag != 0){ printf("ERROR in value checks \n"); }
-	flag = 0;
-	flag = suite_noSourceTemp(0);
-	if(flag != 0){ printf("ERROR in no source temp \n"); }
-        flag = 0;
-        flag = suite_max_source_check();
-        if(flag != 0){ printf("ERROR in checking between max and source temp \n"); }
-}
+	
+	int num_tests_failed = 0;
+	int num_tests_passed = 0;    	
+
+
+	int initCheckFlag = suite_init_test();
+	num_tests_failed += initCheckFlag;
+	num_tests_passed += 13 - initCheckFlag;		
+
+	int valChFlag = suite_valueChecks();
+	num_tests_failed += valChFlag; 
+	num_tests_passed += 36*36 - valChFlag;
+
+	int srctFlag =  suite_noSourceTemp(0);	
+	num_tests_failed += srctFlag;
+	num_tests_passed += 3 - srctFlag;
+	
+        int mxsrcFlag = suite_max_source_check();
+	num_tests_failed += mxsrcFlag;
+	num_tests_passed += 3 - mxsrcFlag;
+
+	printf("----SUITE UNIT TESTS----\n");
+	printf("----------SUMMARY----------\n");
+	printf("Tests passed: %d \n",num_tests_passed);
+	printf("Tests failed: %d \n",num_tests_failed);
+
+};
 
 

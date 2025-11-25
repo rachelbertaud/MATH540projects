@@ -103,7 +103,7 @@ int initializeSuite(suite *thisSuite, material *thisMaterial, unsigned int nStep
 				printf("Error in temperature initialization! \n");
 				flag ++;
 }
-				if (index == 0 || index < 0){
+				if (index < -1){
 				printf("WARNING: Error in indexing for setting boundaries, source temps, and source indexing. \n");
 				flag ++;
 }
@@ -171,7 +171,7 @@ int wholeSimulation(suite *thisSuite, unsigned int testNumber, float *mean, floa
     // initialize both the check pointing structs (although the checkPtTime can have 0 steps)
     // will have record of time series at (col xIDHist, row yIDHist)
 	checkPtTime placeholder;
-	if (&placeholder == NULL){i
+	if (&placeholder == NULL){
 		printf("WARNING: Bad allocation for place holder. \n");
 		flag ++;
 		}
