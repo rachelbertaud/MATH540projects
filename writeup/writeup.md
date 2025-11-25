@@ -5,16 +5,16 @@ Writeup Questions:
 
 The plan to jointly develop the code of this project was to divide and conquer 
 for the suite.c and simulation.c files, and then for everything else we worked together. Gunnar worked on the
-suite.c file and Rachel worked on the simulation.c file. We constanlty checked each others work, and pushed/pulled rather frequently.  \
-\
-For everything else, we collaborated together, specifically on the Makefiles, plots, writeup. etc.. Once the main code was written, we got together to look at the remaining work and split it up based on interest, but worked together on developing ideas and plans for the tasks. We made sure each group mate understood the code the other groupmate wrote to make sure things ran smoothly.\
-\
+suite.c file and Rachel worked on the simulation.c file. We constanlty checked each others work, and pushed/pulled rather frequently.  
+
+For everything else, we collaborated together, specifically on the Makefiles, plots, writeup. etc.. Once the main code was written, we got together to look at the remaining work and split it up based on interest, but worked together on developing ideas and plans for the tasks. We made sure each group mate understood the code the other groupmate wrote to make sure things ran smoothly.
+
 We committed very regularly to the repository to the main branch whenever any code was modeified and tested. We did not utilize development branches. It worked out that neither of us were working at the same exact time, so there was a continuity of work flow that appear naturally.
 
 
 ## Question 1:
-Each of the test cases require a setup of material and suite, so we made on function called setup. This function initialized a material type and a suite type with user defined values that mimicked the values we used in the pointsim tests. This function had an atlernative purpose of ensuring that there were no issues when initializing the suite and material objects generally.\
-\
+Each of the test cases require a setup of material and suite, so we made on function called setup. This function initialized a material type and a suite type with user defined values that mimicked the values we used in the pointsim tests. This function had an atlernative purpose of ensuring that there were no issues when initializing the suite and material objects generally.
+
 Our first unit tests was called suite_init_test, and this test had the purpose of insuring that the materials suite was initializing with the values we expected.
 To make sure they were initialized correctly, we made tests such as 
 ```
@@ -25,23 +25,23 @@ the values at the independent memroy addresses were the same, and if they were n
 if(fabs(thisSuite->minBdryVal - minBdryval) > tolerance)
 ```
 to test for any noticeable differences, were tolerance was typically defined as $1 \times 10^{-5}$. This was to ensure that even with general floating point error, the values were approximately equal. Similarly, if there was more than a floating poiunt error, we print an error statement and it would flag. We did this for every single input to init_suite, so that we could be more confident in what our suites were running with. 
-The expected output of a correct implementation would be to have no error print statements and to return a flag of 0, which tells us that everything initalized properly and as expected. \
-\
-The second unit test we created was our suite_valueChecks() function. The purpose of this function was to check the testing values of bdryvals, srcIdx, and srcTemp for each simulation. We know each simulation has a different combination of these three values, so we wanted to make sure each simulation was unique and not repeating. We made our test by first using our setup test to initalize and check our suite and material. We then iterated through each combination of values and checked the other combinations of values in the simulations ahead. This was done by subtracting the values of the differing simulations from each other. If the difference was 0 or below tolerance, the check for that value would become a 1 (like a boolean). We then test to see if in any instances if all these values are 1, then we have a duplicate. The expected outcome of this test would be to have no print error statements and for our function to return a flag of value 0. If there was an error we would have a print statement that told us so, and also a flag return value of greater than 0. If implemented correctly, this would verify that our suites were initalizing simulations with combinations of these values, as expected, and have no repeates, meaning each simulation was unique and not a waste.\
-\
+The expected output of a correct implementation would be to have no error print statements and to return a flag of 0, which tells us that everything initalized properly and as expected. 
+
+The second unit test we created was our suite_valueChecks() function. The purpose of this function was to check the testing values of bdryvals, srcIdx, and srcTemp for each simulation. We know each simulation has a different combination of these three values, so we wanted to make sure each simulation was unique and not repeating. We made our test by first using our setup test to initalize and check our suite and material. We then iterated through each combination of values and checked the other combinations of values in the simulations ahead. This was done by subtracting the values of the differing simulations from each other. If the difference was 0 or below tolerance, the check for that value would become a 1 (like a boolean). We then test to see if in any instances if all these values are 1, then we have a duplicate. The expected outcome of this test would be to have no print error statements and for our function to return a flag of value 0. If there was an error we would have a print statement that told us so, and also a flag return value of greater than 0. If implemented correctly, this would verify that our suites were initalizing simulations with combinations of these values, as expected, and have no repeates, meaning each simulation was unique and not a waste.
+
 The third unit test we created had the goal of verifying our heat distribution system was working as expected. We made our test by first using our setup test to initalize and check our suite and material. Then, we manually initalized the source and boundary temperatures of the suite to be equivalent, using the function input variable we defined as "temp_check". By doing this, there should be no variation in temperature across the material, and the derivatives would be zero. If we saw a fluxuation in  maximum temperature or mean, it would suggest that there is either an issue with our heat equations or an issue with our definition of the source and boundary temperatures. Note that the maximum value and mean should then equivalent to temp_check, since we have no input of heat into the system. Thus we define our test as, 
 ```
 fabs(thisSuite.meanTemp[0] - temp_check) || fabs(thisSuite.maxTemp[0] - temp_check) > tolerance),
 ```
-where tolerance was defined as $1 \times 10^{5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. \
-\
+where tolerance was defined as $1 \times 10^{5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. 
+
 Our fourth and final unit test worked similarly to test number 3, however this test confirmed that for the general simulation, the maximum temperature was equivalent to the source temperature. Note that for the simulations of interest in this project, our boundary temperatures are always less than the source temperature. Then, if the heat equation held, the source tempreature would be the maximum temperature achieved by the simulation, else there wuld be an external and unseen positive flux of heat in the system. In other words, we expect the heat to dissipate through the system. We made our test by first using our setup test to initalize and check our suite and material. Then, similarly to above, we investigated if 
 ```
 fabs(thisSuite.srcTemp[0] - thisSuite.maxTemp[0]) > tolerance,
 ```
 where tolerance was defined as $1 \times 10^{5}$. By doing this, our test confirms either that our system works as expected, or that there are issues such as those described above. If the statement above is true, our test outputs a print of an error message and a flag. The expected output for a correct implementation would be no print statement as a flag of 0. 
 
-## Question 2: // change header for title for schedluling type?
+## Question 2:
 
 ![Guided Time series](../results/guided_timeSeries.png)
 ![Static Time series](../results/static_timeSeries.png)
@@ -52,9 +52,17 @@ We see at at $t = 0 $s the temperature starts at the boundry value temperature, 
 ### b) 
 The most obvious difference is our initial starting value of our simulations which comes from our starting boundary temperatures of $.1, 5.05,$ and $10$, which explains the 3 different starting points in our graphs. The differences in the lines comes from the differing heat source termperatures and $x$-coordinate starting point of our heat source. Recall that our suite goes through a combination of all of these, and sources closer to the boundarys of our domain will effect the temperature of the overall material less than sources near the center of the material. These different starting points and heats will result in different rates of heat increase for our designated point (xIDHist, yIDHist), explaining the different lines coming from our initial starting temperatures in each plot. 
 
-Question 3:
+## Question 3:
 
+![Means for Static](fig/means0.png)
+![Maxes for Static](fig/maxs0.png) \
+Above are our histogram plots for the static simulation suite. Note that, for all three scheduling types, these histograms are identical. The histogram plots for the other scheduling types are in writeup/fig/. To interpret these results, we can recall that a histogram makes "bins", which are typically defined as a domain centered around a number value, and then counts how many times number values in that domain are seen in the files presented, then plots a rectangle centered at the number value, that has a height corresponding to the count of that value and a width corresponding to the values that are sorted into the bin. 
 
+Now that we understand how to interpret the histograms, we can verify that they do match our expections for each case. Recall that we are running $36$ simulations, from the fact that our simulations cycled through combinations of 4 source temperatures, 3 boundary values, and 3 source locations. Recall as well that all simulations output three distinct temperature distributions as seen above in the time series plots.
+
+For the histogram of the means, as seen in our time series plots, we see a three distinct groupings around $1, 5,$ and $10$.  Also note that each of these means occurs 12 times. From our time series plots, if we were to eyeball these means, they would fall around $1, 5,$ and $10$. Thus, we see a total of $36$ means that are around the values we see in the time series plots. Note as well that each boundary value is around the values of these means, which makes intuitive sense as the heat diffuses across the material, making the cells increase in temperature, but not drastically changing their overall values. Since there are 12 simulations initialized for each of these boundary values, we should expected 12 simulations to have means around those boundary values.  Thus, our means behave as expected, since they match our time series plots and our understanding of the suites' initial conditions.  
+
+For the histogram of the maxes, as discussed above in our unit test, we expect the maxes of each simulation to be equivalent to the initalized source temperature of that simulation. Recall that we define our initalized source temperature to be between $10$ and $100$ and be evenly space. Therefore, we can expect to see our bins containing the values $10, 40, 70$ and $100$. Recall as well that we ran $36$ simulations, and thus expect each of these maxes to occur 9 times, based off how our suites run. Upon review of the histogram for the static scheduling, we see that all of our expectations hold. There are found distinct bins containing our source temperatures, and all have a height of $9$. 
 
 Question 4:
 
@@ -79,5 +87,5 @@ Question 5:
 Question 6:
 
 
-Question 7:
-
+## Question 7:
+We do not believe our code has bugs, as all our results are as expected.
