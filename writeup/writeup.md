@@ -54,8 +54,8 @@ The most obvious difference is our initial starting value of our simulations whi
 
 ## Question 3:
 
-![Means for Static](fig/means0.png)
-![Maxes for Static](fig/maxs0.png) \
+![Means for Static](fig/means.png)
+![Maxes for Static](fig/maxs.png) \
 Above are our histogram plots for the static simulation suite. Note that, for all three scheduling types, these histograms are identical. The histogram plots for the other scheduling types are in writeup/fig/. To interpret these results, we can recall that a histogram makes "bins", which are typically defined as a domain centered around a number value, and then counts how many times number values in that domain are seen in the files presented, then plots a rectangle centered at the number value, that has a height corresponding to the count of that value and a width corresponding to the values that are sorted into the bin. 
 
 Now that we understand how to interpret the histograms, we can verify that they do match our expections for each case. Recall that we are running $36$ simulations, from the fact that our simulations cycled through combinations of 4 source temperatures, 3 boundary values, and 3 source locations. Recall as well that all simulations output three distinct temperature distributions as seen above in the time series plots.
