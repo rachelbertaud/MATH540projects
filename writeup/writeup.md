@@ -101,7 +101,7 @@ In our Scheduling Type vs. EFficency plot, we notice that for one thread all sch
 Once again, this relates to our L1 and L2 cache, and the amount of cache misses. Dynamic is the slowest as having to continuously allocate new memory for its threads. We believe the efficiency for dynamic catching up to the efficiency of guided is due to dyanamic scheduling giving each thread more work when the thread is done. This causes less waiting for work for dynamic shceduling compared to static or guided scheduling. We believe static scheduling would have a very equal efficiency to guided, but due to our static scheduling having the slightly higher time with just one thread (random noise), this caused our efficiency to be slightly higher for all threads for static.
 
 
-Question 6:
+## Question 6:
 
 When we are working with 16-32 threads, we are using a more of the node, since we are running with more cores. Wendian has 32 cores per node, so for 16 threads we use half the node and at 32 threads we use a full node. Note that each core is doing a smaller amount of work, which generally takes less time to do the alloted work. However, there are at least twice as many messages containing data and information being sent by the increase in cores, which makes the amount of time won by using more threads less noticeable. This description tracks with the trends we see in our graphs. 
 
