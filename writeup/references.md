@@ -23,12 +23,21 @@ for histograms: https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.hist
 for conda env to plot: https://rc-docs.mines.edu/pages/user_guides/python_environments.html#numpy-scipy-matplotlib
 
 used in plotTimeSeries.py:
-  https://docs.python.org/3/library/os.path.html#os.path.join/
-  https://docs.python.org/3/library/functions.html#open/
-  https://docs.python.org/3/library/functions.html#next/
-  https://docs.python.org/3/reference/compound_stmts.html#the-with-statement/
-  https://docs.python.org/3/library/stdtypes.html#str.split/
-  https://docs.python.org/3/library/stdtypes.html#str.strip/
-  https://numpy.org/doc/stable/reference/generated/numpy.arange.html/
-  https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files/
-  https://docs.python.org/3/tutorial/datastructures.html/
+
+  https://docs.python.org/3/library/os.path.html#os.path.join 
+  
+  https://docs.python.org/3/library/functions.html#open 
+  
+  https://docs.python.org/3/library/functions.html#next 
+  
+  https://docs.python.org/3/reference/compound_stmts.html#the-with-statement 
+  
+  https://docs.python.org/3/library/stdtypes.html#str.split 
+  
+  https://docs.python.org/3/library/stdtypes.html#str.strip 
+  
+  https://numpy.org/doc/stable/reference/generated/numpy.arange.html 
+  
+  https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files 
+  
+  https://docs.python.org/3/tutorial/datastructures.html
