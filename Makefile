@@ -51,9 +51,7 @@ plotTimeSeries:
 	python3 test/plotTimeSeries.py 2 50
 
 plotMaxMean:
-	python test/plotMaxMean.py 0 
-	python test/plotMaxMean.py 1 
-	python test/plotMaxMean.py 2 
+	python test/plotMaxMean.py 0  
 
 plotScalability:
 	python3 test/plotScalability.py

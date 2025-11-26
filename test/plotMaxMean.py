@@ -11,8 +11,8 @@ thisParType = parNames[parCode]
 inFileName = 'results/means_maxs_'+str(parCode)+'.txt'
 
 # use this figName variable as the path where you will save the figures with your resulting histograms
-maxFigName = 'writeup/fig/maxs'+str(parCode)+'.png'
-meanFigName = 'writeup/fig/means'+str(parCode)+'.png'
+maxFigName = 'writeup/fig/maxs.png'
+meanFigName = 'writeup/fig/means.png'
 
 # read the means and maxs
 meansMaxs = np.loadtxt(inFileName,skiprows=1)
