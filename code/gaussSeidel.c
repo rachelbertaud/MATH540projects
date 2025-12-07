@@ -3,37 +3,47 @@
 #include <math.h>
 #include "vector.h"
 
-int apply_algorithm_serial(vector *RHS, vector *x, float dx) {
+int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     int i, j;
 
     float dx2 = pow(dx, 2);
     
     // red
-    for(i=0; i < x->length; i+=2)
+    for(i=0; i < target_vec->Ny; i+=2)
     {
-        x[i] = -0.5*(dx2*RHS->data[i]-x->data[i-1]-x->data[i+1]);
+        target_vec[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
     }
     // black 
-    for(j=1; j <= x->length; j+=2)
+    for(j=1; j <= target_vec->Ny; j+=2)
     {
-        x[j] = -0.5*(dx2*RHS->data[j]-x->data[j-1]-x->data[j+1]);
+        target_vec[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]-target_vec->data[j+1]);
     }
 }
 
-int matrix_multiply_serial(matrix *lap, vector *guess, vector *result) {
+int matrix_multiply(vector *lap, vector *target_vec, vector *result) {
     int i, j;
 
-    for (i = 0; i < guess->length) {
+    for (i = 0; i < target_vec->Ny; i++) {
         result->data[i] = 0;
-        for (j=0; j < Lap->columns; j++) {
+        for (j=0; j < lap->Nx; j++) {
             // compute index in matrix
-            index = // some combination of i and j
+            int index = i * lap->Ny + j;
 
-            result->data[i] += lap->data[index] * guess->data[j];
+            result->data[i] += lap->data[index] * target_vec->data[j];
         }
     }
+
+    return 0;
 }
 
-int check_convergence(matrix *Lap, vector *guess, vector *RHS) {
-    
+int check_convergence(vector *lap, vector *guess, vector *RHS) {
+    vector result;
+
+    int resultLength = lap->Ny;
+
+    initVector(&result, 1, resultLength);
+
+    matrix_multiply(lap, guess, result);
+
+    // check norm of result - RHS
 }
