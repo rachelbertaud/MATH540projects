@@ -1,0 +1,84 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include "../code/vector.h"
+
+// keeps track of tests passed, failed, and current test index
+void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
+	if(flag == 0){
+		*nTestsPassed = *nTestsPassed + 1;
+	}
+	else{
+		*nTestsFailed = *nTestsFailed + 1;
+	}
+	*testID = *testID + 1;
+	return;
+};
+
+int test_matrix_multiply(int testID){
+	int flag = 0;
+	
+	vector I;
+	vector x;
+	vector b;
+
+	int cols = 3;
+	int rows = 3;
+	
+    flag += initVector(&I, cols, rows);
+    flag += initVector(&x, 1, rows);
+    flag += initVector(&b, 1, rows);
+
+	if (flag != 0) {
+		printf("ERROR in test %d ,  initialization issue \n", testID);
+		return 1;
+	}
+
+	int i, j;
+
+	// set values for identity matrix
+	for  (i = 0; i < 3; i++) {
+		for (j = 0; j < 3; j ++) {
+            int index = i * cols + j;
+			if (i == j) {
+				I.data[index] = 1;
+			}
+		}
+	}
+
+	for (i = 0; i < 3; i++) {
+		x.data[i] = i + 1;
+	}
+
+	flag += matrix_multiply(&I, &x, &b);
+	if (flag != 0) {
+		printf("ERROR in test %d , matrix_multiply returned error \n", testID);
+		return 2;
+	}
+
+	for (i = 0; i < 3; i++) {
+		if (x.data[i] != b.data[i]) {
+			printf("ERROR in test %d , Ix != x \n", testID);
+		}
+	}
+}
+
+// The actual main function that runs all tests
+int main(){
+	// this is a series  of unit tests of making a suite
+	int nTestsPassed = 0;
+	int nTestsFailed = 0;
+	int testID = 0;
+	int flag;
+
+
+	flag = test_matrix_multiply(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	printf("----SUITE UNIT TESTS----\n");
+	printf("----------SUMMARY----------\n");
+	printf("Tests passed: %d \n",nTestsPassed);
+	printf("Tests failed: %d \n",nTestsFailed);
+
+	return 0;
+}

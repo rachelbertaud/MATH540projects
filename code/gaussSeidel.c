@@ -20,16 +20,16 @@ int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     }
 }
 
-int matrix_multiply(vector *lap, vector *target_vec, vector *result) {
+int matrix_multiply(vector *A, vector *target_vec, vector *result_vec) {
     int i, j;
 
     for (i = 0; i < target_vec->Ny; i++) {
-        result->data[i] = 0;
-        for (j=0; j < lap->Nx; j++) {
+        result_vec->data[i] = 0;
+        for (j=0; j < A->Nx; j++) {
             // compute index in matrix
-            int index = i * lap->Ny + j;
+            int index = i * A->Ny + j;
 
-            result->data[i] += lap->data[index] * target_vec->data[j];
+            result_vec->data[i] += A->data[index] * target_vec->data[j];
         }
     }
 
