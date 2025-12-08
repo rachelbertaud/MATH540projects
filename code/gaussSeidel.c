@@ -11,12 +11,12 @@ int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     // red
     for(i=0; i < target_vec->Ny; i+=2)
     {
-        target_vec[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
+        target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
     }
     // black 
     for(j=1; j <= target_vec->Ny; j+=2)
     {
-        target_vec[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]-target_vec->data[j+1]);
+        target_vec->data[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]-target_vec->data[j+1]);
     }
 }
 
@@ -43,7 +43,7 @@ int check_convergence(vector *lap, vector *guess, vector *RHS) {
 
     initVector(&result, 1, resultLength);
 
-    matrix_multiply(lap, guess, result);
+    matrix_multiply(lap, guess, &result);
 
     // check norm of result - RHS
 }
