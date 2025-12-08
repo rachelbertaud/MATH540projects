@@ -60,8 +60,12 @@ int test_matrix_multiply(int testID){
 	for (i = 0; i < 3; i++) {
 		if (x.data[i] != b.data[i]) {
 			printf("ERROR in test %d , Ix != x \n", testID);
+			return 3;
 		}
 	}
+
+	printf("Test %d passed.\n",testID);
+    return 0;
 }
 
 // The actual main function that runs all tests
