@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "../code/vector.h"
+#include "../code/gaussSeidel.h"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
