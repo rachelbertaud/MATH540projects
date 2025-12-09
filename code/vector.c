@@ -23,7 +23,7 @@ int print_vector(vector *aVector) {
         		printf("%.2f ", aVector->data[i]);
 			}
 			else {
-				printf("%.2f  ", aVector->data[i]);
+				printf(" %.2f ", aVector->data[i]);
 			}
         }
 		printf("\n");
