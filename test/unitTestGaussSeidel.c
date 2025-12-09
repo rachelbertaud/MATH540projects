@@ -89,10 +89,10 @@ int test_apply_algorithm(int testID){
 	float dx = 0.1;
 	
 	flag += build_lap_1D(&Lap, dx);
-	printf("Lap.Nx: %f, %d \n",Lap.Nx, Lap.Nx);
- 	printf("x.Nx: %f, %d \n",x.Nx, x.Nx);
-	printf("Lap.Ny: %f, %d \n",Lap.Ny, Lap.Ny);
-        printf("x.Ny: %f, %d \n",x.Ny, x.Ny);
+	//printf("Lap.Nx: %d \n",Lap.Nx, Lap.Nx);
+ //	printf("x.Nx: %d \n",x.Nx, x.Nx);
+//	printf("Lap.Ny: %d \n",Lap.Ny, Lap.Ny);
+ //       printf("x.Ny: %d \n",x.Ny, x.Ny);
 
 //	Lap.Nx = x.Nx;
 //	Lap.Ny = x.Ny;
