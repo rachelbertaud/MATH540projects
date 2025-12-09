@@ -7,5 +7,7 @@ typedef struct vector_struct {
 	float *data; //where we will store vector data
 } vector;
 
-int initVector(vector *aVector, unsigned int Nx, unsigned int Ny);
+int init_vector(vector *aVector, unsigned int Nx, unsigned int Ny);
+int print_vector(vector aVector);
+
 #endif

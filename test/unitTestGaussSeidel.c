@@ -3,6 +3,7 @@
 #include <math.h>
 #include "../code/vector.h"
 #include "../code/gaussSeidel.h"
+#include "../code/laplacian.c"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
@@ -66,6 +67,29 @@ int test_matrix_multiply(int testID){
 
 	printf("Test %d passed.\n",testID);
     return 0;
+}
+
+int test_apply_algorithm(int testID){
+	int flag = 0;
+	
+	vector Lap;
+	vector x;
+	vector b;
+
+	int cols = 4;
+	int rows = 4;
+	
+    flag += initVector(&Lap, cols, rows);
+    flag += initVector(&x, 1, rows);
+    flag += initVector(&b, 1, rows);
+
+	if (flag != 0) {
+		printf("ERROR in test %d ,  initialization issue \n", testID);
+		return 1;
+	}
+
+	print_vector(Lap);
+	return 0;
 }
 
 // The actual main function that runs all tests
