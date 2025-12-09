@@ -27,9 +27,9 @@ int test_matrix_multiply(int testID){
 	int cols = 3;
 	int rows = 3;
 	
-    flag += initVector(&I, cols, rows);
-    flag += initVector(&x, 1, rows);
-    flag += initVector(&b, 1, rows);
+    flag += init_vector(&I, cols, rows);
+    flag += init_vector(&x, 1, rows);
+    flag += init_vector(&b, 1, rows);
 
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);
@@ -79,9 +79,9 @@ int test_apply_algorithm(int testID){
 	int cols = 4;
 	int rows = 4;
 	
-    flag += initVector(&Lap, cols, rows);
-    flag += initVector(&x, 1, rows);
-    flag += initVector(&b, 1, rows);
+    flag += init_vector(&Lap, cols, rows);
+    flag += init_vector(&x, 1, rows);
+    flag += init_vector(&b, 1, rows);
 
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);

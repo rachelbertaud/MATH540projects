@@ -41,7 +41,7 @@ int check_convergence(vector *lap, vector *guess, vector *RHS) {
 
     int resultLength = lap->Ny;
 
-    initVector(&result, 1, resultLength);
+    init_vector(&result, 1, resultLength);
 
     matrix_multiply(lap, guess, &result);
 
