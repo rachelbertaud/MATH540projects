@@ -8,6 +8,6 @@ typedef struct vector_struct {
 } vector;
 
 int init_vector(vector *aVector, unsigned int Nx, unsigned int Ny);
-int print_vector(vector aVector);
+int print_vector(vector *aVector);
 
 #endif

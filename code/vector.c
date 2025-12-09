@@ -12,19 +12,19 @@ int init_vector(vector *aVector, unsigned int Nx, unsigned int Ny){
 	return 0;
 };
 
-int print_vector(vector aVector) {
+int print_vector(vector *aVector) {
 	int i, j; 
 
-	for (i = 0; i < aVector.Ny; i++) {
-        aVector.data[i] = 0;
-        for (j=0; j < aVector.Nx; j++) {
+	for (i = 0; i < aVector->Ny; i++) {
+        aVector->data[i] = 0;
+        for (j=0; j < aVector->Nx; j++) {
             // compute index in matrix
-            int index = i * aVector.Ny + j;
-			if (aVector.data[i] < 0) {
-        		printf("%.2f ", aVector.data[i]);
+            int index = i * aVector->Ny + j;
+			if (aVector->data[i] < 0) {
+        		printf("%.2f ", aVector->data[i]);
 			}
 			else {
-				printf("%.2f  ", aVector.data[i]);
+				printf("%.2f  ", aVector->data[i]);
 			}
         }
 		printf("\n");

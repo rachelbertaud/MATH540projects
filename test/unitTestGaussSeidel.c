@@ -85,13 +85,14 @@ int test_apply_algorithm(int testID){
 
 	double dx = 0.1;
 	
-	build_lap_1D(&Lap, dx, 0);
+	flag += build_lap_1D(&Lap, dx);
+
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);
 		return 1;
 	}
 
-	print_vector(Lap);
+	print_vector(&Lap);
 	return 0;
 }
 

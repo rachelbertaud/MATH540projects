@@ -1,7 +1,7 @@
 #include "vector.h"
 #include <math.h>
 
-int build_lap_1D(vector *aVector, double dx,  double dy){
+int build_lap_1D(vector *aVector, double dx){
 	double P = -2.0/(pow(dx,2));
 	double E = 1.0/(pow(dx,2));
 	double W = E;
