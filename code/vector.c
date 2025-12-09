@@ -19,11 +19,11 @@ int print_vector(vector *aVector) {
         for (j=0; j < aVector->Nx; j++) {
             // compute index in matrix
             int index = i * aVector->Ny + j;
-			if (aVector->data[i] < 0) {
-        		printf("%.2f ", aVector->data[i]);
+			if (aVector->data[index] < 0) {
+        		printf("%.2f ", aVector->data[index]);
 			}
 			else {
-				printf(" %.2f ", aVector->data[i]);
+				printf("%.2f  ", aVector->data[index]);
 			}
         }
 		printf("\n");
