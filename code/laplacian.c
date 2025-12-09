@@ -1,10 +1,10 @@
 #include "vector.h"
 #include <math.h>
-
-int build_lap_1D(vector *aVector, double dx){
-	double P = -2.0/(pow(dx,2));
-	double E = 1.0/(pow(dx,2));
-	double W = E;
+#include <stdio.h>
+int build_lap_1D(vector *aVector, float dx){
+	float P = -2/(dx*dx);
+	float E = 1/(dx*dx);
+	float W = E;
 	
 	unsigned int Nx = aVector->Nx;
 	unsigned int Ny = aVector->Ny;
@@ -18,8 +18,14 @@ int build_lap_1D(vector *aVector, double dx){
 			if(j==0){
 				int row_lp = Nx*i + (Nx - 1);
 				aVector->data[row] = P;
+				printf("P, j=0, i=%f \n", i);
+				print_vector(aVector);
 				aVector->data[row + 1] = E;
-				aVector->data[row_lp] = W;	
+				printf("E, j=0, i=%f \n", i);
+				print_vector(aVector);
+				aVector->data[row_lp] = W;
+				printf("W,j=0, i=%f \n", i);	
+				print_vector(aVector);
 			}
 			else if(j==(Nx-1)){
 				int row_rp = Nx*i;

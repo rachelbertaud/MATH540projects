@@ -75,15 +75,18 @@ int test_apply_algorithm(int testID){
 	vector Lap;
 	vector x;
 	vector b;
-
+	
 	int cols = 4;
 	int rows = 4;
 	
-    flag += init_vector(&Lap, cols, rows);
-    flag += init_vector(&x, 1, rows);
-    flag += init_vector(&b, 1, rows);
+	flag += init_vector(&Lap, cols, rows);
+	flag += init_vector(&x,rows,1);
+	flag += init_vector(&b,rows,1);
+	
+	printf("Laplacian before build: \n");
+        print_vector(&Lap);
 
-	double dx = 0.1;
+	float dx = 1;
 	
 	flag += build_lap_1D(&Lap, dx);
 
@@ -91,7 +94,7 @@ int test_apply_algorithm(int testID){
 		printf("ERROR in test %d ,  initialization issue \n", testID);
 		return 1;
 	}
-
+	printf("Laplacian after build: \n");
 	print_vector(&Lap);
 	return 0;
 }

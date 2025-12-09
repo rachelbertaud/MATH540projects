@@ -16,7 +16,7 @@ int print_vector(vector *aVector) {
 	int i, j; 
 
 	for (i = 0; i < aVector->Ny; i++) {
-        aVector->data[i] = 0;
+        //aVector->data[i] = 0;
         for (j=0; j < aVector->Nx; j++) {
             // compute index in matrix
             int index = i * aVector->Ny + j;

@@ -1,6 +1,6 @@
 #ifndef __LAPLACIAN_H__
 #define __LAPLACIAN_H__
 
-int build_lap_1D(vector *aVector, double dx);
+int build_lap_1D(vector *aVector, float dx);
 
 #endif
