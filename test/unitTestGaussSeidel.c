@@ -83,6 +83,9 @@ int test_apply_algorithm(int testID){
     flag += init_vector(&x, 1, rows);
     flag += init_vector(&b, 1, rows);
 
+	double dx = 0.1;
+	
+	build_lap_1D(&Lap, dx, 0);
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);
 		return 1;
@@ -102,6 +105,9 @@ int main(){
 
 
 	flag = test_matrix_multiply(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_apply_algorithm(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	printf("----SUITE UNIT TESTS----\n");
