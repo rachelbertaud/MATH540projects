@@ -3,7 +3,7 @@
 #include <math.h>
 #include "../code/vector.h"
 #include "../code/gaussSeidel.h"
-#include "../code/laplacian.c"
+#include "../code/laplacian.h"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
