@@ -16,17 +16,16 @@ int print_vector(vector *aVector) {
 	int i, j; 
 
 	for (i = 0; i < aVector->Ny; i++) {
-        //aVector->data[i] = 0;
-        for (j=0; j < aVector->Nx; j++) {
+        	 for (j=0; j < aVector->Nx; j++) {
             // compute index in matrix
-            int index = i * aVector->Ny + j;
+            		int index = i * aVector->Ny + j;
 			if (aVector->data[index] < 0) {
-        		printf("%.2f ", aVector->data[index]);
+        			printf("%.2f ", aVector->data[index]);
 			}
 			else {
 				printf("%.2f  ", aVector->data[index]);
 			}
-        }
+        	}
 		printf("\n");
     }
 }

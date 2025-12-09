@@ -29,11 +29,13 @@ int build_lap_1D(vector *aVector, float dx){
 			}
 			else if(j==(Nx-1)){
 				int row_rp = Nx*i;
+				printf("In Nx - 1 loop. j = %d \n", j); 
 				aVector->data[row] = P;
 				aVector->data[row - 1] = W; 
 				aVector->data[row_rp] = E;
 			}
 			else{
+				printf("Inside else condition, j - %d \n",j);	
 				aVector->data[row] = P;
 				aVector->data[row+1] = E;
 				aVector->data[row-1] = W;
