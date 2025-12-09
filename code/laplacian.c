@@ -7,40 +7,60 @@ int build_lap_1D(vector *aVector, float dx){
 	float W = E;
 	
 	unsigned int Nx = aVector->Nx;
-	unsigned int Ny = aVector->Ny;
+	unsigned int Ny = 1 ;//aVector->Ny;
 
 	//assuming periodic BC
-	int i; 
-	int j;
-	for(i=0;i<Ny;i++){
-		for(j=0;j<Nx;j++){
-			int row = Nx*i + j;
+	int counter = 0;
+	for(int i=0;i<Ny;i++){
+		int k = 0;
+		for(int j=0;j<Nx;j++){
+			int row = Nx*k + j;
 			if(j==0){
 				int row_lp = Nx*i + (Nx - 1);
 				aVector->data[row] = P;
-				printf("P, j=0, i=%f \n", i);
-				print_vector(aVector);
+				//printf("P, j=%d, i=%d \n",j, i);
+				//print_vector(aVector);
 				aVector->data[row + 1] = E;
-				printf("E, j=0, i=%f \n", i);
-				print_vector(aVector);
+				//printf("E, j=%d, i=%d \n",j, i);
+				//print_vector(aVector);
 				aVector->data[row_lp] = W;
-				printf("W,j=0, i=%f \n", i);	
-				print_vector(aVector);
+				//printf("W,j=%d, i=%d \n",j, i);	
+				//print_vector(aVector);
+				k += 1;
+				counter += 1;
 			}
 			else if(j==(Nx-1)){
-				int row_rp = Nx*i;
-				printf("In Nx - 1 loop. j = %d \n", j); 
+				int row_rp = row - (Nx -1);
+				//printf("In Nx - 1 condition. j = %d \n", j); 
 				aVector->data[row] = P;
+				//printf("P, j=%d, i=%d \n",j, i);
+				//print_vector(aVector);
 				aVector->data[row - 1] = W; 
+				//printf("W, j=%d, i=%d \n",j, i);
+                                //print_vector(aVector);
 				aVector->data[row_rp] = E;
+				//printf("E, j=%d, i=%d \n",j, i);
+                                //print_vector(aVector);
+				k += 1;
+				counter += 1;
 			}
 			else{
-				printf("Inside else condition, j - %d \n",j);	
+				//printf("Inside else condition, j =  %d \n",j);	
+				//printf("Current row value: %d \n", row);
 				aVector->data[row] = P;
+				//printf("P, j=%d, i=%d \n",j, i);
+                                //print_vector(aVector);                              
 				aVector->data[row+1] = E;
+				//printf("E, j=%d, i=%d \n",j, i);
+                                //print_vector(aVector);
 				aVector->data[row-1] = W;
+				//printf("W, j=%d, i=%d \n",j, i);
+                                //print_vector(aVector);
+				k += 1;
+				counter += 1;
 			}
 		}
 	}
+	printf("Counter Final Value: %d \n", counter);
 	return 0;
 };

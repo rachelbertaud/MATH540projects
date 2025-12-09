@@ -86,10 +86,19 @@ int test_apply_algorithm(int testID){
 	printf("Laplacian before build: \n");
         print_vector(&Lap);
 
-	float dx = 1;
+	float dx = 0.1;
 	
 	flag += build_lap_1D(&Lap, dx);
+	printf("Lap.Nx: %f, %d \n",Lap.Nx, Lap.Nx);
+ 	printf("x.Nx: %f, %d \n",x.Nx, x.Nx);
+	printf("Lap.Ny: %f, %d \n",Lap.Ny, Lap.Ny);
+        printf("x.Ny: %f, %d \n",x.Ny, x.Ny);
 
+//	Lap.Nx = x.Nx;
+//	Lap.Ny = x.Ny;
+
+	
+	
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);
 		return 1;
