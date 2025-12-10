@@ -108,6 +108,44 @@ int test_apply_algorithm(int testID){
 	return 0;
 }
 
+int test_gauss_seidel(int testID) {
+	int flag = 0;
+	
+	vector Lap;
+	vector x;
+	vector b;
+	
+	int cols = 4;
+	int rows = 4;
+	int max_iters = 50;
+	int i, iter;
+
+	float dx = 0.1;
+	
+	flag += init_vector(&Lap, cols, rows);
+	flag += init_vector(&x,rows,1);
+	flag += init_vector(&b,rows,1);
+
+	for (i = 0; i < rows; i++) {
+		b.data[i] = 1;
+	}
+	
+	flag += build_lap_1D(&Lap, dx);
+	
+	if (flag != 0) {
+		printf("ERROR in test %d ,  initialization issue \n", testID);
+		return 1;
+	}
+	
+	for (iter = 0; iter < max_iters; iter++) {
+		apply_algorithm(&b, &x, dx);
+	}
+
+	print_vector(&x);
+
+	return 0;
+}
+
 // The actual main function that runs all tests
 int main(){
 	// this is a series  of unit tests of making a suite
