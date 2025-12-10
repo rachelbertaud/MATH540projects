@@ -123,12 +123,14 @@ int test_gauss_seidel(int testID) {
 	float dx = 0.1;
 	
 	flag += init_vector(&Lap, cols, rows);
-	flag += init_vector(&x, 1, rows);
-	flag += init_vector(&b, 1, rows);
+	flag += init_vector(&x, cols, 1);
+	flag += init_vector(&b, cols, 1);
 
 	for (i = 0; i < rows; i++) {
 		b.data[i] = 1;
 	}
+	printf("b vector set: \n");
+	print_vector(&b);
 	
 	flag += build_lap_1D(&Lap, dx);
 	
