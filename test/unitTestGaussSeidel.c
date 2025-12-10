@@ -161,6 +161,9 @@ int main(){
 	flag += test_apply_algorithm(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
+	flag += test_gauss_seidel(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
 	printf("----SUITE UNIT TESTS----\n");
 	printf("----------SUMMARY----------\n");
 	printf("Tests passed: %d \n",nTestsPassed);
