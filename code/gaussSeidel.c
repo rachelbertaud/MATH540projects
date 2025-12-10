@@ -22,7 +22,7 @@ int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     for(j=1; j < target_vec->Ny; j+=2)
     {
         if (j == target_vec->Ny - 1) {
-            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]);
+            target_vec->data[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]);
         }
         else {
             target_vec->data[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]-target_vec->data[j+1]);

@@ -123,8 +123,8 @@ int test_gauss_seidel(int testID) {
 	float dx = 0.1;
 	
 	flag += init_vector(&Lap, cols, rows);
-	flag += init_vector(&x,rows,1);
-	flag += init_vector(&b,rows,1);
+	flag += init_vector(&x, 1, rows);
+	flag += init_vector(&b, 1, rows);
 
 	for (i = 0; i < rows; i++) {
 		b.data[i] = 1;
@@ -138,7 +138,8 @@ int test_gauss_seidel(int testID) {
 	}
 	
 	for (iter = 0; iter < max_iters; iter++) {
-		apply_algorithm(&b, &x, dx);
+		apply_algorithm(&b, &x, 1);
+		print_vector(&x);
 	}
 
 	printf("Solved: ");
