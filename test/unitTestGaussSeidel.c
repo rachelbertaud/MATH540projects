@@ -141,6 +141,7 @@ int test_gauss_seidel(int testID) {
 		apply_algorithm(&b, &x, dx);
 	}
 
+	printf("Solved: ");
 	print_vector(&x);
 
 	return 0;
@@ -164,8 +165,8 @@ int main(){
 	flag += test_gauss_seidel(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
-	printf("----SUITE UNIT TESTS----\n");
-	printf("----------SUMMARY----------\n");
+	printf("----GAUSS SEIDEL UNIT TESTS----\n");
+	printf("------------SUMMARY------------\n");
 	printf("Tests passed: %d \n",nTestsPassed);
 	printf("Tests failed: %d \n",nTestsFailed);
 
