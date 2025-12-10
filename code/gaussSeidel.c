@@ -9,14 +9,24 @@ int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     float dx2 = pow(dx, 2);
     
     // red
-    for(i=0; i < target_vec->Ny; i+=2)
+    for(i=0; i < target_vec->Ny - 1; i+=2)
     {
-        target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
+        if (i == 0) {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]);
+        }
+        else {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
+        }
     }
     // black 
-    for(j=1; j <= target_vec->Ny; j+=2)
+    for(j=1; j < target_vec->Ny; j+=2)
     {
-        target_vec->data[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]-target_vec->data[j+1]);
+        if (j == target_vec->Ny) {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]);
+        }
+        else {
+            target_vec->data[j] = -0.5*(dx2*rhs->data[j]-target_vec->data[j-1]-target_vec->data[j+1]);
+        }
     }
 }
 
