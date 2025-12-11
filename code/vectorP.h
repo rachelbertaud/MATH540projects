@@ -37,6 +37,6 @@ int deallocate_vector(vectorP* localVec);
 void inject_data_into_vector(float* data, vectorP* localVec);
 
 // takes out the updated entries of the vector, dependent on if we are red or black. 
-void extract_unpadded_data_from_vector(float* data, vectorP* localVec)
+void extract_unpadded_data_from_vector(float* data, vectorP* localVec);
 
 #endif
