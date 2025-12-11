@@ -43,8 +43,8 @@ int main(int argc, char** argv){
 	vectorP localVec;
 	localVec.padding = 2;
 
-	flag = allocate_vector(&localVec, M, localVec.padding, MPI_COMM_WORLD);
-	flag = initialize_vector(&localVec); //currently setting all data to 0
+	flag = allocate_vectorP(&localVec, M, localVec.padding, MPI_COMM_WORLD);
+	flag = initialize_vectorP(&localVec); //currently setting all data to 0
 	
 	// fill temp vector with initial values, will be distributed across processes
     float *temp_data = (float*)malloc(M_local*sizeof(float));

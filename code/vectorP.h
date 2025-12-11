@@ -26,17 +26,17 @@ int compute_subarray_size(int M, int P, int k, int* Mk, int* r0);
 // M is the overall number of entries in the global vector
 // padding is how many padding ghost cells should go on the vector in total
 // comm is the communicator over which the global vector is distributed
-int allocate_vector(vectorP* localVec, int M, int padding, MPI_Comm comm);
+int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm);
 
-int initialize_vector(vectorP* localVec);
+int initialize_vectorP(vectorP* localVec);
 
-int deallocate_vector(vectorP* localVec);
+int deallocate_vectorP(vectorP* localVec);
 
 // data is the local subset of data to start writing into the local vector's unpadded 
 // parts of localVec->data
-void inject_data_into_vector(float* data, vectorP* localVec);
+void inject_data_into_vectorP(float* data, vectorP* localVec);
 
 // takes out the updated entries of the vector, dependent on if we are red or black. 
-void extract_unpadded_data_from_vector(float* data, vectorP* localVec);
+void extract_unpadded_data_from_vectorP(float* data, vectorP* localVec);
 
 #endif

@@ -25,7 +25,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 	return flag;
 }
 
-int initialize_vector(vectorP* localVec){
+int initialize_vectorP(vectorP* localVec){
     int n_vals = localVec->height_padded;
     memset(localVec->data, 0, n_vals*sizeof(float));
     return 0;
@@ -46,7 +46,7 @@ int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
 	return 0;
 } 
 
-int deallocate_vector(vectorP* localVec){
+int deallocate_vectorP(vectorP* localVec){
     localVec->padding = 0;
     localVec->height_local = 0;
     localVec->height_padded = 0;
@@ -59,7 +59,7 @@ int deallocate_vector(vectorP* localVec){
 }
 
 // data is the padded data to start writing into the local vector's data array
-void inject_data_into_vector(float* data, vectorP* localVec){
+void inject_data_into_vectorP(float* data, vectorP* localVec){
     int j;
     for(j=0; j<localVec->height_padded; ++j){
 		localVec->data[j] = data[j];
@@ -68,7 +68,7 @@ void inject_data_into_vector(float* data, vectorP* localVec){
 
 // Fill in array pointed to by data with height_local entries of the 
 // unpadded subarray of localVec
-void extract_unpadded_data_from_vector(float* data, vectorP* localVec){
+void extract_unpadded_data_from_vectorP(float* data, vectorP* localVec){
 	int i;
 	int h = localVec->height_local;
 	int p = localVec->padding;
