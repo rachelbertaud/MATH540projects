@@ -42,7 +42,7 @@ int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
 		return 1;
 	}
 	*Mk = M/P;
-	*r0 = (k-1)*(Mk)
+	*r0 = (k-1)*(*Mk);
 	return 0;
 } 
 
