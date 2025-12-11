@@ -3,7 +3,6 @@
 #include <mpi.h>
 #include <math.h>
 #include "vectorP.h"
-#include "vector.h"
 
 int update_red(vectorP *rhs, vectorP *target_vec, float dx) {
 	int i;
