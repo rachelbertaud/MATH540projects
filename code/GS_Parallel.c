@@ -4,6 +4,23 @@
 #include "vectorP.h"
 #include "vector.h"
 
+int update_red(vectorP *rhs, vector *target_vec, float dx) {
+	int i;
+
+    float dx2 = pow(dx, 2);
+    
+    // red
+    for(i=0; i < target_vec->height_local - 1; i+=2)
+    {
+        if (i == 0) {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]);
+       	}
+        else {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
+        }
+    }
+}
+
 int main(int argc, char** argv){
 	MPI_Init(&argc, &argv);
 	if(argc < 1 || argc  > 1){
@@ -16,7 +33,7 @@ int main(int argc, char** argv){
 	
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
-    	MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 	
 	int M_local, r_start_local; // defines size of local unpadded array and index of local array in global array
 	int flag = compute_subarray_size(M, n_procs, rank, &M_local, &r_start_local); 
@@ -24,30 +41,42 @@ int main(int argc, char** argv){
 
 	// Initialize vector 
 	vectorP localVec;
-	if(rank = 1 || rank = (n_procs - 1)){
+	if(rank == 1 || rank == (n_procs - 1)){
 		 padding = 1;
 	}
 	else{
 		padding = 2;
 	}
 
-	flag = allocate_vector(&localVec, M, padding, MPI_COMM_WORLD)
-	flag = initialize_vector(&localVec); //currently setting all data to 1
+	flag = allocate_vector(&localVec, M, padding, MPI_COMM_WORLD);
+	flag = initialize_vector(&localVec); //currently setting all data to 0
 	
-	//float *temp_data = (float*)malloc(M_local*sizeof(float));
-	//for(int j = 0; j<M_local; j++) tempdata[j] = (float)(1);
+	// fill temp vector with initial values, will be distributed across processes
+    float *temp_data = (float*)malloc(M_local*sizeof(float));
+    memset(localVec->data, 0, M_local*sizeof(float));
+   
+    // print the input data for each process in order
+    MPI_Status status;
+    int canPrint;
+    if(rank > 0){
+        MPI_Recv(&canPrint, 1, MPI_INT, rank-1, 0, MPI_COMM_WORLD, &status);
+    }
+    printf("Rank %d originally has: \n", rank);
+    for(j=0; j<M_local; ++j) printf("%f \t", temp_data[j]);
+    printf("\n");
+    canPrint = 1;
+    if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 	
+	// vector RHS;
 	
-	vector RHS;
-	
-	if(rank = 0){
-		vector globalVec;
-		flag = init_vector(&globalVec, M, 1);
-		for(int i=0; i<M; i++) globalVec[i] = 1; //initialize every entry of global vec to 1
-	}
-	MPI_Status status;
+	// if(rank = 0){
+	// 	vector globalVec;
+	// 	flag = init_vector(&globalVec, M, 1);
+	// 	for(int i=0; i<M; i++) globalVec[i] = 1; //initialize every entry of global vec to 1
+	// }
+	// MPI_Status status;
 	 
-	vectorP temp_data;
+	// vectorP temp_data;
 	
 	
 

@@ -10,7 +10,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 	MPI_Comm_rank(comm, &rank);
 	int height_local, r0;
 
-	localVec->padding = padding; // define padding aorund local vec (this will be hard-coded as 1 or 2 depending on indexing
+	localVec->padding = padding; // define padding aorund local vec (this will be hard-coded as 1 or 2 depending on indexing)
 	localVec->height_local = height_local; // define local height
 	localVec->height_padded = height_local + padding;
 	localVec->height_global = M; //size of global array
@@ -27,7 +27,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 
 int initialize_Vector(vectorP* localVec){
     int n_vals = localVec->height_padded;
-    memset(localVec->data, 1, n_vals*sizeof(float));
+    memset(localVec->data, 0, n_vals*sizeof(float));
     return 0;
 }
 
@@ -56,6 +56,14 @@ int deallocate_Vector(vectorP* localVec){
     free(localVec->data);
     localVec->data = NULL;
     return 0;
+}
+
+// data is the padded data to start writing into the local vector's data array
+void inject_data_into_vector(float* data, vectorP* localVec){
+    int j;
+    for(j=0; j<localVec->height_padded; ++j){
+		localVec->data[j] = data[j];
+    }
 }
 
 // Fill in array pointed to by data with height_local entries of the 

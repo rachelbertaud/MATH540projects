@@ -2,6 +2,7 @@
 #define _VECTORP_H
 
 #include <mpi.h>
+#include <string.h>
 
 typedef struct vectorP_tag {
 	float *data; // the data local to this padded subset of the vector
@@ -30,6 +31,10 @@ int allocate_Vector(vectorP* localVec, int M, int padding, MPI_Comm comm);
 int initialize_Vector(vectorP* localVec);
 
 int deallocate_Vector(vectorP* localVec);
+
+// data is the local subset of data to start writing into the local vector's unpadded 
+// parts of localVec->data
+void inject_data_into_Vector(float* data, vectorP* localVec);
 
 // takes out the updated entries of the vector, dependent on if we are red or black. 
 int extract_unpadded_data_from_Vector(float* data, vectorP* localVec);
