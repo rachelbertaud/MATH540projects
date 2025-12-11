@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <mpi.h>
 #include <string.h>
-#include "vector.h"
 #include "vectorP.h"
 
 int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
@@ -26,7 +25,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 	return flag
 }
 
-int initialize_Vector(Vector* localVec){
+int initialize_Vector(vectorP* localVec){
     int n_vals = localVec->height_padded;
     memset(localVec->data, 0, n_vals*sizeof(float));
     return 0;
@@ -42,7 +41,7 @@ int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
 	return 0;
 } 
 
-int deallocate_Vector(Vector* localVec){
+int deallocate_Vector(vectorP* localVec){
     localVec->padding = 0;
     localVec->height_local = 0;
     localVec->height_padded = 0;
@@ -56,7 +55,7 @@ int deallocate_Vector(Vector* localVec){
 
 // Fill in array pointed to by data with height_local entries of the 
 // unpadded subarray of localVec
-void extract_unpadded_data_from_Vector(float* data, Vector* localVec){
+void extract_unpadded_data_from_Vector(float* data, vectorP* localVec){
 	int i;
 	int h = localVec->height_local;
 	int p = localVec->padding;
