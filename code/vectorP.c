@@ -27,7 +27,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 
 int initialize_Vector(vectorP* localVec){
     int n_vals = localVec->height_padded;
-    memset(localVec->data, 0, n_vals*sizeof(float));
+    memset(localVec->data, 1, n_vals*sizeof(float));
     return 0;
 }
 
@@ -37,7 +37,12 @@ int initialize_Vector(vectorP* localVec){
 // Mk will be overwritten with local number of entries
 // r0 will be overwritten with start index of local subset
 int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
+	if(M % P != 0){
+		printf("Size of data not equally divisiably amoung processors \n");
+		return 1;
+	}
 	*Mk = M/P;
+	*r0 = (rank-1)*(Mk)
 	return 0;
 } 
 
