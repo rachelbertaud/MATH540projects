@@ -75,7 +75,7 @@ int main(int argc, char** argv){
 	
 	// cleanup
     free(temp_data);
-    flag = deallocate_Vector(&localVec);
+    flag = deallocate_vectorP(&localVec);
     MPI_Finalize();
 
 };
