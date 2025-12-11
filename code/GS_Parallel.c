@@ -30,6 +30,9 @@ int main(int argc, char** argv){
 	if(M % 2 != 0){
 		printf("Number of entries needs to be an even number \n");
 	}; 
+
+	// just initialize dx here for now
+	float dx = 1.0;
 	
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
@@ -43,8 +46,11 @@ int main(int argc, char** argv){
 	float *temp_data = (float*)malloc(M_local*sizeof(float));
 	memset(temp_data, 0, M_local*sizeof(float));
    
-	// Initialize vector 
+	// Initialize guess vector and RHS vector
 	vectorP localVec;
+	vectorP rhs;
+
+	flag = allocate_vectorP(&rhs, M, 0, 0, MPI_COMM_WORLD);
 
 	if (rank == 0) {
 		flag = allocate_vectorP(&localVec, M, 0, 1, MPI_COMM_WORLD);
@@ -60,8 +66,8 @@ int main(int argc, char** argv){
 		localVec.pad_data_upper = 0;
 	}
 
-
 	flag = initialize_vectorP(&localVec); //currently setting all data to 0
+	flag = initialize_vectorP(&rhs); //currently setting all data to 0
 
     // print the input data for each process in order
     MPI_Status status;
@@ -84,16 +90,16 @@ int main(int argc, char** argv){
     float dx2 = pow(dx, 2);
     
     // red
-    for(i=0; i < target_vec->height_local - 1; i+=2)
+    for(i=0; i < localVec->height_local - 1; i+=2)
     {
 		if (i == 0 && rank == 0) {
-            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]);
+            localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i+1]);
 		}
         else if (i == 0) {
-            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]-target_vec->pad_data_lower);
+            localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i+1]-localVec->pad_data_lower);
        	}
         else {
-            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
+            localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i-1]-localVec->data[i+1]);
         }
     }
 
