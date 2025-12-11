@@ -14,15 +14,15 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 	localVec->height_local = height_local; // define local height
 	localVec->height_padded = height_local + padding;
 	localVec->height_global = M; //size of global array
-	localVec->data = (float*)malloc((localVec->height_padded)*sizeof(float))
+	localVec->data = (float*)malloc((localVec->height_padded)*sizeof(float));
 	int flag;
 	if(localVec->data == NULL){
         fprintf(stderr, "Error allocating image data. \n");
-	flag = 1;
-	return 0;
+		flag = 1;
+		return 0;
 	}
 
-	return flag
+	return flag;
 }
 
 int initialize_vector(vectorP* localVec){
@@ -42,7 +42,7 @@ int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
 		return 1;
 	}
 	*Mk = M/P;
-	*r0 = (rank-1)*(Mk)
+	*r0 = (k-1)*(Mk)
 	return 0;
 } 
 
