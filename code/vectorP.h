@@ -2,7 +2,6 @@
 #define _VECTORP_H
 
 #include <mpi.h>
-#include <vector.h>
 
 typedef struct vectorP_tag {
 	float *data; // the data local to this padded subset of the vector
@@ -33,4 +32,4 @@ int initialize_Vector(vectorP* localVec);
 int deallocate_Vector(vectorP* localVec);
 
 // takes out the updated entries of the vector, dependent on if we are red or black. 
-int extract_unpadded_data_from_Vector(float* data, vector* aVector);
+int extract_unpadded_data_from_Vector(float* data, vectorP* localVec);
