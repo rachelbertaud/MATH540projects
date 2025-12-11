@@ -1,10 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <mpi.h>
+#include <math.h>
 #include "vectorP.h"
 #include "vector.h"
 
-int update_red(vectorP *rhs, vector *target_vec, float dx) {
+int update_red(vectorP *rhs, vectorP *target_vec, float dx) {
 	int i;
 
     float dx2 = pow(dx, 2);
@@ -41,12 +42,7 @@ int main(int argc, char** argv){
 
 	// Initialize vector 
 	vectorP localVec;
-	if(rank == 1 || rank == (n_procs - 1)){
-		 padding = 1;
-	}
-	else{
-		padding = 2;
-	}
+	localVec->padding = 2;
 
 	flag = allocate_vector(&localVec, M, padding, MPI_COMM_WORLD);
 	flag = initialize_vector(&localVec); //currently setting all data to 0
