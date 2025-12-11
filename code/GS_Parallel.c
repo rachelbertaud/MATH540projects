@@ -39,17 +39,30 @@ int main(int argc, char** argv){
 	int flag = compute_subarray_size(M, n_procs, rank, &M_local, &r_start_local); 
 	printf("Rank %d of %d processes gets %d entries of a global %d-entry array starting with the %d entry \n", rank, n_procs, M_local, M, r_start_local);
 
+	// fill temp vector with initial values, will be distributed across processes
+	float *temp_data = (float*)malloc(M_local*sizeof(float));
+	memset(temp_data, 0, M_local*sizeof(float));
+   
 	// Initialize vector 
 	vectorP localVec;
-	localVec.padding = 2;
 
-	flag = allocate_vectorP(&localVec, M, localVec.padding, MPI_COMM_WORLD);
+	if (rank == 0) {
+		flag = allocate_vectorP(&localVec, M, 0, 1, MPI_COMM_WORLD);
+		localVec.pad_data_upper = 0;
+	}
+	else if (rank == n_procs - 1) {
+		flag = allocate_vectorP(&localVec, M, 1, 0, MPI_COMM_WORLD);
+		localVec.pad_data_lower = 0;
+	}
+	else {
+		flag = allocate_vectorP(&localVec, M, 1, 1, MPI_COMM_WORLD);
+		localVec.pad_data_lower = 0;
+		localVec.pad_data_upper = 0;
+	}
+
+
 	flag = initialize_vectorP(&localVec); //currently setting all data to 0
-	
-	// fill temp vector with initial values, will be distributed across processes
-    float *temp_data = (float*)malloc(M_local*sizeof(float));
-    memset(localVec.data, 0, M_local*sizeof(float));
-   
+
     // print the input data for each process in order
     MPI_Status status;
     int canPrint, j;
@@ -61,7 +74,36 @@ int main(int argc, char** argv){
     printf("\n");
     canPrint = 1;
     if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
-	
+
+	// actually put the data into the vector
+	inject_data_into_vectorP(temp_data, &localVec); 
+
+	// red update
+	int i;
+
+    float dx2 = pow(dx, 2);
+    
+    // red
+    for(i=0; i < target_vec->height_local - 1; i+=2)
+    {
+		if (i == 0 && rank == 0) {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]);
+		}
+        else if (i == 0) {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]-target_vec->pad_data_lower);
+       	}
+        else {
+            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
+        }
+    }
+
+    printf("Rank %d after one iteration of red has: \n", rank);
+    for(j=0; j<M_local; ++j) printf("%f \t", temp_data[j]);
+    printf("\n");
+    canPrint = 1;
+    if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+
+
 	// vector RHS;
 	
 	// if(rank = 0){
