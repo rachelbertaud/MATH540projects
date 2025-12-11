@@ -13,7 +13,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding, MPI_Comm comm){
 
 	localVec->padding = padding; // define padding aorund local vec (this will be hard-coded as 1 or 2 depending on indexing
 	localVec->height_local = height_local; // define local height
-	localVec->height_padded = height_local + 2*padding;
+	localVec->height_padded = height_local + padding;
 	localVec->height_global = M; //size of global array
 	localVec->data = (float*)malloc((localVec->height_padded)*sizeof(float))
 	int flag;
@@ -31,6 +31,16 @@ int initialize_Vector(Vector* localVec){
     memset(localVec->data, 0, n_vals*sizeof(float));
     return 0;
 }
+
+// M = total number of entries in global vector
+// P = number of processors in communicator over which to distribute the vector
+// k = rank of this process
+// Mk will be overwritten with local number of entries
+// r0 will be overwritten with start index of local subset
+int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
+	*Mk = M/P;
+	return 0;
+} 
 
 int deallocate_Vector(Vector* localVec){
     localVec->padding = 0;
@@ -50,7 +60,7 @@ void extract_unpadded_data_from_Vector(float* data, Vector* localVec){
 	int i;
 	int h = localVec->height_local;
 	int p = localVec->padding;
-	for (i=0; i<h; i++) {
-		data[i] = localVec->data[i+p];
+	for (i=0; i<h; i+=2) {
+		data[i] = localVec->data[i+(p-1)];
 	}
 }
