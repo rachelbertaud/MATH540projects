@@ -90,16 +90,16 @@ int main(int argc, char** argv){
     float dx2 = pow(dx, 2);
     
     // red
-    for(i=0; i < localVec->height_local - 1; i+=2)
+    for(i=0; i < localVec.height_local - 1; i+=2)
     {
 		if (i == 0 && rank == 0) {
-            localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i+1]);
+            localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]);
 		}
         else if (i == 0) {
-            localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i+1]-localVec->pad_data_lower);
+            localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]-localVec.pad_data_lower);
        	}
         else {
-            localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i-1]-localVec->data[i+1]);
+            localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i-1]-localVec.data[i+1]);
         }
     }
 
