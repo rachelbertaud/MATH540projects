@@ -38,11 +38,11 @@ int initialize_vectorP(vectorP* localVec){
 // r0 will be overwritten with start index of local subset
 int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
 	if(M % P != 0){
-		printf("Size of data not equally divisiably amoung processors \n");
+		printf("Size of data not equally divisible among processors \n");
 		return 1;
 	}
 	*Mk = M/P;
-	*r0 = (k-1)*(*Mk);
+	*r0 = k*(*Mk);
 	return 0;
 } 
 
