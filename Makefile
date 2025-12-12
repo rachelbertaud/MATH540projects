@@ -14,6 +14,12 @@ runGSP: obj/gaussSeidel
 tests:
 	make runGSP
 
+gaussSeidelP: 
+	mpicc -o gaussSeidelP code/GS_Parallel.c code/vectorP.c -lm
+
+runGaussSeidelP:
+	mpirun -np 2 ./gaussSeidelP 8
+
 clean:
 	rm -f obj/unitTest* 
 	rm obj/gaussSeidel
