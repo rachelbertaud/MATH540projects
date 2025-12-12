@@ -15,7 +15,7 @@ tests:
 	make runGSP
 
 gaussSeidelP: 
-	mpicc -o gaussSeidelP code/GS_Parallel.c code/vectorP.c -lm
+	mpicc -o gaussSeidelP code/gaussSeidelP.c code/vectorP.c -lm
 
 runGaussSeidelP:
 	mpirun -np 2 ./gaussSeidelP 8
