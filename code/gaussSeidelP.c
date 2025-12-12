@@ -45,6 +45,10 @@ int main(int argc, char** argv){
 	// fill temp vector with initial values, will be distributed across processes
 	float *temp_data = (float*)malloc(M_local*sizeof(float));
 	memset(temp_data, 0, M_local*sizeof(float));
+
+	// fill rhs vector
+	float *rhs_vec = (float*)malloc(M_local*sizeof(float));
+	memset(rhs.data, 1, M*sizeof(float));
    
 	// Initialize guess vector and RHS vector
 	vectorP localVec;
@@ -71,7 +75,7 @@ int main(int argc, char** argv){
 
 	// actually put the data into the vector
 	inject_data_into_vectorP(temp_data, &localVec); 
-	memset(rhs.data, 1, M*sizeof(float));
+	inject_data_into_vectorP(rhs_vec, &rhs); 
 
     // print the data for each process in order
     MPI_Status status;
