@@ -124,10 +124,10 @@ int main(int argc, char** argv){
 	// full array (will have space allocated only on root)
 	float *globalData;
 	if(rank == 0){
-		globalData = (int *)malloc(M*sizeof(float));
+		globalData = (float *)malloc(M*sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
-	MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, root, MPI_COMM_WORLD);
+	MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
     printf("Global vec after one iteration of red has: \n");
 	if(rank == 0){
