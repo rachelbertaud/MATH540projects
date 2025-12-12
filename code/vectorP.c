@@ -9,10 +9,12 @@ int allocate_vectorP(vectorP* localVec, int M, int padding_lower, int padding_up
 	MPI_Comm_size(comm, &size);
 	MPI_Comm_rank(comm, &rank);
 	int height_local, r0;
+    int flag = 0;
+    flag = compute_subarray_size(M, size, rank, &height_local, &r0);
 
 	localVec->padding_lower = padding_lower; 
 	localVec->padding_upper = padding_upper; 
-	localVec->height_local = height_local; // define local height
+	localVec->height_local = height_local;
 	localVec->height_padded = height_local + padding_lower + padding_upper;
 	localVec->data = (float*)malloc((localVec->height_padded)*sizeof(float));
 	int flag;
