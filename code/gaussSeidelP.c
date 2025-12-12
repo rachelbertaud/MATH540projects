@@ -154,11 +154,11 @@ int main(int argc, char** argv){
 	}
 	else {
 		if (rank != n_procs - 1) {
-			MPI_Recv(localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
-			MPI_Recv(localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, status);
+			MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
+			MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, status);
 		}
 		else {
-			MPI_Recv(localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
+			MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
 		}
 	}
 
