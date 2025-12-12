@@ -150,15 +150,15 @@ int main(int argc, char** argv){
 		}
 
 		// final rank
-		MPI_Send(&globalData[M_local * (n_procs - 1) - 2;], 1, MPI_FLOAT, (n_procs - 1), 1, MPI_COMM_WORLD);
+		MPI_Send(&globalData[M_local * (n_procs - 1) - 2], 1, MPI_FLOAT, (n_procs - 1), 1, MPI_COMM_WORLD);
 	}
 	else {
 		if (rank != n_procs - 1) {
-			MPI_Revc(localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
-			MPI_Revc(localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, status);
+			MPI_Recv(localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
+			MPI_Recv(localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, status);
 		}
 		else {
-			MPI_Revc(localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
+			MPI_Recv(localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, status);
 		}
 	}
 
