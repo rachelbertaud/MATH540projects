@@ -121,6 +121,18 @@ int main(int argc, char** argv){
     if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 
+	// full array (will have space allocated only on root)
+	float *globalData;
+	if(rank == 0){
+		globalData = (int *)malloc(M*sizeof(float));
+		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
+	}
+	MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, root, MPI_COMM_WORLD);
+
+    printf("Global vec after one iteration of red has: \n");
+	if(rank == 0){
+    	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);	
+	}
 	// vector RHS;
 	
 	// if(rank = 0){
