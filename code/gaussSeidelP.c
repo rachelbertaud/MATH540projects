@@ -48,10 +48,9 @@ int main(int argc, char** argv){
 
 	// fill rhs vector
 	float *rhs_vec = (float*)malloc(M_local*sizeof(float));
-	memset(rhs_vec, 1.0, M_local*sizeof(float));
 	int k;
 	for (k = 0; k < M_local; k++) {
-		printf("RHS entry %d: %f\n", k, rhs_vec[k]);
+		rhs_vec[k] = 1.0;
 	}
    
 	// Initialize guess vector and RHS vector
