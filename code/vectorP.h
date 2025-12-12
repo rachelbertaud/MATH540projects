@@ -11,7 +11,6 @@ typedef struct vectorP_tag {
 	int padding_lower;
 	int padding_upper;
 	int height_local; // height of local vector (with no pads)
-	int height_padded; //height of local padded vector
 	int r0; // starting index of local unpadded data in the global array
 	MPI_Comm comm; // communicator over which global vector is distributed
 } vectorP;

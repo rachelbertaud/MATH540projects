@@ -15,8 +15,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding_lower, int padding_up
 	localVec->padding_lower = padding_lower; 
 	localVec->padding_upper = padding_upper; 
 	localVec->height_local = height_local;
-	localVec->height_padded = height_local + padding_lower + padding_upper;
-	localVec->data = (float*)malloc((localVec->height_padded)*sizeof(float));
+	localVec->data = (float*)malloc((localVec->height_local)*sizeof(float));
 	
 	if(localVec->data == NULL){
         fprintf(stderr, "Error allocating image data. \n");
@@ -28,7 +27,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding_lower, int padding_up
 }
 
 int initialize_vectorP(vectorP* localVec){
-    int n_vals = localVec->height_padded;
+    int n_vals = localVec->height_local;
     memset(localVec->data, 0, n_vals*sizeof(float));
     return 0;
 }
@@ -52,7 +51,6 @@ int deallocate_vectorP(vectorP* localVec){
     localVec->padding_lower = 0;
 	localVec->padding_upper = 0;
     localVec->height_local = 0;
-    localVec->height_padded = 0;
     localVec->r0 = -1;
     localVec->comm = MPI_COMM_NULL;
     free(localVec->data);
@@ -63,7 +61,7 @@ int deallocate_vectorP(vectorP* localVec){
 // data is the padded data to start writing into the local vector's data array
 void inject_data_into_vectorP(float* data, vectorP* localVec){
     int j;
-    for(j=0; j<localVec->height_padded; ++j){
+    for(j=0; j<localVec->height_local; ++j){
 		printf("injecting data %d: %f\n", j, data[j]);
 		localVec->data[j] = data[j];
     }
