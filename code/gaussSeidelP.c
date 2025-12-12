@@ -69,6 +69,8 @@ int main(int argc, char** argv){
 	flag = initialize_vectorP(&localVec); //currently setting all data to 0
 	flag = initialize_vectorP(&rhs); //currently setting all data to 0
 
+	memset(rhs.data, 1, M*sizeof(float));
+
     // print the input data for each process in order
     MPI_Status status;
     int canPrint, j;
