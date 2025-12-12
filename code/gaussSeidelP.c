@@ -168,6 +168,26 @@ int main(int argc, char** argv){
     canPrint = 1;
     if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
+	// black 
+    for(j=1; j < localVec.height_local; j+=2)
+    {
+        if (j == localVec.height_local - 1 && rank == n_procs - 1) {
+            localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]);
+        }
+		else if (j == localVec.height_local - 1) {
+			localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.pad_data_upper);
+		}
+        else {
+            localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.data[j+1]);
+        }
+    }
+
+	printf("Rank %d after one iteration of black has: \n", rank);
+    for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+    printf("\n");
+    canPrint = 1;
+    if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+
 	// vector RHS;
 	
 	// if(rank = 0){
