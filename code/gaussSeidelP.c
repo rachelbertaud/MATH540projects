@@ -23,14 +23,14 @@ int update_red(vectorP *rhs, vectorP *target_vec, float dx) {
 
 int main(int argc, char** argv){
 	MPI_Init(&argc, &argv);
-	if(argc < 1 || argc  > 1){
+	if(argc  > 1){
 		printf("Should call as exectutable <number-of-entries-in-global-array> \n");
 	}
 	int M = atoi(argv[1]);
 	if(M % 2 != 0){
 		printf("Number of entries needs to be an even number \n");
 	}; 
-
+	printf("M : %d \n", M);
 	// just initialize dx here for now
 	float dx = 1.0;
 	

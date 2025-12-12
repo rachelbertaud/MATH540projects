@@ -4,6 +4,8 @@ unitTest:
 
 gaussSeidel: 
 	mpicc -o obj/gaussSeidel code/gaussSeidelP.c code/laplacian.c code/vectorP.c -lm
+
+M = 50
 # gaussSeidel obj structure referenced in lab 04
 runGSP: obj/gaussSeidel
 	mpirun -np 2 ./obj/gaussSeidel ${M}
