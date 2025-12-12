@@ -58,20 +58,14 @@ int main(int argc, char** argv){
 
 	if (rank == 0) {
 		flag = allocate_vectorP(&localVec, M, 0, 1, MPI_COMM_WORLD);
-		localVec.padding_lower = 0;
-		localVec.padding_upper = 1;
 		localVec.pad_data_upper = 0;
 	}
 	else if (rank == n_procs - 1) {
 		flag = allocate_vectorP(&localVec, M, 1, 0, MPI_COMM_WORLD);
-		localVec.padding_lower = 1;
-		localVec.padding_upper = 0;
 		localVec.pad_data_lower = 0;
 	}
 	else {
 		flag = allocate_vectorP(&localVec, M, 1, 1, MPI_COMM_WORLD);
-		localVec.padding_lower = 1;
-		localVec.padding_upper = 1;
 		localVec.pad_data_lower = 0;
 		localVec.pad_data_upper = 0;
 	}
