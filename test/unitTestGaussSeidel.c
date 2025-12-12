@@ -141,6 +141,7 @@ int test_gauss_seidel(int testID) {
 	
 	for (iter = 0; iter < max_iters; iter++) {
 		apply_algorithm(&b, &x, 1);
+		printf("Iteration %d:", iter);
 		print_vector(&x);
 	}
 
