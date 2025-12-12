@@ -69,22 +69,24 @@ int main(int argc, char** argv){
 	flag = initialize_vectorP(&localVec); //currently setting all data to 0
 	flag = initialize_vectorP(&rhs); //currently setting all data to 0
 
+	// actually put the data into the vector
+	inject_data_into_vectorP(temp_data, &localVec); 
 	memset(rhs.data, 1, M*sizeof(float));
 
-    // print the input data for each process in order
+    // print the data for each process in order
     MPI_Status status;
     int canPrint, j;
     if(rank > 0){
         MPI_Recv(&canPrint, 1, MPI_INT, rank-1, 0, MPI_COMM_WORLD, &status);
     }
-    printf("Rank %d originally has: \n", rank);
-    for(j=0; j<M_local; ++j) printf("%f \t", temp_data[j]);
+    printf("Rank %d localVec originally has: \n", rank);
+    for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+    printf("\n");
+	printf("Rank %d rhs originally has: \n", rank);
+    for(j=0; j<M_local; ++j) printf("%f \t", rhs.data[j]);
     printf("\n");
     canPrint = 1;
     if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
-
-	// actually put the data into the vector
-	inject_data_into_vectorP(temp_data, &localVec); 
 
 	// red update
 	int i;
@@ -106,7 +108,7 @@ int main(int argc, char** argv){
     }
 
     printf("Rank %d after one iteration of red has: \n", rank);
-    for(j=0; j<M_local; ++j) printf("%f \t", temp_data[j]);
+    for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
     printf("\n");
     canPrint = 1;
     if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
