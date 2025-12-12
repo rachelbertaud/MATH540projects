@@ -17,7 +17,7 @@ int allocate_vectorP(vectorP* localVec, int M, int padding_lower, int padding_up
 	localVec->height_local = height_local;
 	localVec->height_padded = height_local + padding_lower + padding_upper;
 	localVec->data = (float*)malloc((localVec->height_padded)*sizeof(float));
-	int flag;
+	
 	if(localVec->data == NULL){
         fprintf(stderr, "Error allocating image data. \n");
 		flag = 1;
