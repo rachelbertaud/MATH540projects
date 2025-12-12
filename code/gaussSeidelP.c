@@ -48,7 +48,7 @@ int main(int argc, char** argv){
 
 	// fill rhs vector
 	float *rhs_vec = (float*)malloc(M_local*sizeof(float));
-	memset(rhs.data, 1, M*sizeof(float));
+	memset(rhs_vec, 1, M*sizeof(float));
    
 	// Initialize guess vector and RHS vector
 	vectorP localVec;
