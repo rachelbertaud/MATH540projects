@@ -58,7 +58,6 @@ int deallocate_vectorP(vectorP* localVec){
 void inject_data_into_vectorP(float* data, vectorP* localVec){
     int j;
     for(j=0; j<localVec->height_local; ++j){
-		printf("injecting data %d: %f\n", j, data[j]);
 		localVec->data[j] = data[j];
     }
 }
