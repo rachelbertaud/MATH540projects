@@ -121,7 +121,7 @@ int main(int argc, char** argv){
 				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2, MPI_COMM_WORLD);
 			}
 		}
-		else {
+		else if (rank != n_procs - 1) {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 		}
 
