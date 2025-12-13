@@ -55,18 +55,6 @@ int main(int argc, char** argv){
 
     // print the data for each process in order
     MPI_Status status;
-    int canPrint, j;
-    if(rank > 0){
-        MPI_Recv(&canPrint, 1, MPI_INT, rank-1, 0, MPI_COMM_WORLD, &status);
-    }
-    printf("Rank %d localVec originally has: \n", rank);
-    for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-    printf("\n");
-	printf("Rank %d rhs originally has: \n", rank);
-    for(j=0; j<M_local; ++j) printf("%f \t", rhs.data[j]);
-    printf("\n");
-    canPrint = 1;
-    if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 	// red update
 	int i, iter;
@@ -96,18 +84,8 @@ int main(int argc, char** argv){
 			}
 		}
 
-		printf("Rank %d after %d iteration of red has: \n", rank, iter + 1);
-		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		printf("\n");
-		canPrint = 1;
-		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
-
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
-		// printf("Global vec after one iteration of red has: \n");
-		// if(rank == 0){
-		// 	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);	
-		// }
 		if(rank == 0){
 			// scatter interior data
 			MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
@@ -125,12 +103,6 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 		}
 
-		printf("Rank %d after distribution has: \n", rank);
-		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		printf("\n");
-		canPrint = 1;
-		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
-
 		// black 
 		for(j=1; j < localVec.height_local; j+=2)
 		{
@@ -146,12 +118,6 @@ int main(int argc, char** argv){
 		}
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
-
-		printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
-		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		printf("\n");
-		canPrint = 1;
-		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
 			// scatter interior data
@@ -175,17 +141,6 @@ int main(int argc, char** argv){
 	if(rank == 0){
     	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);	
 	}
-
-	// vector RHS;
-	
-	// if(rank = 0){
-	// 	vector globalVec;
-	// 	flag = init_vector(&globalVec, M, 1);
-	// 	for(int i=0; i<M; i++) globalVec[i] = 1; //initialize every entry of global vec to 1
-	// }
-	// MPI_Status status;
-	 
-	// vectorP temp_data;
 	
 	// cleanup
     free(temp_data);
