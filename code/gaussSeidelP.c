@@ -98,7 +98,7 @@ int main(int argc, char** argv){
 
 	// red update
 	int i, iter;
-	int max_iters = 50;
+	int max_iters = 100;
 
     float dx2 = pow(dx, 2);
 
