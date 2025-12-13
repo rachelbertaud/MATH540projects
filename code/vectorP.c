@@ -4,7 +4,7 @@
 #include <string.h>
 #include "vectorP.h"
 
-int allocate_vectorP(vectorP* localVec, int M, int padding_lower, int padding_upper, MPI_Comm comm){
+int allocate_vectorP(vectorP* localVec, int M, MPI_Comm comm){
 	int rank, size; 
 	MPI_Comm_size(comm, &size);
 	MPI_Comm_rank(comm, &rank);
@@ -12,8 +12,6 @@ int allocate_vectorP(vectorP* localVec, int M, int padding_lower, int padding_up
     int flag = 0;
     flag = compute_subarray_size(M, size, rank, &height_local, &r0);
 
-	localVec->padding_lower = padding_lower; 
-	localVec->padding_upper = padding_upper; 
 	localVec->height_local = height_local;
 	localVec->data = (float*)malloc((localVec->height_local)*sizeof(float));
 	
@@ -48,8 +46,6 @@ int compute_subarray_size(int M, int P, int k, int* Mk, int* r0){
 } 
 
 int deallocate_vectorP(vectorP* localVec){
-    localVec->padding_lower = 0;
-	localVec->padding_upper = 0;
     localVec->height_local = 0;
     localVec->r0 = -1;
     localVec->comm = MPI_COMM_NULL;

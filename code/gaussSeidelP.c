@@ -42,21 +42,9 @@ int main(int argc, char** argv){
 	vectorP localVec;
 	vectorP rhs;
 
-	flag = allocate_vectorP(&rhs, M, 0, 0, MPI_COMM_WORLD);
-
-	if (rank == 0) {
-		flag = allocate_vectorP(&localVec, M, 0, 1, MPI_COMM_WORLD);
-		localVec.pad_data_upper = 0;
-	}
-	else if (rank == n_procs - 1) {
-		flag = allocate_vectorP(&localVec, M, 1, 0, MPI_COMM_WORLD);
-		localVec.pad_data_lower = 0;
-	}
-	else {
-		flag = allocate_vectorP(&localVec, M, 1, 1, MPI_COMM_WORLD);
-		localVec.pad_data_lower = 0;
-		localVec.pad_data_upper = 0;
-	}
+	flag = allocate_vectorP(&rhs, M, MPI_COMM_WORLD);
+	flag = allocate_vectorP(&localVec, M, MPI_COMM_WORLD);
+	localVec.pad_data = 0;
 
 	flag = initialize_vectorP(&localVec); //currently setting all data to 0
 	flag = initialize_vectorP(&rhs); //currently setting all data to 0
@@ -101,18 +89,18 @@ int main(int argc, char** argv){
 				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]);
 			}
 			else if (i == 0) {
-				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]-localVec.pad_data_lower);
+				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]-localVec.pad_data);
 			}
 			else {
 				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i-1]-localVec.data[i+1]);
 			}
 		}
 
-		printf("Rank %d after %d iteration of red has: \n", rank, iter + 1);
-		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		printf("\n");
-		canPrint = 1;
-		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		// printf("Rank %d after %d iteration of red has: \n", rank, iter + 1);
+		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		// printf("\n");
+		// canPrint = 1;
+		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
@@ -125,34 +113,23 @@ int main(int argc, char** argv){
 			MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 			
 			// rank 0
-			localVec.pad_data_upper = globalData[M_local];
+			localVec.pad_data = globalData[M_local];
 			
-			// ranks with both lower and upper padding
+			// other ranks
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
-				int lowerPadIndex = M_local * rank_iter - 1;
 				int upperPadIndex = (M_local + 1) * rank_iter;
-				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
 				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2, MPI_COMM_WORLD);
 			}
-
-			// final rank
-			MPI_Send(&globalData[M_local * (n_procs - 1) - 1], 1, MPI_FLOAT, (n_procs - 1), 1, MPI_COMM_WORLD);
 		}
 		else {
-			if (rank != n_procs - 1) {
-				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
-				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
-			}
-			else {
-				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
-			}
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 		}
 
-		printf("Rank %d after distribution has: \n", rank);
-		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		printf("\n");
-		canPrint = 1;
-		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		// printf("Rank %d after distribution has: \n", rank);
+		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		// printf("\n");
+		// canPrint = 1;
+		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		// black 
 		for(j=1; j < localVec.height_local; j+=2)
@@ -161,7 +138,7 @@ int main(int argc, char** argv){
 				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]);
 			}
 			else if (j == localVec.height_local - 1) {
-				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.pad_data_upper);
+				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.pad_data);
 			}
 			else {
 				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.data[j+1]);
@@ -170,38 +147,27 @@ int main(int argc, char** argv){
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
-		printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
-		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		printf("\n");
-		canPrint = 1;
-		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		// printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
+		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		// printf("\n");
+		// canPrint = 1;
+		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
 			// scatter interior data
 			MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 			
 			// rank 0
-			localVec.pad_data_upper = globalData[M_local];
+			localVec.pad_data = globalData[M_local];
 			
-			// ranks with both lower and upper padding
-			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
+			// other ranks
+			for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
 				int lowerPadIndex = M_local * rank_iter - 1;
-				int upperPadIndex = (M_local + 1) * rank_iter;
 				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
-				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2, MPI_COMM_WORLD);
 			}
-
-			// final rank
-			MPI_Send(&globalData[M_local * (n_procs - 1) - 1], 1, MPI_FLOAT, (n_procs - 1), 1, MPI_COMM_WORLD);
 		}
 		else {
-			if (rank != n_procs - 1) {
-				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
-				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
-			}
-			else {
-				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
-			}
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 		}
 	}
 
