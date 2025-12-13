@@ -136,6 +136,7 @@ int main(int argc, char** argv){
 			}
 
 			// final rank
+			printf("Sending lower pad, value of %f\n", globalData[M_local * (n_procs - 1) - 2]);
 			MPI_Send(&globalData[M_local * (n_procs - 1) - 2], 1, MPI_FLOAT, (n_procs - 1), 1, MPI_COMM_WORLD);
 		}
 		else {
@@ -144,7 +145,7 @@ int main(int argc, char** argv){
 				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 			}
 			else {
-				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
+				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 			}
 		}
 
@@ -169,6 +170,8 @@ int main(int argc, char** argv){
 		}
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+		printf("Global vector after full pass \n");
+		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
 
 		printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
 		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
@@ -200,7 +203,7 @@ int main(int argc, char** argv){
 				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 			}
 			else {
-				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
+				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 			}
 		}
 	}
