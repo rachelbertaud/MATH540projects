@@ -18,7 +18,7 @@ gaussSeidelP:
 	mpicc -o gaussSeidelP code/gaussSeidelP.c code/vectorP.c -lm
 
 runGaussSeidelP:
-	mpirun -np 2 ./gaussSeidelP 8
+	mpirun -np 4 ./gaussSeidelP 8
 
 clean:
 	rm -f obj/unitTest* 
