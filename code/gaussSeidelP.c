@@ -82,7 +82,7 @@ int main(int argc, char** argv){
 
 	// red update
 	int i, iter;
-	int max_iters = 2;
+	int max_iters = 100;
 
     float dx2 = pow(dx, 2);
 
@@ -144,7 +144,7 @@ int main(int argc, char** argv){
 				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 			}
 			else {
-				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
+				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 			}
 		}
 
@@ -200,7 +200,7 @@ int main(int argc, char** argv){
 				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 			}
 			else {
-				MPI_Recv(&localVec.pad_data_lower, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
+				MPI_Recv(&localVec.pad_data_upper, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 			}
 		}
 	}
