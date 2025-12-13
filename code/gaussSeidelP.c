@@ -101,8 +101,15 @@ int main(int argc, char** argv){
 	int max_iters = 50;
 
     float dx2 = pow(dx, 2);
+
+	// full array (will have space allocated only on root)
+	float *globalData;
+	if(rank == 0){
+		globalData = (float *)malloc(M*sizeof(float));
+		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
+	}
     
-	for (iter = 0; iter < max_iters, iter++) {
+	for (iter = 0; iter < max_iters; iter++) {
 		// red
 		for(i=0; i < localVec.height_local - 1; i+=2)
 		{
@@ -123,13 +130,6 @@ int main(int argc, char** argv){
 		canPrint = 1;
 		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
-
-		// full array (will have space allocated only on root)
-		float *globalData;
-		if(rank == 0){
-			globalData = (float *)malloc(M*sizeof(float));
-			//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
-		}
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
 		// printf("Global vec after one iteration of red has: \n");
