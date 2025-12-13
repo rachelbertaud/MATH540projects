@@ -4,22 +4,6 @@
 #include <math.h>
 #include "vectorP.h"
 
-int update_red(vectorP *rhs, vectorP *target_vec, float dx) {
-	int i;
-
-    float dx2 = pow(dx, 2);
-    
-    // red
-    for(i=0; i < target_vec->height_local - 1; i+=2)
-    {
-        if (i == 0) {
-            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i+1]);
-       	}
-        else {
-            target_vec->data[i] = -0.5*(dx2*rhs->data[i]-target_vec->data[i-1]-target_vec->data[i+1]);
-        }
-    }
-}
 
 int main(int argc, char** argv){
 	MPI_Init(&argc, &argv);
@@ -98,7 +82,7 @@ int main(int argc, char** argv){
 
 	// red update
 	int i, iter;
-	int max_iters = 100;
+	int max_iters = 2;
 
     float dx2 = pow(dx, 2);
 
