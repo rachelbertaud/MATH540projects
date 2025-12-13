@@ -96,11 +96,11 @@ int main(int argc, char** argv){
 			}
 		}
 
-		// printf("Rank %d after %d iteration of red has: \n", rank, iter + 1);
-		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		// printf("\n");
-		// canPrint = 1;
-		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		printf("Rank %d after %d iteration of red has: \n", rank, iter + 1);
+		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		printf("\n");
+		canPrint = 1;
+		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
@@ -125,11 +125,11 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
 		}
 
-		// printf("Rank %d after distribution has: \n", rank);
-		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		// printf("\n");
-		// canPrint = 1;
-		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		printf("Rank %d after distribution has: \n", rank);
+		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		printf("\n");
+		canPrint = 1;
+		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		// black 
 		for(j=1; j < localVec.height_local; j+=2)
@@ -147,11 +147,11 @@ int main(int argc, char** argv){
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
-		// printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
-		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		// printf("\n");
-		// canPrint = 1;
-		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
+		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		printf("\n");
+		canPrint = 1;
+		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
 			// scatter interior data
