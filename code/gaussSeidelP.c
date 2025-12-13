@@ -184,6 +184,8 @@ int main(int argc, char** argv){
 			}
 		}
 
+		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+
 		// printf("Rank %d after one iteration of black has: \n", rank);
 		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
 		// printf("\n");
