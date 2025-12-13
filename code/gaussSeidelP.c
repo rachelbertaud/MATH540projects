@@ -15,10 +15,14 @@ int main(int argc, char** argv){
 		printf("Number of entries needs to be an even number \n");
 	}; 
 	printf("M : %d \n", M);
+
 	// just initialize dx here for now
 	float dx = 1.0;
+    float dx2 = pow(dx, 2);
 	
-	int rank_iter;
+	int i, j, iter, rank_iter;
+	int max_iters = 100;
+
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
@@ -55,12 +59,6 @@ int main(int argc, char** argv){
 
     // print the data for each process in order
     MPI_Status status;
-
-	// red update
-	int i, iter;
-	int max_iters = 100;
-
-    float dx2 = pow(dx, 2);
 
 	// full array (will have space allocated only on root)
 	float *globalData;
@@ -147,4 +145,5 @@ int main(int argc, char** argv){
     flag = deallocate_vectorP(&localVec);
     MPI_Finalize();
 
+	return flag;
 };
