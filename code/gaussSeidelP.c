@@ -130,7 +130,7 @@ int main(int argc, char** argv){
 			// ranks with both lower and upper padding
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
 				int lowerPadIndex = M_local * rank_iter - 1;
-				int upperPadIndex = 2 * M_local * rank_iter;
+				int upperPadIndex = (M_local + 1) * rank_iter;
 				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
 				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2, MPI_COMM_WORLD);
 			}
@@ -186,7 +186,7 @@ int main(int argc, char** argv){
 			// ranks with both lower and upper padding
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
 				int lowerPadIndex = M_local * rank_iter - 1;
-				int upperPadIndex = 2 * M_local * rank_iter;
+				int upperPadIndex = (M_local + 1) * rank_iter;
 				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
 				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2, MPI_COMM_WORLD);
 			}
