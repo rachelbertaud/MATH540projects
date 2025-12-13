@@ -108,7 +108,7 @@ int main(int argc, char** argv){
 			}
 		}
 
-		printf("Rank %d after one iteration of red has: \n", rank);
+		printf("Rank %d after %d iteration of red has: \n", rank, iter + 1);
 		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
 		printf("\n");
 		canPrint = 1;
@@ -170,11 +170,11 @@ int main(int argc, char** argv){
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
-		// printf("Rank %d after one iteration of black has: \n", rank);
-		// for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
-		// printf("\n");
-		// canPrint = 1;
-		// if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
+		printf("Rank %d after %d iteration of black has: \n", rank, iter + 1);
+		for(j=0; j<M_local; ++j) printf("%f \t", localVec.data[j]);
+		printf("\n");
+		canPrint = 1;
+		if(rank < n_procs-1) MPI_Send(&canPrint, 1, MPI_INT, rank+1, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
 			// scatter interior data
