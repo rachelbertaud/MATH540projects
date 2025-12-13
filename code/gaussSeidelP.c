@@ -136,7 +136,7 @@ int main(int argc, char** argv){
 			}
 
 			// final rank
-			printf("Sending lower pad, value of %f\n", globalData[M_local * (n_procs - 1) - 2]);
+			printf("Sending lower pad, value of %d\n", M_local * (n_procs - 1) - 2);
 			MPI_Send(&globalData[M_local * (n_procs - 1) - 2], 1, MPI_FLOAT, (n_procs - 1), 1, MPI_COMM_WORLD);
 		}
 		else {
