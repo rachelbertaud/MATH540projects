@@ -82,7 +82,6 @@ int main(int argc, char** argv){
 		}
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
-		MPI_Barrier(MPI_COMM_WORLD);
 
 		if(rank == 0){
 			// scatter interior data
@@ -95,6 +94,7 @@ int main(int argc, char** argv){
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
 				int upperPadIndex = (M_local + 1) * rank_iter;
 				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 0, MPI_COMM_WORLD);
+				MPI_Barrier(MPI_COMM_WORLD);
 			}
 		}
 		else if (rank != n_procs - 1) {
@@ -116,7 +116,6 @@ int main(int argc, char** argv){
 		}
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
-		MPI_Barrier(MPI_COMM_WORLD);
 
 		if(rank == 0){
 			// scatter interior data
@@ -129,6 +128,7 @@ int main(int argc, char** argv){
 			for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
 				int lowerPadIndex = M_local * rank_iter - 1;
 				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
+				MPI_Barrier(MPI_COMM_WORLD);
 			}
 		}
 		else {
