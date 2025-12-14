@@ -147,7 +147,6 @@ int main(int argc, char** argv){
 		norm2 = sqrt(sum_sub);
 		if(fabs(norm2 - 0.0) < 5e-6) break;
  }
-}
 
 
 	if(rank == 0){
