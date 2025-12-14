@@ -181,12 +181,24 @@ int test_initVecP(testID){
 	vectorP localVec;
 	localVec.height_local = height_local; 
 	int n_vals = localVec->height_local;
+	memset(localVec.data, 0, n_vals*sizeof(float));
 	
 	if(n_vals != height_local){
 		int flag = 1; 
 		printf("ERROR in test %d - allocation size of data inside local vec not as expected. \n", testID);
 		return 1;
 	} 
+	
+	for(int i = 0; i < n_vals; i++){
+		if(localVec.data[i] != 0){
+			flag += 1;
+		}
+	}
+	
+	if(flag > 1){
+		printf("ERROR in test %d - error using memset. \n", testID); 
+		return 2;
+	}
 	
 	printf("Test %d passed.\n",testID);
 	return 0;
