@@ -4,6 +4,8 @@
 #include "../code/vector.h"
 #include "../code/gaussSeidel.h"
 #include "../code/laplacian.h"
+#include "../code/vectorP.c"
+#include "../code/vectorP.h"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
@@ -190,7 +192,39 @@ int test_initVecP(testID){
 	return 0;
 }
 
+int test_deallocate(testID){
+	vectorP localVec; 
+	int flag_null = deallocate_vectorP(&localVec)
+	
+	if(localVec.height_local != 0){
+		int flag = 1; 
+		printf("ERROR in test %d - height local not set to 0. \n", testID);
+		return 1;
+	}
+	
+	if(localVec.r0 != -1){
+		flag += 1; 
+		printf("ERROR in test %d - r0 not set to -1. \n", testID);
+		return 2;
+	}
+	
+	if(localVec.comm != MPI_COMM_NULL){
+		flag += 1; 
+		printf("ERROR in test %d - MPI comm not set to null. \n", testID);
+		return 2;
+	}
+		
+	if(localVec.data != NULL){
+		flag += 1; 
+		printf("ERROR in test %d - data not set to null. \n", testID);
+		return 3;
+		
+	printf("Test %d passed.\n",testID);
+	return 0;
+	}
+   
 
+}
 
 // The actual main function that runs all tests
 int main(){
@@ -213,7 +247,10 @@ int main(){
 	flag += test_allocate_vecP(testID, 50, 2); //<test id, M, size>
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
-		flag += test_initVecP(testID);
+	flag += test_initVecP(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+		
+	flag += test_deallocate(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	printf("----GAUSS SEIDEL UNIT TESTS----\n");
