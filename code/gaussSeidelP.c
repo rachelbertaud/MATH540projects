@@ -16,8 +16,7 @@ int main(int argc, char** argv){
 	}; 
 	printf("M : %d \n", M);
 
-	// just initialize dx here for now
-	float dx = 1.0;
+	float dx = atof(argv[2]);
     float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
