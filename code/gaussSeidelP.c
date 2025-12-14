@@ -93,12 +93,10 @@ int main(int argc, char** argv){
 			// other ranks
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
 				int upperPadIndex = (M_local + 1) * rank_iter;
-				printf("Sending rank %d", rank_iter);
 				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, rank_iter, MPI_COMM_WORLD);
 			}
 		}
 		else if (rank != n_procs - 1) {
-			printf("Receiving from rank %d", rank);
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, rank, MPI_COMM_WORLD, &status);
 		}
 
