@@ -98,7 +98,6 @@ int main(int argc, char** argv){
 		}
 		else if (rank != n_procs - 1) {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 0, MPI_COMM_WORLD, &status);
-			MPI_Barrier(MPI_COMM_WORLD);
 		}
 
 		// black 
@@ -132,7 +131,6 @@ int main(int argc, char** argv){
 		}
 		else {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
-			MPI_Barrier(MPI_COMM_WORLD);
 		}
 	}
 
