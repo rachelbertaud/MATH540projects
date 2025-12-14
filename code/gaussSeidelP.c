@@ -94,46 +94,46 @@ int main(int argc, char** argv){
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
 				int upperPadIndex = (M_local + 1) * rank_iter;
 				printf("Sending rank %d", rank_iter);
-				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2, MPI_COMM_WORLD);
+				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, rank_iter, MPI_COMM_WORLD);
 			}
 		}
 		else if (rank != n_procs - 1) {
 			printf("Receiving from rank %d", rank);
-			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2, MPI_COMM_WORLD, &status);
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, rank, MPI_COMM_WORLD, &status);
 		}
 
-		// // black 
-		// for(j=1; j < localVec.height_local; j+=2)
-		// {
-		// 	if (j == localVec.height_local - 1 && rank == n_procs - 1) {
-		// 		localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]);
-		// 	}
-		// 	else if (j == localVec.height_local - 1) {
-		// 		localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.pad_data);
-		// 	}
-		// 	else {
-		// 		localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.data[j+1]);
-		// 	}
-		// }
+		// black 
+		for(j=1; j < localVec.height_local; j+=2)
+		{
+			if (j == localVec.height_local - 1 && rank == n_procs - 1) {
+				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]);
+			}
+			else if (j == localVec.height_local - 1) {
+				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.pad_data);
+			}
+			else {
+				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.data[j+1]);
+			}
+		}
 
-		// MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
-		// if(rank == 0){
-		// 	// scatter interior data
-		// 	MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+		if(rank == 0){
+			// scatter interior data
+			MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 			
-		// 	// rank 0
-		// 	localVec.pad_data = globalData[M_local];
+			// rank 0
+			localVec.pad_data = globalData[M_local];
 			
-		// 	// other ranks
-		// 	for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
-		// 		int lowerPadIndex = M_local * rank_iter - 1;
-		// 		MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
-		// 	}
-		// }
-		// else {
-		// 	MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
-		// }
+			// other ranks
+			for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
+				int lowerPadIndex = M_local * rank_iter - 1;
+				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, rank_iter, MPI_COMM_WORLD);
+			}
+		}
+		else {
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, rank, MPI_COMM_WORLD, &status);
+		}
 	}
 
 	printf("Global vec after full gauss-seidel: \n");
