@@ -173,6 +173,25 @@ int test_allocate_vecP(int testID, int M, int size){
 	printf("Test %d passed.\n",testID);
 	return 0;
 }
+
+int test_initVecP(testID){
+	int height_local = 5; 
+	vectorP localVec;
+	localVec.height_local = height_local; 
+	int n_vals = localVec->height_local;
+	
+	if(n_vals != height_local){
+		int flag = 1; 
+		printf("ERROR in test %d - allocation size of data inside local vec not as expected. \n", testID);
+		return 1;
+	} 
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
+}
+
+
+
 // The actual main function that runs all tests
 int main(){
 	// this is a series  of unit tests of making a suite
@@ -192,6 +211,9 @@ int main(){
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_allocate_vecP(testID, 50, 2); //<test id, M, size>
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+		
+		flag += test_initVecP(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	printf("----GAUSS SEIDEL UNIT TESTS----\n");
