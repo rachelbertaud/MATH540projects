@@ -180,7 +180,14 @@ int test_initVecP(testID){
 	int height_local = 5; 
 	vectorP localVec;
 	localVec.height_local = height_local; 
-	int n_vals = localVec->height_local;
+	localVec.data = malloc((localVec.height_local)*sizeof(float));
+	
+	if(localVec.data == NULL){
+  printf("Error allocating image data. \n");
+		return 5;
+	}
+	
+	int n_vals = localVec.height_local;
 	memset(localVec.data, 0, n_vals*sizeof(float));
 	
 	if(n_vals != height_local){
@@ -206,6 +213,13 @@ int test_initVecP(testID){
 
 int test_deallocate(testID){
 	vectorP localVec; 
+	localVec.data = malloc((1)*sizeof(float));
+	
+	if(localVec->data == NULL){
+  printf("Error allocating image data. \n");
+		return 5;
+	}
+	
 	int flag_null = deallocate_vectorP(&localVec)
 	
 	if(localVec.height_local != 0){
@@ -238,8 +252,21 @@ int test_deallocate(testID){
 
 int test_inject(testID){
  vectorP localVec;
+	localVec.data = malloc((5)*sizeof(float));
+	data = malloc((5)*sizeof(float));
+	
+	if(localVec.data == NULL){
+  printf("Error allocating image data. \n");
+		return 5;
+	}
+	
+	if(data == NULL){
+  printf("Error allocating image data. \n");
+		return 6;
+	}
 	memset(localVec.data, 0, 5*sizeof(float));
-	memset(data, 1, 5*sizeof(float));
+	for(int j = 0; j < 5; j++) data[i] = 1.0;
+	
 	int flag = 0;
 	for(int j=0; j<5; ++j){
 		localVec.data[j] = data[j];
