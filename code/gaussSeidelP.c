@@ -115,7 +115,7 @@ int main(int argc, char** argv){
 			}
 		}
 
-		MPI_Barrier(MPI_COMM_WORLD)
+		MPI_Barrier(MPI_COMM_WORLD);
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
