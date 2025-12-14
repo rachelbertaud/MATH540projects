@@ -67,7 +67,7 @@ int main(int argc, char** argv){
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
  
-	float sum_sub, sum, error; 
+	float sum_sub, norm2; 
 	for (iter = 0; iter < max_iters; iter++) {
 		
 		for(i=0; i < M; i++){
@@ -140,25 +140,29 @@ int main(int argc, char** argv){
 		else {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 		}
-		
-		// error calculations
+				// error calculations
 		for(i = 0; i < M; i+*){
 		 sum_sub += pow((globalData[i] - globalData_last[i]),2);
 		}
 		norm2 = sqrt(sum_sub);
 		if(fabs(norm2 - 0.0) < 5e-6) break;
  }
-		
+}
 
-	printf("Global vec after full gauss-seidel: \n");
+
 	if(rank == 0){
+					printf("Gauss-Seidel Results \n");
+					printf("---------------------------- \n");
+					printf("Total iteration count: %d \n", iter);
+					printf("Final Convergence Error: %d \n", norm2);
+					printf("Global vec after full gauss-seidel: \n");
     	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);	
 	}
 	
 	// cleanup
-    free(temp_data);
-    flag = deallocate_vectorP(&localVec);
-    MPI_Finalize();
+ free(temp_data);
+ flag = deallocate_vectorP(&localVec);
+ MPI_Finalize();
 
 	return flag;
 };
