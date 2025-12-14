@@ -81,6 +81,7 @@ int main(int argc, char** argv){
 			}
 		}
 
+		MPI_Barrier(MPI_COMM_WORLD);
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
@@ -93,13 +94,11 @@ int main(int argc, char** argv){
 			// other ranks
 			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
 				int upperPadIndex = (M_local + 1) * rank_iter;
-				printf("distribute after red: sending to rank %d\n", rank_iter);
-				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, rank_iter, MPI_COMM_WORLD);
+				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 0, MPI_COMM_WORLD);
 			}
 		}
 		else if (rank != n_procs - 1) {
-			printf("distribute after red: receiving from rank %d\n", rank);
-			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, rank, MPI_COMM_WORLD, &status);
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 0, MPI_COMM_WORLD, &status);
 		}
 
 		// black 
@@ -116,6 +115,7 @@ int main(int argc, char** argv){
 			}
 		}
 
+		MPI_Barrier(MPI_COMM_WORLD)
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
@@ -128,11 +128,11 @@ int main(int argc, char** argv){
 			// other ranks
 			for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
 				int lowerPadIndex = M_local * rank_iter - 1;
-				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, rank_iter, MPI_COMM_WORLD);
+				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 1, MPI_COMM_WORLD);
 			}
 		}
 		else {
-			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, rank, MPI_COMM_WORLD, &status);
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 		}
 	}
 
