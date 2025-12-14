@@ -7,8 +7,8 @@
 
 int main(int argc, char** argv){
 	MPI_Init(&argc, &argv);
-	if(argc  > 1){
-		printf("Should call as exectutable <number-of-entries-in-global-array> \n");
+	if(argc != 2){
+		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
 	}
 	int M = atoi(argv[1]);
 	if(M % 2 != 0){
@@ -17,14 +17,14 @@ int main(int argc, char** argv){
 	printf("M : %d \n", M);
 
 	float dx = atof(argv[2]);
-    float dx2 = pow(dx, 2);
+ float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
 	int max_iters = 100;
 
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
-    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+ MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 	
 	int M_local, r_start_local; // defines size of local unpadded array and index of local array in global array
 	int flag = compute_subarray_size(M, n_procs, rank, &M_local, &r_start_local); 
