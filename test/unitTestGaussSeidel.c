@@ -234,8 +234,26 @@ int test_deallocate(testID){
 	printf("Test %d passed.\n",testID);
 	return 0;
 	}
-   
+}
 
+int test_inject(testID){
+ vectorP localVec;
+	memset(localVec.data, 0, 5*sizeof(float));
+	memset(data, 1, 5*sizeof(float));
+	int flag = 0;
+	for(int j=0; j<5; ++j){
+		localVec.data[j] = data[j];
+		if(fabs(localVec.data[j] - 1.0) > 5e-5){
+			flag += 1;
+		}
+ }
+	if(flag != 0){
+		printf("ERROR in test %d - error injecting data at %d indices. \n", testID, flag);
+		return 1; 
+	}
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
 }
 
 // The actual main function that runs all tests
@@ -263,6 +281,9 @@ int main(){
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	flag += test_deallocate(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+		
+	flag += test_inject(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	printf("----GAUSS SEIDEL UNIT TESTS----\n");
