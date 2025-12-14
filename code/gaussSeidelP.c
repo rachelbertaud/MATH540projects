@@ -63,10 +63,17 @@ int main(int argc, char** argv){
 	float *globalData;
 	if(rank == 0){
 		globalData = (float *)malloc(M*sizeof(float));
+		globalData_last = (float *)malloc(M*sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
-    
+ 
+	float sum_sub, sum, error; 
 	for (iter = 0; iter < max_iters; iter++) {
+		
+		for(i=0; i < M; i++){
+			globalData_last[i] = globalData[i];
+		}
+		
 		// red
 		for(i=0; i < localVec.height_local - 1; i+=2)
 		{
@@ -113,7 +120,8 @@ int main(int argc, char** argv){
 				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.data[j+1]);
 			}
 		}
-
+		
+		
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 
 		if(rank == 0){
@@ -132,7 +140,15 @@ int main(int argc, char** argv){
 		else {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 		}
-	}
+		
+		// error calculations
+		for(i = 0; i < M; i+*){
+		 sum_sub += pow((globalData[i] - globalData_last[i]),2);
+		}
+		norm2 = sqrt(sum_sub);
+		if(fabs(norm2 - 0.0) < 5e-6) break;
+ }
+		
 
 	printf("Global vec after full gauss-seidel: \n");
 	if(rank == 0){
