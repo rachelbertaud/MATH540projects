@@ -155,24 +155,24 @@ int test_gauss_seidel(int testID) {
 //testing allocate vector and making sures everything is the size we expect 
 int test_allocate_vecP(int testID, int M, int size){
 
-		int rank,size; 
+	int rank,size; 
 		
-		rank = size - 1; 
+	rank = size - 1; 
 		
-		int height_local, r0;
-  int flag = 0;
-  int flag_null = compute_subarray_size(M, size, rank, &height_local, &r0);
-		if(flag_null) printf("Error in compute subarray size within allocate vector unit test \n");
+	int height_local, r0;
+ int flag = 0;
+ int flag_null = compute_subarray_size(M, size, rank, &height_local, &r0);
+	if(flag_null) printf("Error in compute subarray size within allocate vector unit test \n");
 		
-		if(height_local != (M/size)){
-			flag++;
-			prinft("ERROR in test %d - Height local not as expected. \n", testID);
-			return 1;
-		}
-	 
-		printf("Test %d passed.\n",testID);
-		return 0;
+	if(height_local != (M/size)){
+		flag++;
+		prinft("ERROR in test %d - Height local not as expected. \n", testID);
+		return 1;
 	}
+	 
+	printf("Test %d passed.\n",testID);
+	return 0;
+}
 // The actual main function that runs all tests
 int main(){
 	// this is a series  of unit tests of making a suite
