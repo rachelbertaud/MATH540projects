@@ -7,24 +7,26 @@
 
 int main(int argc, char** argv){
 	MPI_Init(&argc, &argv);
-	if(argc != 2){
+	if(argc > 3){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
 	}
+	//printf("argc : %d \n", argc);
 	int M = atoi(argv[1]);
 	if(M % 2 != 0){
 		printf("Number of entries needs to be an even number \n");
 	}; 
-	printf("M : %d \n", M);
+	//printf("M : %d \n", M);
 
 	float dx = atof(argv[2]);
- float dx2 = pow(dx, 2);
+ 	//printf("dx: %f \n", dx);
+	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
-	int max_iters = 100;
+	int max_iters = 1000;
 
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
- MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+ 	MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 	
 	int M_local, r_start_local; // defines size of local unpadded array and index of local array in global array
 	int flag = compute_subarray_size(M, n_procs, rank, &M_local, &r_start_local); 
@@ -56,22 +58,24 @@ int main(int argc, char** argv){
 	inject_data_into_vectorP(temp_data, &localVec); 
 	inject_data_into_vectorP(rhs_vec, &rhs); 
 
-    // print the data for each process in order
-    MPI_Status status;
+    	// print the data for each process in order
+    	MPI_Status status;
 
 	// full array (will have space allocated only on root)
 	float *globalData;
+	float *globalData_last;
 	if(rank == 0){
 		globalData = (float *)malloc(M*sizeof(float));
 		globalData_last = (float *)malloc(M*sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
  
-	float sum_sub, norm2; 
+	double sum_sub, norm2; 
 	for (iter = 0; iter < max_iters; iter++) {
-		
-		for(i=0; i < M; i++){
-			globalData_last[i] = globalData[i];
+		if(rank == 0){
+			for(i=0; i < M; i++){
+				globalData_last[i] = globalData[i];
+			}
 		}
 		
 		// red
@@ -140,28 +144,33 @@ int main(int argc, char** argv){
 		else {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 1, MPI_COMM_WORLD, &status);
 		}
-				// error calculations
-		for(i = 0; i < M; i+*){
-		 sum_sub += pow((globalData[i] - globalData_last[i]),2);
+		if(rank == 0){
+			// error calculations
+			sum_sub = 0;
+			norm2 = 0;
+			for(i = 0; i < M; i++){
+				float diff = globalData[i] - globalData_last[i];
+				double sq_diff = pow(diff,2);;
+				sum_sub += sq_diff;
+			}
+			norm2 = sqrt(sum_sub);
+			if(fabs(norm2) < 5e-6) break;
 		}
-		norm2 = sqrt(sum_sub);
-		if(fabs(norm2 - 0.0) < 5e-6) break;
- }
+ 	}
 
 
 	if(rank == 0){
-					printf("Gauss-Seidel Results \n");
-					printf("---------------------------- \n");
-					printf("Total iteration count: %d \n", iter);
-					printf("Final Convergence Error: %d \n", norm2);
-					printf("Global vec after full gauss-seidel: \n");
-    	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);	
+		printf("Gauss-Seidel Results \n");
+		printf("---------------------------- \n");
+		printf("Total iteration count: %d \n", iter);
+		printf("Final Convergence Error: %e \n", norm2); // referenced class user website for %e call from wisc.edu
+		printf("Global vec after full gauss-seidel: \n");
+    		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);	
 	}
 	
 	// cleanup
- free(temp_data);
- flag = deallocate_vectorP(&localVec);
- MPI_Finalize();
-
+ 	free(temp_data);
+ 	flag = deallocate_vectorP(&localVec);
+ 	MPI_Finalize();
 	return flag;
 };
