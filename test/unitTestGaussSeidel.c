@@ -81,33 +81,33 @@ int test_apply_algorithm(int testID){
 	
 	int cols = 4;
 	int rows = 4;
-	
-	flag += init_vector(&Lap, cols, rows);
-	flag += init_vector(&x,rows,1);
-	flag += init_vector(&b,rows,1);
-	
-	printf("Laplacian before build: \n");
-        print_vector(&Lap);
+	int i;
 
-	float dx = 0.1;
+	float dx = 1;
 	
-	flag += build_lap_1D(&Lap, dx);
-	//printf("Lap.Nx: %d \n",Lap.Nx, Lap.Nx);
- //	printf("x.Nx: %d \n",x.Nx, x.Nx);
-//	printf("Lap.Ny: %d \n",Lap.Ny, Lap.Ny);
- //       printf("x.Ny: %d \n",x.Ny, x.Ny);
-
-//	Lap.Nx = x.Nx;
-//	Lap.Ny = x.Ny;
-
-	
+	flag += init_vector(&Lap, rows, cols);
+	flag += init_vector(&x, rows,  1);
+	flag += init_vector(&b, rows, 1);
 	
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);
 		return 1;
 	}
-	printf("Laplacian after build: \n");
-	print_vector(&Lap);
+
+	for (i = 0; i < rows; i++) {
+		b.data[i] = 1;
+	}
+
+	apply_algorithm(&b, &x, 1);
+
+	if (x.data[0] != -0.5 || 
+		x.data[1] != -1.0 ||
+		x.data[2] != -0.5 ||
+		x.data[3] != -0.75) {
+		printf("ERROR in test %d ,  apply_algorithm returned incorrect values \n", testID);
+                return 2;
+        }
+
 	printf("Test %d passed.\n",testID);
 	return 0;
 }
@@ -124,20 +124,17 @@ int test_gauss_seidel(int testID) {
 	int max_iters = 50;
 	int i, iter;
 
-	float dx = 0.1;
+	float dx = 1;
+	float tol = 0.00001;
 	
-	flag += init_vector(&Lap, cols, rows);
-	flag += init_vector(&x, cols, 1);
-	flag += init_vector(&b, cols, 1);
+	flag += init_vector(&Lap, rows, cols);
+	flag += init_vector(&x, rows, 1);
+	flag += init_vector(&b, rows, 1);
 
 	for (i = 0; i < rows; i++) {
 		b.data[i] = 1;
 	}
-	printf("b vector set: \n");
-	print_vector(&b);
-	
-	flag += build_lap_1D(&Lap, dx);
-	
+
 	if (flag != 0) {
 		printf("ERROR in test %d ,  initialization issue \n", testID);
 		return 1;
@@ -145,13 +142,17 @@ int test_gauss_seidel(int testID) {
 	
 	for (iter = 0; iter < max_iters; iter++) {
 		apply_algorithm(&b, &x, 1);
-	//	printf("Iteration %d:", iter);
-	//	print_vector(&x);
 	}
 
-	printf("Solved: ");
-	print_vector(&x);
-	printf("Test %d passed.\n",testID);
+	if (fabs(x.data[0] + 2.0) > tol ||
+                fabs(x.data[1] + 3.0) > tol ||
+                fabs(x.data[2] + 3.0) > tol ||
+                fabs(x.data[3] + 2.0) > tol) {
+                printf("ERROR in test %d ,  gauss_seidel returned incorrect values \n", testID);
+		return 2;
+        }
+
+        printf("Test %d passed.\n",testID);
 	return 0;
 }
 
