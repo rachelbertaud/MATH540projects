@@ -1,11 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <mpi.h>
 #include "../code/vector.h"
 #include "../code/gaussSeidel.h"
 #include "../code/laplacian.h"
-#include "../code/vectorP.c"
 #include "../code/vectorP.h"
+#include "../code/vectorP.c"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
@@ -144,8 +145,8 @@ int test_gauss_seidel(int testID) {
 	
 	for (iter = 0; iter < max_iters; iter++) {
 		apply_algorithm(&b, &x, 1);
-		printf("Iteration %d:", iter);
-		print_vector(&x);
+	//	printf("Iteration %d:", iter);
+	//	print_vector(&x);
 	}
 
 	printf("Solved: ");
@@ -157,18 +158,19 @@ int test_gauss_seidel(int testID) {
 //testing allocate vector and making sures everything is the size we expect 
 int test_allocate_vecP(int testID, int M, int size){
 
-	int rank,size; 
+	int rank; 
 		
 	rank = size - 1; 
 		
 	int height_local, r0;
- int flag = 0;
- int flag_null = compute_subarray_size(M, size, rank, &height_local, &r0);
+ 	int flag = 0;
+ 	int flag_null = compute_subarray_size(M, size, rank, &height_local, &r0);
+	
 	if(flag_null) printf("Error in compute subarray size within allocate vector unit test \n");
 		
 	if(height_local != (M/size)){
 		flag++;
-		prinft("ERROR in test %d - Height local not as expected. \n", testID);
+		printf("ERROR in test %d - Height local not as expected. \n", testID);
 		return 1;
 	}
 	 
@@ -176,22 +178,24 @@ int test_allocate_vecP(int testID, int M, int size){
 	return 0;
 }
 
-int test_initVecP(testID){
+int test_initVecP(int testID){
 	int height_local = 5; 
 	vectorP localVec;
 	localVec.height_local = height_local; 
 	localVec.data = malloc((localVec.height_local)*sizeof(float));
 	
 	if(localVec.data == NULL){
-  printf("Error allocating image data. \n");
+  	printf("Error allocating image data. \n");
 		return 5;
 	}
 	
 	int n_vals = localVec.height_local;
 	memset(localVec.data, 0, n_vals*sizeof(float));
+ 	
+	int flag;
 	
 	if(n_vals != height_local){
-		int flag = 1; 
+		flag += 1; 
 		printf("ERROR in test %d - allocation size of data inside local vec not as expected. \n", testID);
 		return 1;
 	} 
@@ -211,19 +215,20 @@ int test_initVecP(testID){
 	return 0;
 }
 
-int test_deallocate(testID){
+int test_deallocate(int testID){
 	vectorP localVec; 
 	localVec.data = malloc((1)*sizeof(float));
 	
-	if(localVec->data == NULL){
-  printf("Error allocating image data. \n");
+	if(localVec.data == NULL){
+  		printf("Error allocating image data. \n");
 		return 5;
 	}
 	
-	int flag_null = deallocate_vectorP(&localVec)
-	
+	int flag_null = deallocate_vectorP(&localVec);
+	int flag;
+
 	if(localVec.height_local != 0){
-		int flag = 1; 
+		flag += 1; 
 		printf("ERROR in test %d - height local not set to 0. \n", testID);
 		return 1;
 	}
@@ -244,28 +249,28 @@ int test_deallocate(testID){
 		flag += 1; 
 		printf("ERROR in test %d - data not set to null. \n", testID);
 		return 3;
-		
+	}	
 	printf("Test %d passed.\n",testID);
 	return 0;
-	}
+	
 }
 
-int test_inject(testID){
- vectorP localVec;
+int test_inject(int testID){
+ 	vectorP localVec;
 	localVec.data = malloc((5)*sizeof(float));
-	data = malloc((5)*sizeof(float));
+	float* data = malloc((5)*sizeof(float));
 	
 	if(localVec.data == NULL){
-  printf("Error allocating image data. \n");
+  		printf("Error allocating image data. \n");
 		return 5;
 	}
 	
-	if(data == NULL){
-  printf("Error allocating image data. \n");
+	if(&data == NULL){
+  		printf("Error allocating image data. \n");
 		return 6;
 	}
 	memset(localVec.data, 0, 5*sizeof(float));
-	for(int j = 0; j < 5; j++) data[i] = 1.0;
+	for(int j = 0; j < 5; j++) data[j] = 1.0;
 	
 	int flag = 0;
 	for(int j=0; j<5; ++j){
