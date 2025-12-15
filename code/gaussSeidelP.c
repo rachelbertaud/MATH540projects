@@ -72,6 +72,8 @@ int main(int argc, char** argv){
  
 	double sum_sub, norm2; 
 	float diff, sq_diff;
+	
+	int done = 0;
 		
 	for (iter = 0; iter < max_iters; iter++) {
 		if(rank == 0){
@@ -158,8 +160,13 @@ int main(int argc, char** argv){
 				sum_sub += sq_diff;
 			}
 			norm2 = sqrt(sum_sub);
-			if(fabs(norm2) < 5e-12) break;
+			if(fabs(norm2) < 5e-12){
+				done = 1;
+			}
 		}
+		
+		MPI_Bcast(&done, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		if (done) break;
 		
 		
  	}
