@@ -1,4 +1,4 @@
-#/bin/bash
+#!/bin/bash
 #SBATCH -A math440_fall2025_eileenrmartin
 #SBATCH -p student
 #SBATCH -N 1 
