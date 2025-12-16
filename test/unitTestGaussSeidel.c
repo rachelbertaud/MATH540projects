@@ -73,7 +73,7 @@ int test_matrix_multiply(int testID){
 }
 
 int test_apply_algorithm_red_parallel(int testID){
-	int height_local = 5;
+	int height_local = 4;
 	float dx2 = 1.0;
 
 	vectorP localVec;
