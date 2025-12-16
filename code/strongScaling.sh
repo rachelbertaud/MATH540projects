@@ -16,5 +16,5 @@ make clean
 make gaussSeidelP
 
 for nthr in 1 2 4 8; do
-	mpirun -np $nthr obj/gaussSeidelP 8192
+	mpirun -np $nthr obj/gaussSeidelP 16384 1.0
 done
