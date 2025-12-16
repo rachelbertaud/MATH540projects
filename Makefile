@@ -1,5 +1,5 @@
 unitTest:
-	mpicc test/unitTestGaussSeidel.c code/gaussSeidelPUtils code/gaussSeidel.c code/vector.c code/laplacian.c -o obj/unitTestGaussSeidel -lm
+	mpicc test/unitTestGaussSeidel.c code/gaussSeidelPUtils.c code/vectorP.c code/gaussSeidel.c code/vector.c code/laplacian.c -o obj/unitTestGaussSeidel -lm
 	./obj/unitTestGaussSeidel
 
 tests:
