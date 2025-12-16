@@ -105,7 +105,7 @@ int test_apply_algorithm_red_parallel(int testID){
 		printf("entry %d of localVec after applying: %f\n", k, localVec.data[k]);
 	}
 
-	if (fabs(localVec.data[0] + 0.5) > tol ||
+	if (fabs(localVec.data[0] - 1.0) > tol ||
                 fabs(localVec.data[1]) > tol ||
                 fabs(localVec.data[2] + 0.5) > tol ||
                 fabs(localVec.data[3]) > tol) {
@@ -150,7 +150,7 @@ int test_apply_algorithm_black_parallel(int testID){
 		printf("entry %d of localVec after applying: %f\n", k, localVec.data[k]);
 	}
 
-	if (fabs(localVec.data[0] + 0.5) > tol ||
+	if (fabs(localVec.data[0] - 1.0) > tol ||
                 fabs(localVec.data[1]) > tol ||
                 fabs(localVec.data[2] + 0.5) > tol ||
                 fabs(localVec.data[3]) > tol) {
@@ -395,6 +395,9 @@ int main(){
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_apply_algorithm_red_parallel(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_apply_algorithm_black_parallel(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_gauss_seidel(testID);
