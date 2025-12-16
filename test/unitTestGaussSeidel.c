@@ -3,10 +3,10 @@
 #include <math.h>
 #include <mpi.h>
 #include "../code/vector.h"
-#include "../code/gaussSeidel.h"
-#include "../code/laplacian.h"
 #include "../code/vectorP.h"
-#include "../code/gaussSeidelP.h"
+#include "../code/gaussSeidel.h"
+#include "../code/gaussSeidelPUtils.h"
+#include "../code/laplacian.h"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
