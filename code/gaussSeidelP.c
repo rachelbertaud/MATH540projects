@@ -5,7 +5,8 @@
 #include "vectorP.h"
 
 
-int apply_algorithm_red(int rank, vectorP *localVec, vectorP *rhs) {
+int apply_algorithm_red(int rank, float dx2, vectorP *localVec, vectorP *rhs) {
+	int i;
 	for(i=0; i < localVec->height_local - 1; i+=2)
 	{
 		if (i == 0 && rank == 0) {
@@ -21,7 +22,8 @@ int apply_algorithm_red(int rank, vectorP *localVec, vectorP *rhs) {
 	return 0;
 } 
 
-int apply_algorithm_black(int rank, int n_procs, vectorP *localVec, vectorP *rhs) {
+int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, vectorP *rhs) {
+	int j;
 	for(j=1; j < localVec->height_local; j+=2)
 	{
 		if (j == localVec->height_local - 1 && rank == n_procs - 1) {
@@ -113,7 +115,7 @@ int main(int argc, char** argv){
 			}
 		}
 		
-		apply_algorithm_red(rank, &localVec, &rhs);
+		apply_algorithm_red(rank, dx2, &localVec, &rhs);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 		
@@ -134,7 +136,7 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2000, MPI_COMM_WORLD, &status);
 		}
 		
-		apply_algorithm_black(rank, n_procs, &localVec, &rhs);
+		apply_algorithm_black(rank, n_procs, dx2, &localVec, &rhs);
 		
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 	
