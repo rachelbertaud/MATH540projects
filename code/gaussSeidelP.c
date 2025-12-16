@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <mpi.h>
 #include <math.h>
+#include <clock.h>
 #include "vectorP.h"
 
 
@@ -39,6 +40,11 @@ int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, v
 }
 
 int main(int argc, char** argv){
+	clock_t beginning, ending;
+	double total_t;
+
+    beginning = clock();
+
 	MPI_Init(&argc, &argv);
 	if(argc > 3){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
@@ -188,6 +194,11 @@ int main(int argc, char** argv){
     		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
 		printf("\n");	
 	}
+
+	ending = clock();
+
+    total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
+	printf("\nTotal time: %f", total_t);
 	
 	// cleanup
  	free(temp_data);
