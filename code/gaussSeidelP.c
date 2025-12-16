@@ -198,7 +198,10 @@ int main(int argc, char** argv){
 	ending = clock();
 
     total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
-	printf("\nTotal time: %f\n", total_t);
+	
+	if (rank == 0) {
+		printf("\nTotal time: %f\n", total_t);
+	}
 	
 	// cleanup
  	free(temp_data);
