@@ -2,10 +2,49 @@
 #include <stdlib.h>
 #include <mpi.h>
 #include <math.h>
+#include <time.h>
 #include "vectorP.h"
 
 
+int apply_algorithm_red(int rank, float dx2, vectorP *localVec, vectorP *rhs) {
+	int i;
+	for(i=0; i < localVec->height_local - 1; i+=2)
+	{
+		if (i == 0 && rank == 0) {
+			localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i+1]);
+		}
+		else if (i == 0) {
+			localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i+1]-localVec->pad_data);
+		}
+		else {
+			localVec->data[i] = -0.5*(dx2*rhs->data[i]-localVec->data[i-1]-localVec->data[i+1]);
+		}
+	}
+	return 0;
+} 
+
+int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, vectorP *rhs) {
+	int j;
+	for(j=1; j < localVec->height_local; j+=2)
+	{
+		if (j == localVec->height_local - 1 && rank == n_procs - 1) {
+			localVec->data[j] = -0.5*(dx2*rhs->data[j]-localVec->data[j-1]);
+		}
+		else if (j == localVec->height_local - 1) {
+			localVec->data[j] = -0.5*(dx2*rhs->data[j]-localVec->data[j-1]-localVec->pad_data);
+		}
+		else {
+			localVec->data[j] = -0.5*(dx2*rhs->data[j]-localVec->data[j-1]-localVec->data[j+1]);
+		}
+	}
+}
+
 int main(int argc, char** argv){
+	clock_t beginning, ending;
+	double total_t;
+
+    beginning = clock();
+
 	MPI_Init(&argc, &argv);
 	if(argc > 3){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
@@ -82,19 +121,7 @@ int main(int argc, char** argv){
 			}
 		}
 		
-		// red
-		for(i=0; i < localVec.height_local - 1; i+=2)
-		{
-			if (i == 0 && rank == 0) {
-				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]);
-			}
-			else if (i == 0) {
-				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i+1]-localVec.pad_data);
-			}
-			else {
-				localVec.data[i] = -0.5*(dx2*rhs.data[i]-localVec.data[i-1]-localVec.data[i+1]);
-			}
-		}
+		apply_algorithm_red(rank, dx2, &localVec, &rhs);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 		
@@ -114,22 +141,8 @@ int main(int argc, char** argv){
 		else if (rank != n_procs - 1) {
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2000, MPI_COMM_WORLD, &status);
 		}
-			
 		
-		// black 
-		for(j=1; j < localVec.height_local; j+=2)
-		{
-			if (j == localVec.height_local - 1 && rank == n_procs - 1) {
-				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]);
-			}
-			else if (j == localVec.height_local - 1) {
-				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.pad_data);
-			}
-			else {
-				localVec.data[j] = -0.5*(dx2*rhs.data[j]-localVec.data[j-1]-localVec.data[j+1]);
-			}
-		}
-		
+		apply_algorithm_black(rank, n_procs, dx2, &localVec, &rhs);
 		
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 	
@@ -180,6 +193,14 @@ int main(int argc, char** argv){
 		printf("Global vec after full gauss-seidel:\n ");
     		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
 		printf("\n");	
+	}
+
+	ending = clock();
+
+    total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
+	
+	if (rank == 0) {
+		printf("\nTotal time: %f\n", total_t);
 	}
 	
 	// cleanup
