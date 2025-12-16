@@ -89,10 +89,10 @@ int test_apply_algorithm_red_parallel(int testID){
 	int n_vals = localVec.height_local;
 	memset(localVec.data, 0, n_vals*sizeof(float));
 
-	// initialize rhs_vec
+	// initialize rhs
 	int k;
 	for (k = 0; k < height_local; k++) {
-		rhs_vec.data[k] = 1.0;
+		rhs.data[k] = 1.0;
 	}
  	
 	int flag;
