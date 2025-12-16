@@ -13,7 +13,7 @@ module load mpi/openmpi/gcc/4.1.6
 
 #Run code with 1, 2, 4, and 8 processors
 make clean
-make gaussSedielP
+make gaussSeidelP
 
 for nthr in 1 2 4 8; do
 	mpirun -np $nthr ./gaussSedielP 16384
