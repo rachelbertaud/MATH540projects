@@ -1,4 +1,4 @@
-#!/bin/bash
+#/bin/bash
 #SBATCH -A math440_fall2025_eileenrmartin
 #SBATCH -p student
 #SBATCH -N 1 
@@ -16,5 +16,5 @@ make clean
 make gaussSeidelP
 
 for nthr in 1 2 4 8; do
-	mpirun -np $nthr obj/gaussSeidelP 16384
+	mpirun -np $nthr obj/gaussSeidelP 8192
 done
