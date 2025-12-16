@@ -36,4 +36,5 @@ int deallocate_vectorP(vectorP* localVec);
 // parts of localVec->data
 void inject_data_into_vectorP(float* data, vectorP* localVec);
 
+int matrix_multiply(vectorP* A, vectorP* x, vectorP* b);
 #endif

@@ -63,3 +63,19 @@ void inject_data_into_vectorP(float* data, vectorP* localVec){
 		localVec->data[j] = data[j];
     }
 }
+
+//int matrix_multiply(vectorP* A, vectorP* x, vectorP* b) {
+//    int i, j;
+//
+//    for (i = 0; i < target_vec->Ny; i++) {
+//        result_vec->data[i] = 0;
+//        for (j=0; j < A->Nx; j++) {
+//            // compute index in matrix
+//            int index = i * A->Ny + j;
+//
+//            result_vec->data[i] += A->data[index] * target_vec->data[j];
+ //       }
+ //   }
+
+//    return 0;
+//}
