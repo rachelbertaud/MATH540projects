@@ -4,13 +4,14 @@
 #include <math.h>
 #include <time.h>
 #include "vectorP.h"
+#include "gaussSeidelPUtils.h"
 
 int main(int argc, char** argv){
 	clock_t beginning, ending;
 	double total_t;
 
     beginning = clock();
-å
+
 	MPI_Init(&argc, &argv);
 	if(argc > 3){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
