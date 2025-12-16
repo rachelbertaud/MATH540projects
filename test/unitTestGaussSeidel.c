@@ -75,11 +75,13 @@ int test_matrix_multiply(int testID){
 int test_apply_algorithm_red_parallel(int testID){
 	int height_local = 4;
 	float dx2 = 1.0;
+	float tol = 0.00001;
 
 	vectorP localVec;
 	vectorP rhs;
 
 	localVec.height_local = height_local; 
+	localVec.padding = 3.0;
 	localVec.data = malloc((height_local)*sizeof(float));
 
 	rhs.height_local = height_local; 
@@ -100,15 +102,64 @@ int test_apply_algorithm_red_parallel(int testID){
 	apply_algorithm_red(1, dx2, &localVec, &rhs);
 
 	for (k = 0; k < height_local; k++) {
-		printf("entry %d of localVec after applying: %f", k, localVec.data[k]);
+		printf("entry %d of localVec after applying: %f\n", k, localVec.data[k]);
 	}
+
+	if (fabs(localVec.data[0] + 0.5) > tol ||
+                fabs(localVec.data[1]) > tol ||
+                fabs(localVec.data[2] + 0.5) > tol ||
+                fabs(localVec.data[3]) > tol) {
+                printf("ERROR in test %d ,  apply_algorithm_red returned incorrect values \n", testID);
+		return 1;
+    }
 	
 	printf("Test %d passed.\n",testID);
 	return 0;
 }
 
 int test_apply_algorithm_black_parallel(int testID){
+	int height_local = 4;
+	float dx2 = 1.0;
+	float tol = 0.00001;
+
+	vectorP localVec;
+	vectorP rhs;
+
+	localVec.height_local = height_local; 
+	localVec.padding = 3.0;
+	localVec.data = malloc((height_local)*sizeof(float));
+
+	rhs.height_local = height_local; 
+	rhs.data = malloc((height_local)*sizeof(float));
 	
+	// initialize localVec
+	int n_vals = localVec.height_local;
+	memset(localVec.data, 0, n_vals*sizeof(float));
+
+	// initialize rhs
+	int k;
+	for (k = 0; k < height_local; k++) {
+		rhs.data[k] = 1.0;
+	}
+ 	
+	int flag;
+	
+	apply_algorithm_black(1, 4, dx2, &localVec, &rhs);
+
+	for (k = 0; k < height_local; k++) {
+		printf("entry %d of localVec after applying: %f\n", k, localVec.data[k]);
+	}
+
+	if (fabs(localVec.data[0] + 0.5) > tol ||
+                fabs(localVec.data[1]) > tol ||
+                fabs(localVec.data[2] + 0.5) > tol ||
+                fabs(localVec.data[3]) > tol) {
+                printf("ERROR in test %d ,  apply_algorithm_red returned incorrect values \n", testID);
+		return 1;
+    }
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
 }
 
 int test_apply_algorithm(int testID){
