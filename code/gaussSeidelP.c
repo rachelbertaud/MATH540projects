@@ -9,6 +9,15 @@
 #include "laplacian.h"
 
 int main(int argc, char** argv){
+
+	FILE *filePtr;
+	filePtr = fopen("results/error.txt", "w"); // refernced from project one
+	if(filePtr == NULL){
+    		printf("ERROR in opening file in writeToFile \n");
+    		return 1;
+    }
+	fprintf(filePtr, "Error at each iteration \n");
+
 	clock_t beginning, ending;
 	double total_t;
 
@@ -133,9 +142,11 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2001, MPI_COMM_WORLD, &status);
 		}		
 
-
+		float* Lap;
+        float* rhs_check;
+		
 		if(rank == 0){
-			// confirming convergence
+			// confirming convergence and forcing to break once converged
 			sum_sub = 0;
 			norm2 = 0;
 			for(i = 0; i < M; i++){
@@ -144,9 +155,27 @@ int main(int argc, char** argv){
 				sum_sub += sq_diff;
 			}
 			norm2 = sqrt(sum_sub);
-			if(fabs(norm2) < 5e-12){
+			if(fabs(norm2) < 5e-5){
 				check_c = 1;
 			}
+			
+			rhs_check = (float *)calloc(M,sizeof(float));
+			Lap = (float *)calloc((M*M),sizeof(float));
+	 
+			flag = build_lap_1D_P(Lap, dx, M);   
+			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
+	
+			sum_sub = 0;
+			norm2 = 0;
+			sum = 0;
+			for(i = 0; i < M; i++){
+				diff = rhs_check[i] - globalRHS[i];
+				sq_diff = diff*diff;
+				sum_sub += sq_diff;
+				sum += globalRHS[i]*globalRHS[i];
+			}
+			norm2 = sqrt(sum_sub)/sqrt(sum);
+			fprintf(filePtr, "%d \n", norm2);
 		}
 					
 		
@@ -155,33 +184,10 @@ int main(int argc, char** argv){
 		
 		
  	}
-        ending = clock();
-	float* Lap;
-        float* rhs_check;
 
+	ending = clock();
+	
 	if(rank == 0){
-		int flag;
-		//float* Lap;
-		//float* rhs_check;
-	
-		rhs_check = (float *)calloc(M,sizeof(float));
-		Lap = (float *)calloc((M*M),sizeof(float));
-	 
-		flag = build_lap_1D_P(Lap, dx, M);
-	           
-		flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
-	
-		sum_sub = 0;
-		norm2 = 0;
-		sum = 0;
-		for(i = 0; i < M; i++){
-			diff = rhs_check[i] - globalRHS[i];
-			sq_diff = diff*diff;
-			sum_sub += sq_diff;
-			sum += globalRHS[i]*globalRHS[i];
-		}
-		norm2 = sqrt(sum_sub)/sqrt(sum);
-	
 		printf("Gauss-Seidel Results \n");
 		printf("---------------------------- \n");
 		printf("Total iteration count: %d \n", iter);
