@@ -6,7 +6,7 @@
 #include "../code/gaussSeidel.h"
 #include "../code/laplacian.h"
 #include "../code/vectorP.h"
-#include "../code/vectorP.c"
+#include "../code/gaussSeidelP.h"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
@@ -70,6 +70,45 @@ int test_matrix_multiply(int testID){
 
 	printf("Test %d passed.\n",testID);
     return 0;
+}
+
+int test_apply_algorithm_red_parallel(int testID){
+	int height_local = 5;
+	float dx2 = 1.0;
+
+	vectorP localVec;
+	vectorP rhs;
+
+	localVec.height_local = height_local; 
+	localVec.data = malloc((height_local)*sizeof(float));
+
+	rhs.height_local = height_local; 
+	rhs.data = malloc((height_local)*sizeof(float));
+	
+	// initialize localVec
+	int n_vals = localVec.height_local;
+	memset(localVec.data, 0, n_vals*sizeof(float));
+
+	// initialize rhs_vec
+	int k;
+	for (k = 0; k < height_local; k++) {
+		rhs_vec.data[k] = 1.0;
+	}
+ 	
+	int flag;
+	
+	apply_algorithm_red(1, dx2, &localVec, &rhs);
+
+	for (k = 0; k < height_local; k++) {
+		printf("entry %d of localVec after applying: %f", k, localVec->data[k]);
+	}
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
+}
+
+int test_apply_algorithm_black_parallel(int testID){
+	
 }
 
 int test_apply_algorithm(int testID){
@@ -302,6 +341,9 @@ int main(){
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_apply_algorithm(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_apply_algorithm_red_parallel(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_gauss_seidel(testID);
