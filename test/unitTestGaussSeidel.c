@@ -3,10 +3,10 @@
 #include <math.h>
 #include <mpi.h>
 #include "../code/vector.h"
-#include "../code/gaussSeidel.h"
-#include "../code/laplacian.h"
 #include "../code/vectorP.h"
-#include "../code/vectorP.c"
+#include "../code/gaussSeidel.h"
+#include "../code/gaussSeidelPUtils.h"
+#include "../code/laplacian.h"
 
 // keeps track of tests passed, failed, and current test index
 void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
@@ -70,6 +70,88 @@ int test_matrix_multiply(int testID){
 
 	printf("Test %d passed.\n",testID);
     return 0;
+}
+
+int test_apply_algorithm_red_parallel(int testID){
+	int height_local = 4;
+	float dx2 = 1.0;
+	float tol = 0.00001;
+
+	vectorP localVec;
+	vectorP rhs;
+
+	localVec.height_local = height_local; 
+	localVec.pad_data = 3.0;
+	localVec.data = malloc((height_local)*sizeof(float));
+
+	rhs.height_local = height_local; 
+	rhs.data = malloc((height_local)*sizeof(float));
+	
+	// initialize localVec
+	int n_vals = localVec.height_local;
+	memset(localVec.data, 0, n_vals*sizeof(float));
+
+	// initialize rhs
+	int k;
+	for (k = 0; k < height_local; k++) {
+		rhs.data[k] = 1.0;
+	}
+ 	
+	int flag;
+	
+	apply_algorithm_red(1, dx2, &localVec, &rhs);
+
+	if (fabs(localVec.data[0] - 1.0) > tol ||
+                fabs(localVec.data[1]) > tol ||
+                fabs(localVec.data[2] + 0.5) > tol ||
+                fabs(localVec.data[3]) > tol) {
+                printf("ERROR in test %d ,  apply_algorithm_red returned incorrect values \n", testID);
+		return 1;
+    }
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
+}
+
+int test_apply_algorithm_black_parallel(int testID){
+	int height_local = 4;
+	float dx2 = 1.0;
+	float tol = 0.00001;
+
+	vectorP localVec;
+	vectorP rhs;
+
+	localVec.height_local = height_local; 
+	localVec.pad_data = 3.0;
+	localVec.data = malloc((height_local)*sizeof(float));
+
+	rhs.height_local = height_local; 
+	rhs.data = malloc((height_local)*sizeof(float));
+	
+	// initialize localVec
+	int n_vals = localVec.height_local;
+	memset(localVec.data, 0, n_vals*sizeof(float));
+
+	// initialize rhs
+	int k;
+	for (k = 0; k < height_local; k++) {
+		rhs.data[k] = 1.0;
+	}
+ 	
+	int flag;
+	
+	apply_algorithm_black(1, 4, dx2, &localVec, &rhs);
+
+	if (fabs(localVec.data[0]) > tol ||
+                fabs(localVec.data[1] + 0.5) > tol ||
+                fabs(localVec.data[2]) > tol ||
+                fabs(localVec.data[3] - 1.0) > tol) {
+                printf("ERROR in test %d ,  apply_algorithm_black returned incorrect values \n", testID);
+		return 1;
+    }
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
 }
 
 int test_apply_algorithm(int testID){
@@ -302,6 +384,12 @@ int main(){
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_apply_algorithm(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_apply_algorithm_red_parallel(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_apply_algorithm_black_parallel(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_gauss_seidel(testID);
