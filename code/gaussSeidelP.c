@@ -75,8 +75,8 @@ int main(int argc, char** argv){
 	float *globalData;
 	float *globalData_last;
 	if(rank == 0){
-		globalData = (float *)malloc(M*sizeof(float));
-		globalData_last = (float *)malloc(M*sizeof(float));
+		globalData = (float *)calloc(M,sizeof(float));
+		globalData_last = (float *)calloc(M,sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
  
@@ -149,48 +149,56 @@ int main(int argc, char** argv){
 			if(fabs(norm2) < 5e-12){
 				check_c = 1;
 			}
-			}
-					
 		}
-		
+					
 		
 		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
 		if (check_c) break;
 		
 		
  	}
-
-
+	
+	float* Lap;
+        float* rhs_check;
+	MPI_Barrier(MPI_COMM_WORLD);
 	if(rank == 0){
-				float* Lap;
-				float* rhs_check;
-				rhs_check = (float *)calloc(M,sizeof(float));
-				Lap = (float *)calloc((M*M),sizeof(float));
-				for(int i = 0; i < (M*M); i++){
-                                        if(i % M == 0) printf("\n");
-                                        printf("%f \t", Lap[i]);
-                                }
-				printf("dx : %f", dx); 
-				flag = build_lap_1D_P(Lap, dx, M);
-				for(int i = 0; i < (M*M); i++){
-					if(i % M == 0) printf("\n");
-					printf("%f \t", Lap[i]);
-				}
-				printf("end Lap \n");
-				flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
-				for(int i = 0; i < (M); i++){
-                               	       printf("%f \n", rhs_check[i]);
-                                }
+		int flag;
+		//float* Lap;
+		//float* rhs_check;
+	
+		rhs_check = (float *)calloc(M,sizeof(float));
+		Lap = (float *)calloc((M*M),sizeof(float));
+		for(int i = 0; i < (M*M); i++){
+               	if(i % M == 0) printf("\n");
+                	printf("%f \t", Lap[i]);
+             	}
+		printf("\n"); 
+		flag = build_lap_1D_P(Lap, dx, M);
+		for(int i = 0; i < (M*M); i++){
+           		if(i % M == 0) printf("\n");
+                	printf("%f \t", Lap[i]);
+ 		}               
+		printf("\n");
+		for(int i = 0; i < (M); i++){
+                    printf("%f \n", rhs_check[i]);
+                }
+	
+		flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
+	
+		for(int i = 0; i < (M); i++){ 
+                      	printf("%f \n", rhs_check[i]);
+                }
 
-				sum_sub = 0;
-				norm2 = 0;
-				for(i = 0; i < M; i++){
-					diff = rhs_check[i] - rhs.data[i];
-					sq_diff = pow(diff,2);;
-					sum_sub += sq_diff;
-					sum += pow(rhs.data[i], 2);
-				}
-				norm2 = sqrt(sum_sub)/sqrt(sum);
+		sum_sub = 0;
+		norm2 = 0;
+		for(i = 0; i < M; i++){
+			diff = rhs_check[i] - rhs.data[i];
+			sq_diff = pow(diff,2);;
+			sum_sub += sq_diff;
+			sum += pow(rhs.data[i], 2);
+		}
+		norm2 = sqrt(sum_sub)/sqrt(sum);
+	
 		printf("Gauss-Seidel Results \n");
 		printf("---------------------------- \n");
 		printf("Total iteration count: %d \n", iter);
@@ -202,7 +210,7 @@ int main(int argc, char** argv){
 
 	ending = clock();
 
-    total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
+   	total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
 	
 	if (rank == 0) {
 		printf("\nTotal time: %f\n", total_t);
