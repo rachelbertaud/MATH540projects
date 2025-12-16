@@ -10,7 +10,7 @@ int main(int argc, char** argv){
 	double total_t;
 
     beginning = clock();
-å
+	
 	MPI_Init(&argc, &argv);
 	if(argc > 3){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
