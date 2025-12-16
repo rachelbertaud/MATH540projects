@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <mpi.h>
 #include <math.h>
-#include <clock.h>
+#include <time.h>
 #include "vectorP.h"
 
 
