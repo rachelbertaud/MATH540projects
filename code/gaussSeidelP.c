@@ -149,9 +149,19 @@ int main(int argc, char** argv){
 			if(fabs(norm2) < 5e-12){
 				check_c = 1;
 			}
+			}
+					
+		}
+		
+		
+		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		if (check_c) break;
+		
+		
+ 	}
 
-			// confirming correctness
-			if(check_c == 1){
+
+	if(rank == 0){
 				float* Lap;
 				float* rhs_check;
 				rhs_check = (float *)calloc(M,sizeof(float));
@@ -181,19 +191,6 @@ int main(int argc, char** argv){
 					sum += pow(rhs.data[i], 2);
 				}
 				norm2 = sqrt(sum_sub)/sqrt(sum);
-			}
-					
-		}
-		
-		
-		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
-		if (check_c) break;
-		
-		
- 	}
-
-
-	if(rank == 0){
 		printf("Gauss-Seidel Results \n");
 		printf("---------------------------- \n");
 		printf("Total iteration count: %d \n", iter);
