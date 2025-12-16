@@ -5,6 +5,8 @@
 #include <time.h>
 #include "vectorP.h"
 #include "gaussSeidelPUtils.h"
+#include "vector.h"
+#include "laplacian.h"
 
 int main(int argc, char** argv){
 	clock_t beginning, ending;
@@ -24,7 +26,7 @@ int main(int argc, char** argv){
 	//printf("M : %d \n", M);
 
 	float dx = atof(argv[2]);
- 	//printf("dx: %f \n", dx);
+ 	printf("dx: %f \n", dx);
 	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
@@ -49,11 +51,20 @@ int main(int argc, char** argv){
 	
 	int M_local = localVec.height_local;
 	// actually put the data into the vector
-	// for rhs
+	// for rhs and global RHS - make sure these are the same.
 	int k;
 	for (k = 0; k < M_local; k++) {
 		rhs.data[k] = 1.0;
 	}
+	
+	if(rank == 0){
+		float* globalRHS;
+		globalRHS = (float *)malloc(M*sizeof(float));
+		for(int r = 0; r < M; r++){
+			globalRHS[r] = 1.0;
+		}
+	}
+
 	//no init for localVec, we want it to start at 0. but if you wanted to change that, can be done here. 
 	//
 	
@@ -69,8 +80,9 @@ int main(int argc, char** argv){
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
  
-	double sum_sub, norm2; 
+	double sum,sum_sub, norm2; 
 	float diff, sq_diff;
+	
 	
 	int done = 0;
 	int check_c = 0;
@@ -135,17 +147,47 @@ int main(int argc, char** argv){
 			}
 			norm2 = sqrt(sum_sub);
 			if(fabs(norm2) < 5e-12){
-				done = 1;
+				check_c = 1;
 			}
 
 			// confirming correctness
-			//if(check_c == 1){
-				
-			//}
+			if(check_c == 1){
+				float* Lap;
+				float* rhs_check;
+				rhs_check = (float *)calloc(M,sizeof(float));
+				Lap = (float *)calloc((M*M),sizeof(float));
+				for(int i = 0; i < (M*M); i++){
+                                        if(i % M == 0) printf("\n");
+                                        printf("%f \t", Lap[i]);
+                                }
+				printf("dx : %f", dx); 
+				flag = build_lap_1D_P(Lap, dx, M);
+				for(int i = 0; i < (M*M); i++){
+					if(i % M == 0) printf("\n");
+					printf("%f \t", Lap[i]);
+				}
+				printf("end Lap \n");
+				flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
+				for(int i = 0; i < (M); i++){
+                               	       printf("%f \n", rhs_check[i]);
+                                }
+
+				sum_sub = 0;
+				norm2 = 0;
+				for(i = 0; i < M; i++){
+					diff = rhs_check[i] - rhs.data[i];
+					sq_diff = pow(diff,2);;
+					sum_sub += sq_diff;
+					sum += pow(rhs.data[i], 2);
+				}
+				norm2 = sqrt(sum_sub)/sqrt(sum);
+			}
+					
 		}
 		
-		MPI_Bcast(&done, 1, MPI_INT, 0, MPI_COMM_WORLD);
-		if (done) break;
+		
+		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		if (check_c) break;
 		
 		
  	}

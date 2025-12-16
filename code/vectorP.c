@@ -6,6 +6,7 @@
 
 // This file uses code from Lab 04. 
 
+
 int allocate_vectorP(vectorP* localVec, int M, MPI_Comm comm){
 	int rank, size; 
 	MPI_Comm_size(comm, &size);
@@ -64,18 +65,19 @@ void inject_data_into_vectorP(float* data, vectorP* localVec){
     }
 }
 
-//int matrix_multiply(vectorP* A, vectorP* x, vectorP* b) {
-//    int i, j;
-//
-//    for (i = 0; i < target_vec->Ny; i++) {
-//        result_vec->data[i] = 0;
-//        for (j=0; j < A->Nx; j++) {
-//            // compute index in matrix
-//            int index = i * A->Ny + j;
-//
-//            result_vec->data[i] += A->data[index] * target_vec->data[j];
- //       }
- //   }
+int matrix_multiply_P(float* A, float* x, float* b, int M) {
+    int i, j;
+    int Nx = M;
+    int Ny = M;
+    for (i = 0; i < Ny; i++) {
+        b[i] = 0;
+        for (j=0; j < Nx; j++) {
+            // compute index in matrix
+            int index = i * Ny + j;
 
-//    return 0;
-//}
+            b[i] += A[index] * x[j];
+        }
+    }
+
+    return 0;
+}
