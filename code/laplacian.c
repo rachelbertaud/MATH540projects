@@ -23,7 +23,7 @@ int build_lap_1D(vector *aVector, float dx){
 				aVector->data[row + 1] = E;
 				//printf("E, j=%d, i=%d \n",j, i);
 				//print_vector(aVector);
-				aVector->data[row_lp] = W;
+				//aVector->data[row_lp] = W;
 				//printf("W,j=%d, i=%d \n",j, i);	
 				//print_vector(aVector);
 	//			k += 1;
@@ -38,7 +38,7 @@ int build_lap_1D(vector *aVector, float dx){
 				aVector->data[row - 1] = W; 
 				//printf("W, j=%d, i=%d \n",j, i);
                                 //print_vector(aVector);
-				aVector->data[row_rp] = E;
+				//aVector->data[row_rp] = E;
 				//printf("E, j=%d, i=%d \n",j, i);
                                 //print_vector(aVector);
 	//			k += 1;
@@ -87,7 +87,7 @@ int build_lap_1D_P(float* Lap, float dx, int M){
 				Lap[row + 1] = E;
 				//printf("E, j=%d, i=%d \n",j, i);
 				//print_vector(aVector);
-				Lap[row_lp] = W;
+				//Lap[row_lp] = W;
 				//printf("W,j=%d, i=%d \n",j, i);	
 				//print_vector(aVector);
 	//			k += 1;
@@ -102,7 +102,7 @@ int build_lap_1D_P(float* Lap, float dx, int M){
 				Lap[row - 1] = W; 
 				//printf("W, j=%d, i=%d \n",j, i);
                                 //print_vector(aVector);
-				Lap[row_rp] = E;
+				//Lap[row_rp] = E;
 				//printf("E, j=%d, i=%d \n",j, i);
                                 //print_vector(aVector);
 	//			k += 1;

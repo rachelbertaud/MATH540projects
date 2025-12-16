@@ -73,7 +73,10 @@ int matrix_multiply_P(float* A, float* x, float* b, int M) {
         for (j=0; j < Nx; j++) {
             // compute index in matrix
             int index = i * Ny + j;
-
+	    //printf("index : %d \n", index);
+	    //printf("A[index} = %f \n", A[index]);
+            //printf("j: %d \n", j);
+	    //printf("x[j] : %f \n", x[j]);
             b[i] += A[index] * x[j];
         }
     }

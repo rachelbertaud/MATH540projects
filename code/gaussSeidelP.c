@@ -26,7 +26,7 @@ int main(int argc, char** argv){
 	//printf("M : %d \n", M);
 
 	float dx = atof(argv[2]);
- 	printf("dx: %f \n", dx);
+ 	//printf("dx: %f \n", dx);
 	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
@@ -56,9 +56,8 @@ int main(int argc, char** argv){
 	for (k = 0; k < M_local; k++) {
 		rhs.data[k] = 1.0;
 	}
-	
+	float* globalRHS;
 	if(rank == 0){
-		float* globalRHS;
 		globalRHS = (float *)malloc(M*sizeof(float));
 		for(int r = 0; r < M; r++){
 			globalRHS[r] = 1.0;
@@ -79,9 +78,8 @@ int main(int argc, char** argv){
 		globalData_last = (float *)calloc(M,sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
- 
-	double sum,sum_sub, norm2; 
-	float diff, sq_diff;
+ ;
+	double sum,sum_sub, norm2,diff, sq_diff;
 	
 	
 	int done = 0;
@@ -142,7 +140,7 @@ int main(int argc, char** argv){
 			norm2 = 0;
 			for(i = 0; i < M; i++){
 				diff = globalData[i] - globalData_last[i];
-				sq_diff = pow(diff,2);;
+				sq_diff = diff*diff;
 				sum_sub += sq_diff;
 			}
 			norm2 = sqrt(sum_sub);
@@ -157,10 +155,10 @@ int main(int argc, char** argv){
 		
 		
  	}
-	
+        ending = clock();
 	float* Lap;
         float* rhs_check;
-	MPI_Barrier(MPI_COMM_WORLD);
+
 	if(rank == 0){
 		int flag;
 		//float* Lap;
@@ -168,34 +166,19 @@ int main(int argc, char** argv){
 	
 		rhs_check = (float *)calloc(M,sizeof(float));
 		Lap = (float *)calloc((M*M),sizeof(float));
-		for(int i = 0; i < (M*M); i++){
-               	if(i % M == 0) printf("\n");
-                	printf("%f \t", Lap[i]);
-             	}
-		printf("\n"); 
+	 
 		flag = build_lap_1D_P(Lap, dx, M);
-		for(int i = 0; i < (M*M); i++){
-           		if(i % M == 0) printf("\n");
-                	printf("%f \t", Lap[i]);
- 		}               
-		printf("\n");
-		for(int i = 0; i < (M); i++){
-                    printf("%f \n", rhs_check[i]);
-                }
-	
+	           
 		flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
 	
-		for(int i = 0; i < (M); i++){ 
-                      	printf("%f \n", rhs_check[i]);
-                }
-
 		sum_sub = 0;
 		norm2 = 0;
+		sum = 0;
 		for(i = 0; i < M; i++){
-			diff = rhs_check[i] - rhs.data[i];
-			sq_diff = pow(diff,2);;
+			diff = rhs_check[i] - globalRHS[i];
+			sq_diff = diff*diff;
 			sum_sub += sq_diff;
-			sum += pow(rhs.data[i], 2);
+			sum += globalRHS[i]*globalRHS[i];
 		}
 		norm2 = sqrt(sum_sub)/sqrt(sum);
 	
@@ -208,7 +191,7 @@ int main(int argc, char** argv){
 		printf("\n");	
 	}
 
-	ending = clock();
+	//ending = clock();
 
    	total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
 	
@@ -222,9 +205,10 @@ int main(int argc, char** argv){
 	if(rank == 0){
 		free(globalData);
  		free(globalData_last);
-		//free(temp_data);
- 		//flag = deallocate_vectorP(&localVec);
- 	}
+		free(globalRHS);
+		free(Lap);
+		free(rhs_check);
+  	}
  	MPI_Finalize();
 	return flag;
 };
