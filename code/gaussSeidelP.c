@@ -178,6 +178,8 @@ int main(int argc, char** argv){
 			fprintf(filePtr, "%d \n", norm2);
 		}
 					
+		// close file
+		fclose(filePtr);
 		
 		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
 		if (check_c) break;
@@ -193,7 +195,7 @@ int main(int argc, char** argv){
 		printf("Total iteration count: %d \n", iter);
 		printf("Final Convergence Error: %e \n", norm2); // referenced class user website for %e call from wisc.edu
 		printf("Global vec after full gauss-seidel:\n ");
-    		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
+    	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
 		printf("\n");	
 	}
 
