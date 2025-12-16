@@ -81,7 +81,7 @@ int test_apply_algorithm_red_parallel(int testID){
 	vectorP rhs;
 
 	localVec.height_local = height_local; 
-	localVec.padding = 3.0;
+	localVec.pad_data = 3.0;
 	localVec.data = malloc((height_local)*sizeof(float));
 
 	rhs.height_local = height_local; 
@@ -126,7 +126,7 @@ int test_apply_algorithm_black_parallel(int testID){
 	vectorP rhs;
 
 	localVec.height_local = height_local; 
-	localVec.padding = 3.0;
+	localVec.pad_data = 3.0;
 	localVec.data = malloc((height_local)*sizeof(float));
 
 	rhs.height_local = height_local; 
