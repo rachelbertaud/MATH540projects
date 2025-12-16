@@ -17,3 +17,4 @@ make gaussSeidelP
 
 for nthr in 1 2 4 8; do
 	mpirun -np $nthr ./gaussSedielP 16384
+done
