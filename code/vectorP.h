@@ -4,6 +4,8 @@
 #include <mpi.h>
 #include <string.h>
 
+// This file uses code from Lab 04.
+
 typedef struct vectorP_tag {
 	float *data; // the data local to this padded subset of the vector
 	float pad_data;
