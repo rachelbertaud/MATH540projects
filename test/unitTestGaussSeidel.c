@@ -100,7 +100,7 @@ int test_apply_algorithm_red_parallel(int testID){
 	apply_algorithm_red(1, dx2, &localVec, &rhs);
 
 	for (k = 0; k < height_local; k++) {
-		printf("entry %d of localVec after applying: %f", k, localVec->data[k]);
+		printf("entry %d of localVec after applying: %f", k, localVec.data[k]);
 	}
 	
 	printf("Test %d passed.\n",testID);
