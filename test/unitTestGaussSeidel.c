@@ -101,10 +101,6 @@ int test_apply_algorithm_red_parallel(int testID){
 	
 	apply_algorithm_red(1, dx2, &localVec, &rhs);
 
-	for (k = 0; k < height_local; k++) {
-		printf("entry %d of localVec after applying: %f\n", k, localVec.data[k]);
-	}
-
 	if (fabs(localVec.data[0] - 1.0) > tol ||
                 fabs(localVec.data[1]) > tol ||
                 fabs(localVec.data[2] + 0.5) > tol ||
@@ -146,15 +142,11 @@ int test_apply_algorithm_black_parallel(int testID){
 	
 	apply_algorithm_black(1, 4, dx2, &localVec, &rhs);
 
-	for (k = 0; k < height_local; k++) {
-		printf("entry %d of localVec after applying: %f\n", k, localVec.data[k]);
-	}
-
-	if (fabs(localVec.data[0] - 1.0) > tol ||
-                fabs(localVec.data[1]) > tol ||
-                fabs(localVec.data[2] + 0.5) > tol ||
-                fabs(localVec.data[3]) > tol) {
-                printf("ERROR in test %d ,  apply_algorithm_red returned incorrect values \n", testID);
+	if (fabs(localVec.data[0]) > tol ||
+                fabs(localVec.data[1] + 0.5) > tol ||
+                fabs(localVec.data[2]) > tol ||
+                fabs(localVec.data[3] - 1.0) > tol) {
+                printf("ERROR in test %d ,  apply_algorithm_black returned incorrect values \n", testID);
 		return 1;
     }
 	
