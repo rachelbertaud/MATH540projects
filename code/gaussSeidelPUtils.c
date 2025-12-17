@@ -37,3 +37,23 @@ int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, v
 		}
 	}
 }
+
+int matrix_multiply_P(float* A, float* x, float* b, int M) {
+    int i, j;
+    int Nx = M;
+    int Ny = M;
+    for (i = 0; i < Ny; i++) {
+	b[i] = 0;
+        for (j=0; j < Nx; j++) {
+            // compute index in matrix
+            int index = i * Ny + j;
+	    //printf("index : %d \n", index);
+	    //printf("A[index} = %f \n", A[index]);
+            //printf("j: %d \n", j);
+	    //printf("x[j] : %f \n", x[j]);
+            b[i] += A[index] * x[j];
+        }
+    }
+
+    return 0;
+}
