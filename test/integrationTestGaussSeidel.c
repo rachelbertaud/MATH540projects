@@ -138,10 +138,10 @@ int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs)
 		}
 	}
 
-	if (rank == 0 && (fabs(x_serial.data[0] + globalData[0]) > tol ||
-		fabs(x_serial.data[1] + globalData[1]) > tol ||
-		fabs(x_serial.data[2] + globalData[2]) > tol ||
-		fabs(x_serial.data[3] + globalData[3]) > tol)) {
+	if (rank == 0 && (fabs(x_serial.data[0] - globalData[0]) > tol ||
+		fabs(x_serial.data[1] - globalData[1]) > tol ||
+		fabs(x_serial.data[2] - globalData[2]) > tol ||
+		fabs(x_serial.data[3] - globalData[3]) > tol)) {
 		printf("ERROR in test %d ,  gauss_seidel parallel and serial returned different values \n", testID);
 		return 1;
 	}
@@ -152,7 +152,7 @@ int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs)
    	if(rank == 0){
 	   free(globalData);
 	}
-	
+
 	if (rank == 0) {
 		printf("Test %d passed.\n",testID);
 	}
