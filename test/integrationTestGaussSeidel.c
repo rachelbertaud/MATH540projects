@@ -131,7 +131,7 @@ int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs)
 		}
  	}
 
-	if (rank == 1 && (fabs(x_serial.data[0] + globalData[0]) > tol ||
+	if (rank == 0 && (fabs(x_serial.data[0] + globalData[0]) > tol ||
 		fabs(x_serial.data[1] + globalData[0]) > tol ||
 		fabs(x_serial.data[2] + globalData[0]) > tol ||
 		fabs(x_serial.data[3] + globalData[0]) > tol)) {
@@ -214,10 +214,12 @@ int main(int argc, char** argv){
 	flag += test_compare_gauss_seidel_serial_parallel(testID, rank, n_procs);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
-	printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");
-	printf("---------------SUMMARY----------------\n");
-	printf("Tests passed: %d \n",nTestsPassed);
-	printf("Tests failed: %d \n",nTestsFailed);
+	if (rank == 0) {
+		printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");
+		printf("---------------SUMMARY----------------\n");
+		printf("Tests passed: %d \n",nTestsPassed);
+		printf("Tests failed: %d \n",nTestsFailed);
+	}
 
 	MPI_Finalize();
 
