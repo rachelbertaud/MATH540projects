@@ -150,7 +150,7 @@ int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs)
 	return 0;
 }
 
-int test_gauss_seidel_serial(int testID) {
+int test_gauss_seidel_serial(int testID, int rank) {
 	int flag = 0;
 	
 	vector Lap;
@@ -190,7 +190,9 @@ int test_gauss_seidel_serial(int testID) {
 		return 2;
 	}
 
-	printf("Test %d passed.\n",testID);
+	if (rank == 0) {
+		printf("Test %d passed.\n",testID);
+	}
 	return 0;
 }
 
@@ -208,7 +210,7 @@ int main(int argc, char** argv){
 	int testID = 0;
 	int flag;
 
-	flag = test_gauss_seidel_serial(testID);
+	flag = test_gauss_seidel_serial(testID, rank);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_compare_gauss_seidel_serial_parallel(testID, rank, n_procs);
