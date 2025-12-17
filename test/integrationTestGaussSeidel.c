@@ -131,13 +131,6 @@ int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs)
 		}
  	}
 
-	if (rank == 0) {
-		for (i = 0; i < 4; i++) {
-			printf("serial data %d: %f\n", i, x_serial.data[i]);
-			printf("parallel data %d: %f\n", i, globalData[i]);
-		}
-	}
-
 	if (rank == 0 && (fabs(x_serial.data[0] - globalData[0]) > tol ||
 		fabs(x_serial.data[1] - globalData[1]) > tol ||
 		fabs(x_serial.data[2] - globalData[2]) > tol ||
