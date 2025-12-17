@@ -204,10 +204,11 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
 	int flag; 
 
 	int M = 4;
+	float dx = 1.0;
 	float dx2 = pow(dx, 2);
 	
-	int k, i, rank_iter;
-	int max_iters = 50;
+	int j,k, i, iter, rank_iter;
+	int max_iters = 10;
 	   
 	// Initialize guess vector and RHS vector
 	vectorP localVec;
@@ -301,25 +302,31 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
 		
 		
  	}
+
+	if(check_c == 0){
+		printf("Algorithm did not converge within max iterations of %d", max_iters);
+		return 1;
+	}
 	
-	ending = clock();
 	
 	if(rank == 0){
-		printf("Gauss-Seidel Results \n");
+		printf("Convergence Test Results")
 		printf("---------------------------- \n");
-		printf("Total iteration count until convergenve: %d \n", iter);
-		printf("Global vec after full gauss-seidel:\n ");
-    		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
-		printf("\n");	
+		printf("Total iteration count until convergence: %d \n", iter);
 	}
-
-	//ending = clock();
-
-   	total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
 	
-	if (rank == 0) {
-		printf("\nTotal time: %f\n", total_t);
-	}
+	flag = deallocate_vectorP(&localVec);
+        flag = deallocate_vectorP(&rhs);
+        if(rank == 0){
+                free(globalData);
+                free(globalData_last);
+        }
+        	
+        if (rank == 0) {
+                printf("Test %d passed.\n",testID);
+        }
+	
+	return 0;
 	
 	// cleanup
  	flag = deallocate_vectorP(&localVec);
@@ -329,7 +336,7 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
  		free(globalData_last);
   	}
  	MPI_Finalize();
-	return flag;
+	
 }
 // The actual main function that runs all integration tests
 int main(int argc, char** argv){
