@@ -4,6 +4,8 @@
 #include <math.h>
 #include <time.h>
 #include "vectorP.h"
+#include "vector.h"
+#include "laplacian.h"
 
 int apply_algorithm_red(int rank, float dx2, vectorP *localVec, vectorP *rhs) {
 	int i;
@@ -36,4 +38,61 @@ int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, v
 			localVec->data[j] = -0.5*(dx2*rhs->data[j]-localVec->data[j-1]-localVec->data[j+1]);
 		}
 	}
+}
+
+int matrix_multiply_P(float* A, float* x, float* b, int M) {
+    int i, j;
+    int Nx = M;
+    int Ny = M;
+    for (i = 0; i < Ny; i++) {
+	b[i] = 0;
+        for (j=0; j < Nx; j++) {
+            // compute index in matrix
+            int index = i * Ny + j;
+	    //printf("index : %d \n", index);
+	    //printf("A[index} = %f \n", A[index]);
+            //printf("j: %d \n", j);
+	    //printf("x[j] : %f \n", x[j]);
+            b[i] += A[index] * x[j];
+        }
+    }
+
+    return 0;
+}
+
+
+int check_error(float* rhs_check, float* globalRHS, int M){
+	double sum_sub = 0;
+	double norm2 = 0;
+	double sum = 0;
+	double sq_diff; 
+	double diff = 0;
+	for(int i = 0; i < M; i++){
+		diff = rhs_check[i] - globalRHS[i];
+		sq_diff = diff*diff;
+		sum_sub += sq_diff;
+		sum += globalRHS[i]*globalRHS[i];
+	}
+	norm2 = sqrt(sum_sub)/sqrt(sum);
+	
+	return norm2; 
+}
+
+int convergence_checker(float* globalData, float* globalData_last, int check_c, int M){
+	// confirming convergence and forcing to break once converged
+	double sum_sub = 0;
+	double norm2 = 0;
+	double sq_diff = 0;
+	double diff = 0;
+	for(int i = 0; i < M; i++){
+		diff = globalData[i] - globalData_last[i];
+		sq_diff = diff*diff;
+		sum_sub += sq_diff;
+	}
+	norm2 = sqrt(sum_sub);
+	if(fabs(norm2) < 5e-5){
+		check_c = 1;
+	}
+	
+	return check_c;
 }

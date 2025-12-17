@@ -4,6 +4,9 @@
 #include <string.h>
 #include "vectorP.h"
 
+// This file uses code from Lab 04. 
+
+
 int allocate_vectorP(vectorP* localVec, int M, MPI_Comm comm){
 	int rank, size; 
 	MPI_Comm_size(comm, &size);
@@ -61,3 +64,4 @@ void inject_data_into_vectorP(float* data, vectorP* localVec){
 		localVec->data[j] = data[j];
     }
 }
+

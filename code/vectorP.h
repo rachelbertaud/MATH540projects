@@ -4,6 +4,8 @@
 #include <mpi.h>
 #include <string.h>
 
+// This file uses code from Lab 04.
+
 typedef struct vectorP_tag {
 	float *data; // the data local to this padded subset of the vector
 	float pad_data;
@@ -29,9 +31,5 @@ int allocate_vectorP(vectorP* localVec, int M, MPI_Comm comm);
 int initialize_vectorP(vectorP* localVec);
 
 int deallocate_vectorP(vectorP* localVec);
-
-// data is the local subset of data to start writing into the local vector's unpadded 
-// parts of localVec->data
-void inject_data_into_vectorP(float* data, vectorP* localVec);
 
 #endif

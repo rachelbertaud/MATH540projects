@@ -2,7 +2,7 @@
 
 ## Question 2
 
-(10%) Using detailed sentences or pseudocode, how are you breaking up this algorithm using a distributed memory (MPI) model? Why is this algorithm not embarrassingly parallel? Describe the initial distribution of the data/model, and what data need to be transferred between processes throughout. If it is helpful to introduce new notation, please do so, but be sure to define each index/variable specifically defined at its first use. You may include diagrams as needed.
+### (10%) Using detailed sentences or pseudocode, how are you breaking up this algorithm using a distributed memory (MPI) model? Why is this algorithm not embarrassingly parallel? Describe the initial distribution of the data/model, and what data need to be transferred between processes throughout. If it is helpful to introduce new notation, please do so, but be sure to define each index/variable specifically defined at its first use. You may include diagrams as needed.
 
 We parallelize the red-black Gauss-Seidel algorithm as follows. First, we initialize the global $x$ guess vector as an array of all zeros, and the global RHS vector to the values of the forcing function on the right-hand side. We divide these vectors equally between processes, naming the local $x$ guess and RHS vectors `local_vec` and `rhs`, respectively, on each process. The `rhs` vector only distributed once, as it should not change throughout the algorithm. 
 
@@ -34,3 +34,31 @@ with no padding given to the 1st process. We accomplish this distribution by usi
 Each new red update uses the previous update black values and each black update uses the previous update of red values. Therefore, after every time we fully complete a red or black iteration, we need to update the global array and redistribute local arrays and padding values using the above model. This required synchronization makes our algorithm not embarassingly parallel. 
 
 After either a red or black update, we use `MPI_Gather` to gather the local data back onto the global vector, and redistribute as above. 
+
+## Question 3
+
+### (5%) Describe your test suite and use its results to make a case that your code is behaving as expected. How do you know your code is right? Are there any limitations to your test suite?
+
+#### Unit tests
+
+`test_apply_algorithm_red_parallel` -- Tests a single iteration of the parallel `apply_algorithm_red` function to verify that the results match our manual computation. `dx` is initialized to $1.0$, `localVec.data` is initialized to $[0, 0, 0, 0]$, `rhs` is initialized to $[1.0, 1.0, 1.0, 1.0]$, `localVec.pad_data` is initialized to $3.0$, and we assume that we are applying the algorithm for a rank that is not the last rank (so it should use the padding in its computation). The new values should be given by: 
+
+$x_1 = -0.5*(1.0*1.0 - 3.0) = 1.0$\
+$x_2 = 0$\
+$x_3 = -0.5*(1.0*1.0 - 0) = -0.5$\
+$x_4 = 0$
+
+This test helps us to know that our code is right because the red update should apply the Gauss-Seidel algorithm to the red values, but leave the black values unchanged if our parallelized scheme is to be successful. Verifying this for a small, controlled case gives us confidence that the code works correctly for other cases. 
+
+`test_apply_algorithm_black_parallel` -- Tests a single iteration of the parallel `apply_algorithm_black` function to verify that the results match our manual computation. `dx` is initialized to $1.0$, `localVec.data` is initialized to $[0, 0, 0, 0]$, `rhs` is initialized to $[1.0, 1.0, 1.0, 1.0]$, `localVec.pad_data` is initialized to $3.0$, and we assume that we are applying the algorithm for a rank that is not the last rank (so it should use the padding in its computation). The new values should be given by: 
+
+$x_1 = 0$\
+$x_2 = -0.5*(1.0*1.0 - 0) = -0.5$\
+$x_3 = 0$\
+$x_4 = -0.5*(1.0*1.0 - 3.0) = 1.0$
+
+This test helps us to know that our code is right because the black update should apply the Gauss-Seidel algorithm to the black values, but leave the red values unchanged if our parallelized scheme is to be successful. Verifying this for a small, controlled case gives us confidence that the code works correctly for other cases. 
+
+`test_matrix_multiply` -- Tests that the `matrix_multiply` function works correctly by passing in an arbitrary vector and an identity matrix of the appropriate dimensions and verifying that the resulting output vector is equivalent to the original vector. This test helps us to know that our code is right because we use the matrix multiply function to verify that the algorithm has completed and the matrix has been solved. A bug in the `matrix_multiply` function would mean that we couldn't trust our solution vector. 
+
+`test_apply_algorithm_serial` -- Tests that applying a single iteration of the algorithm in serial for manufactured values yields the expected updates. This test helps us to know that our code is right because we verify the serial results against the parallel results in an integration test, and independently checking the accuracy of the serial results helps us to trust that this integration test is a good evaluation of our code's correctness. 
