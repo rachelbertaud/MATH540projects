@@ -16,6 +16,12 @@ int main(int argc, char** argv){
     		printf("ERROR in opening file in writeToFile \n");
     		return 1;
     	}
+	FILE *filePtr1;
+	filePtr1 = fopen("vis/COIMatrix.txt","w");
+	if(filePtr1 == NULL){
+		printf("ERROR in opening file in writeToFile \n");
+		return 1;
+	}
 
 	MPI_Init(&argc, &argv);
 	if(argc > 3 || argc == 0 || argc == 1){
@@ -87,6 +93,9 @@ int main(int argc, char** argv){
 			fprintf(filePtr, "globalData at beginning of iteration %d : \n", iter);
 			for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
 			fprintf(filePtr, "\n");
+			
+			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
+			fprintf(filePtr1, "\n");
 		}	
 			
 		apply_algorithm_red(rank, dx2, &localVec, &rhs);
@@ -98,6 +107,9 @@ int main(int argc, char** argv){
 			fprintf(filePtr, "globalData after red alg. of iteration %d : \n", iter);
 			for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
 			fprintf(filePtr, "\n");
+
+			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
+			fprintf(filePtr1, "\n");
 		}		
 
 		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling on rank 0
@@ -126,6 +138,9 @@ int main(int argc, char** argv){
                         fprintf(filePtr, "globalData after black alg. of iteration %d : \n", iter);
                         for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
 			fprintf(filePtr, "\n");
+
+			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
+			fprintf(filePtr1, "\n");
                 }  
 
 		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling o    n rank 0
@@ -148,7 +163,10 @@ int main(int argc, char** argv){
 	
 	
 
-	if(rank==0) fclose(filePtr);
+	if(rank==0){
+		fclose(filePtr);
+		fclose(filePtr1);
+	}
 
 	// cleanup
  	flag = deallocate_vectorP(&localVec);
