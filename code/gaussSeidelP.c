@@ -10,8 +10,15 @@
 
 int main(int argc, char** argv){
 	int flag; 
+
 	FILE *filePtr;
-	flag = make_open_error_file(filePtr);	
+	
+        filePtr = fopen("results/error.txt", "w"); // refernced from project one
+        if(filePtr == NULL){
+                printf("ERROR in opening file in writeToFile \n");
+                return 1;
+        }	
+	fprintf(filePtr, "Error at each iteration \n");
 
 	clock_t beginning, ending;
 	double total_t;
@@ -89,7 +96,10 @@ int main(int argc, char** argv){
 	float* Lap;
         float* rhs_check;
 
-	flag = allocate_error_checker(Lap, rhs_check, dx, M);
+	rhs_check = (float *)calloc(M,sizeof(float));
+        Lap = (float *)calloc((M*M),sizeof(float));
+
+        flag = build_lap_1D_P(Lap, dx, M);
 
 	for (iter = 0; iter < max_iters; iter++) {
 		if(rank == 0){
@@ -141,10 +151,13 @@ int main(int argc, char** argv){
 
 				
 		if(rank == 0){
-			check_c = convergence_checker(globalData, globalData_last, check_c); 
-	
-			norm2 = check_error(rhs_check, globalRHS, Lap, globalData, M, filePtr);
+			check_c = convergence_checker(globalData, globalData_last, check_c, M); 
 			
+			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
+
+			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
+			fprintf(filePtr, "%f \n", norm2);
+
 		}
 					
 
