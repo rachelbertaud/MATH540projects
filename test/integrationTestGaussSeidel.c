@@ -57,7 +57,7 @@ int test_compare_gauss_seidel_serial_parallel(int testID) {
 	// PARALLEL
 
 	int proc_count = 2;
-	char** argV = NULL;
+	char** argv = NULL;
 
 	MPI_Init(&proc_count, &argv);
 	int M = 4;
