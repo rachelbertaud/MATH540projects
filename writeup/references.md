@@ -11,4 +11,4 @@ https://www.mathworks.com/help/matlab/ref/matlab.graphics.illustration.legend-pr
 https://www.mathworks.com/matlabcentral/answers/489069-creating-a-legend-that-is-unrelated-to-the-plotted-data - For an idea about setting the legend up before iterating through the data 
 https://www.mathworks.com/help/matlab/ref/spy.html - For general information on spy
 https://www.mathworks.com/help/matlab/import_export/ways-to-import-text-files.html - for information on importing text files
-
+https://www.mathworks.com/help/matlab/ref/text.html - for adding text to the vis video

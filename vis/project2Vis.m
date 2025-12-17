@@ -54,7 +54,7 @@ for i = 1:1:15
         for j = 2:2:8
             posx = [(j - 0.1)];
             posy = [0.75];
-            txt = num2str(data(i,j));
+            txt = num2str(data(i,j)); % referenenced MATLABs text documetation for all of the text outputs
             text(posx, posy,txt, 'Color','k')
         end
         for j = 1:2:8
