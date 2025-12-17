@@ -20,7 +20,7 @@ clean:
 	rm -f obj/gaussSeidelP
 	rm -f obj/unitTest*
 	rm -f obj/visGSP
-
+	rm -f obj/integrationTestGaussSeidel
 
 txtClean:
 	rm -f results/error.txt
