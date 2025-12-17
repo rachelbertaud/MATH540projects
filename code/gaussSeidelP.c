@@ -24,7 +24,7 @@ int main(int argc, char** argv){
     	beginning = clock();
 
 	MPI_Init(&argc, &argv);
-	if(argc > 3){
+	if(argc > 3 || argc == 0 || argc == 1){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
 	}
 	//printf("argc : %d \n", argc);

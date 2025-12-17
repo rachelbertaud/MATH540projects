@@ -8,11 +8,21 @@ gaussSeidelP:
 	mpicc -o obj/gaussSeidelP code/gaussSeidelP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm
 
 runGaussSeidelP:
-	mpirun -np 4 ./obj/gaussSeidelP 8 1.0
+	mpirun -np 4 ./obj/gaussSeidelP 8 1.0 
 
 clean:
-	rm -f obj/unitTest* 
-	rm obj/gaussSeidelP
-	
-resultsClean: 
-	rm results/error.txt
+	rm -f obj/gaussSeidelP
+	rm -f obj/unitTest*
+	rm -f obj/visGSP
+
+txtClean:
+	rm -f results/error.txt
+	rm -f vis/change_over_iterations.txt
+
+visGSP:
+	mpicc -o obj/visGSP vis/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
+
+runVisGSP:
+	mpirun -np 4 ./obj/visGSP 8 1.0
+
+
