@@ -61,8 +61,7 @@ int test_compare_gauss_seidel_serial_parallel(int testID) {
 	float dx2 = pow(dx, 2);
 	
 	int j, rank_iter;
-	
-	int flag;
+
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
  	MPI_Comm_rank(MPI_COMM_WORLD, &rank);
@@ -145,10 +144,10 @@ int test_compare_gauss_seidel_serial_parallel(int testID) {
   	}
  	MPI_Finalize();
 
-	if (fabs(x_serial.data[0] + globalData.data[0]) > tol ||
-		fabs(x_serial.data[1] + globalData.data[0]) > tol ||
-		fabs(x_serial.data[2] + globalData.data[0]) > tol ||
-		fabs(x_serial.data[3] + globalData.data[0]) > tol) {
+	if (fabs(x_serial.data[0] + globalData[0]) > tol ||
+		fabs(x_serial.data[1] + globalData[0]) > tol ||
+		fabs(x_serial.data[2] + globalData[0]) > tol ||
+		fabs(x_serial.data[3] + globalData[0]) > tol) {
 		printf("ERROR in test %d ,  gauss_seidel parallel and serial returned different values \n", testID);
 		return 1;
 	}
