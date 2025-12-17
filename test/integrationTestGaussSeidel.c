@@ -1,0 +1,230 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#include <mpi.h>
+#include "../code/vector.h"
+#include "../code/vectorP.h"
+#include "../code/gaussSeidel.h"
+#include "../code/gaussSeidelPUtils.h"
+#include "../code/laplacian.h"
+
+// keeps track of tests passed, failed, and current test index
+void incrementTestCtr(int flag, int *nTestsPassed, int *nTestsFailed, int *testID){
+	if(flag == 0){
+		*nTestsPassed = *nTestsPassed + 1;
+	}
+	else{
+		*nTestsFailed = *nTestsFailed + 1;
+	}
+	*testID = *testID + 1;
+	return;
+};
+
+int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs) {
+	// SERIAL
+
+	int flag = 0;
+	
+	vector Lap;
+	vector x_serial;
+	vector b;
+	
+	int cols = 4;
+	int rows = 4;
+	int max_iters = 50;
+	int i, iter;
+
+	float dx = 1;
+	float tol = 0.00001;
+	
+	flag += init_vector(&Lap, rows, cols);
+	flag += init_vector(&x_serial, rows, 1);
+	flag += init_vector(&b, rows, 1);
+
+	for (i = 0; i < rows; i++) {
+		b.data[i] = 1;
+	}
+
+	if (flag != 0) {
+		printf("ERROR in test %d ,  initialization issue \n", testID);
+		return 1;
+	}
+	
+	for (iter = 0; iter < max_iters; iter++) {
+		apply_algorithm(&b, &x_serial, dx);
+	}
+
+	// PARALLEL
+
+	int M = 4;
+	float dx2 = pow(dx, 2);
+	
+	int j, rank_iter;
+	
+	// Initialize guess vector and RHS vector
+	vectorP localVec;
+	vectorP rhs;
+
+	flag = allocate_vectorP(&rhs, M, MPI_COMM_WORLD);
+	flag = allocate_vectorP(&localVec, M, MPI_COMM_WORLD);
+	localVec.pad_data = 0;
+
+	flag = initialize_vectorP(&localVec);
+	flag = initialize_vectorP(&rhs);
+	
+	int M_local = localVec.height_local;
+	
+	int k;
+	for (k = 0; k < M_local; k++) {
+		rhs.data[k] = 1.0;
+	}
+	
+	// print the data for each process in order
+	MPI_Status status;
+
+	// full array (will have space allocated only on root)
+	float *globalData;
+	if(rank == 0){
+		globalData = (float *)calloc(M,sizeof(float));
+	}
+
+	for (iter = 0; iter < max_iters; iter++) {
+		apply_algorithm_red(rank, dx2, &localVec, &rhs);
+
+		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+		
+		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling on rank 0
+		
+		if(rank == 0){
+			// rank 0
+			
+			localVec.pad_data = globalData[M_local];
+			
+			// other ranks
+			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
+				int upperPadIndex = (M_local + 1) * rank_iter;
+				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2000, MPI_COMM_WORLD);
+			}
+		}
+		else if (rank != n_procs - 1) {
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2000, MPI_COMM_WORLD, &status);
+		}
+		
+		apply_algorithm_black(rank, n_procs, dx2, &localVec, &rhs);
+		
+		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+	
+		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling o    n rank 0
+		if(rank == 0){
+				
+			// rank 0
+			localVec.pad_data = globalData[M_local];
+			
+			// other ranks
+			for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
+				int lowerPadIndex = M_local * rank_iter - 1;
+				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 2001, MPI_COMM_WORLD);
+			}
+		}
+		else {
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2001, MPI_COMM_WORLD, &status);
+		}
+ 	}
+
+	for (i = 0; i < 4; i++) {
+		printf("serial data %d: %f\n", i, x_serial.data[i]);
+		printf("parallel data %d: %f\n", i, globalData[i]);
+	}
+
+	if (fabs(x_serial.data[0] + globalData[0]) > tol ||
+		fabs(x_serial.data[1] + globalData[0]) > tol ||
+		fabs(x_serial.data[2] + globalData[0]) > tol ||
+		fabs(x_serial.data[3] + globalData[0]) > tol) {
+		printf("ERROR in test %d ,  gauss_seidel parallel and serial returned different values \n", testID);
+		return 1;
+	}
+
+	// cleanup
+	flag = deallocate_vectorP(&localVec);
+	flag = deallocate_vectorP(&rhs);
+   	if(rank == 0){
+	   free(globalData);
+	}
+	
+	printf("Test %d passed.\n",testID);
+	return 0;
+}
+
+int test_gauss_seidel_serial(int testID) {
+	int flag = 0;
+	
+	vector Lap;
+	vector x;
+	vector b;
+	
+	int cols = 4;
+	int rows = 4;
+	int max_iters = 50;
+	int i, iter;
+
+	float dx = 1;
+	float tol = 0.00001;
+	
+	flag += init_vector(&Lap, rows, cols);
+	flag += init_vector(&x, rows, 1);
+	flag += init_vector(&b, rows, 1);
+
+	for (i = 0; i < rows; i++) {
+		b.data[i] = 1;
+	}
+
+	if (flag != 0) {
+		printf("ERROR in test %d ,  initialization issue \n", testID);
+		return 1;
+	}
+	
+	for (iter = 0; iter < max_iters; iter++) {
+		apply_algorithm(&b, &x, 1);
+	}
+
+	if (fabs(x.data[0] + 2.0) > tol ||
+                fabs(x.data[1] + 3.0) > tol ||
+                fabs(x.data[2] + 3.0) > tol ||
+                fabs(x.data[3] + 2.0) > tol) {
+                printf("ERROR in test %d ,  gauss_seidel returned incorrect values \n", testID);
+		return 2;
+	}
+
+	printf("Test %d passed.\n",testID);
+	return 0;
+}
+
+// The actual main function that runs all integration tests
+int main(int argc, char** argv){
+	MPI_Init(&argc, &argv);
+
+	int rank, n_procs;
+	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
+ 	MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
+	// this is a series  of unit tests of making a suite
+	int nTestsPassed = 0;
+	int nTestsFailed = 0;
+	int testID = 0;
+	int flag;
+
+	flag = test_gauss_seidel_serial(testID);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_compare_gauss_seidel_serial_parallel(testID, rank, n_procs);
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+		
+	printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");
+	printf("---------------SUMMARY----------------\n");
+	printf("Tests passed: %d \n",nTestsPassed);
+	printf("Tests failed: %d \n",nTestsFailed);
+
+	MPI_Finalize();
+
+	return 0;
+}
