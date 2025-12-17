@@ -56,7 +56,10 @@ int test_compare_gauss_seidel_serial_parallel(int testID) {
 
 	// PARALLEL
 
-	//MPI_Init(&argc, &argv);
+	int proc_count = 2;
+	char** argV = NULL;
+
+	MPI_Init(&proc_count, &argv);
 	int M = 4;
 	float dx2 = pow(dx, 2);
 	
