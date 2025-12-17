@@ -9,13 +9,15 @@
 #include "laplacian.h"
 
 int main(int argc, char** argv){
+	int flag; 
 
 	FILE *filePtr;
-	filePtr = fopen("results/error.txt", "w"); // refernced from project one
-	if(filePtr == NULL){
-    		printf("ERROR in opening file in writeToFile \n");
-    		return 1;
-    	}
+	
+        filePtr = fopen("results/error.txt", "w"); // refernced from project one
+        if(filePtr == NULL){
+                printf("ERROR in opening file in writeToFile \n");
+                return 1;
+        }	
 	fprintf(filePtr, "Error at each iteration \n");
 
 	clock_t beginning, ending;
@@ -41,7 +43,6 @@ int main(int argc, char** argv){
 	int i, j, iter, rank_iter;
 	int max_iters = 1000;
 	
-	int flag;
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
  	MPI_Comm_rank(MPI_COMM_WORLD, &rank);
@@ -87,22 +88,18 @@ int main(int argc, char** argv){
 		globalData_last = (float *)calloc(M,sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
- ;
-	double sum,sum_sub, norm2,diff, sq_diff;
+
 	
-	
-	int done = 0;
 	int check_c = 0;
-	
+	double norm2 = 0; 
+
 	float* Lap;
         float* rhs_check;
 
-	if(rank ==0){
-		rhs_check = (float *)calloc(M,sizeof(float));
-		Lap = (float *)calloc((M*M),sizeof(float));
- 
-		flag = build_lap_1D_P(Lap, dx, M);
-	}
+	rhs_check = (float *)calloc(M,sizeof(float));
+        Lap = (float *)calloc((M*M),sizeof(float));
+
+        flag = build_lap_1D_P(Lap, dx, M);
 
 	for (iter = 0; iter < max_iters; iter++) {
 		if(rank == 0){
@@ -154,32 +151,13 @@ int main(int argc, char** argv){
 
 				
 		if(rank == 0){
-			// confirming convergence and forcing to break once converged
-			sum_sub = 0;
-			norm2 = 0;
-			for(i = 0; i < M; i++){
-				diff = globalData[i] - globalData_last[i];
-				sq_diff = diff*diff;
-				sum_sub += sq_diff;
-			}
-			norm2 = sqrt(sum_sub);
-			if(fabs(norm2) < 5e-5){
-				check_c = 1;
-			}
+			check_c = convergence_checker(globalData, globalData_last, check_c, M); 
 			
 			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
-	
-			sum_sub = 0;
-			norm2 = 0;
-			sum = 0;
-			for(i = 0; i < M; i++){
-				diff = rhs_check[i] - globalRHS[i];
-				sq_diff = diff*diff;
-				sum_sub += sq_diff;
-				sum += globalRHS[i]*globalRHS[i];
-			}
-			norm2 = sqrt(sum_sub)/sqrt(sum);
+
+			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
 			fprintf(filePtr, "%f \n", norm2);
+
 		}
 					
 

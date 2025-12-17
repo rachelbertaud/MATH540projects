@@ -32,9 +32,4 @@ int initialize_vectorP(vectorP* localVec);
 
 int deallocate_vectorP(vectorP* localVec);
 
-// data is the local subset of data to start writing into the local vector's unpadded 
-// parts of localVec->data
-void inject_data_into_vectorP(float* data, vectorP* localVec);
-
-int matrix_multiply_P(float* A, float* x, float* b, int M);
 #endif
