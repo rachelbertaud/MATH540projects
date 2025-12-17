@@ -2,6 +2,10 @@ unitTest:
 	mpicc test/unitTestGaussSeidel.c code/gaussSeidelPUtils.c code/vectorP.c code/gaussSeidel.c code/vector.c code/laplacian.c -o obj/unitTestGaussSeidel -lm
 	./obj/unitTestGaussSeidel
 
+integrationTest:
+	mpicc test/integrationTestGaussSeidel.c code/gaussSeidelPUtils.c code/vectorP.c code/gaussSeidel.c code/vector.c code/laplacian.c -o obj/integrationTestGaussSeidel -lm
+	mpirun -np 2 ./obj/integrationTestGaussSeidel
+
 tests:
 	
 gaussSeidelP: 
