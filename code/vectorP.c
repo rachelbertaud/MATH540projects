@@ -70,6 +70,7 @@ int matrix_multiply_P(float* A, float* x, float* b, int M) {
     int Nx = M;
     int Ny = M;
     for (i = 0; i < Ny; i++) {
+	b[i] = 0;
         for (j=0; j < Nx; j++) {
             // compute index in matrix
             int index = i * Ny + j;

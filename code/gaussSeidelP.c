@@ -15,13 +15,13 @@ int main(int argc, char** argv){
 	if(filePtr == NULL){
     		printf("ERROR in opening file in writeToFile \n");
     		return 1;
-    }
+    	}
 	fprintf(filePtr, "Error at each iteration \n");
 
 	clock_t beginning, ending;
 	double total_t;
 
-    beginning = clock();
+    	beginning = clock();
 
 	MPI_Init(&argc, &argv);
 	if(argc > 3){
@@ -93,7 +93,17 @@ int main(int argc, char** argv){
 	
 	int done = 0;
 	int check_c = 0;
-		
+	
+	float* Lap;
+        float* rhs_check;
+
+	if(rank ==0){
+		rhs_check = (float *)calloc(M,sizeof(float));
+		Lap = (float *)calloc((M*M),sizeof(float));
+ 
+		flag = build_lap_1D_P(Lap, dx, M);
+	}
+
 	for (iter = 0; iter < max_iters; iter++) {
 		if(rank == 0){
 			for(i=0; i < M; i++){
@@ -142,9 +152,7 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2001, MPI_COMM_WORLD, &status);
 		}		
 
-		float* Lap;
-        float* rhs_check;
-		
+				
 		if(rank == 0){
 			// confirming convergence and forcing to break once converged
 			sum_sub = 0;
@@ -159,10 +167,6 @@ int main(int argc, char** argv){
 				check_c = 1;
 			}
 			
-			rhs_check = (float *)calloc(M,sizeof(float));
-			Lap = (float *)calloc((M*M),sizeof(float));
-	 
-			flag = build_lap_1D_P(Lap, dx, M);   
 			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
 	
 			sum_sub = 0;
@@ -175,17 +179,18 @@ int main(int argc, char** argv){
 				sum += globalRHS[i]*globalRHS[i];
 			}
 			norm2 = sqrt(sum_sub)/sqrt(sum);
-			fprintf(filePtr, "%d \n", norm2);
+			fprintf(filePtr, "%f \n", norm2);
 		}
 					
-		// close file
-		fclose(filePtr);
-		
+
 		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
-		if (check_c) break;
+		// close file
+        	if (check_c) break;
 		
 		
  	}
+	
+	if(rank==0) fclose(filePtr);
 
 	ending = clock();
 	
@@ -195,7 +200,7 @@ int main(int argc, char** argv){
 		printf("Total iteration count: %d \n", iter);
 		printf("Final Convergence Error: %e \n", norm2); // referenced class user website for %e call from wisc.edu
 		printf("Global vec after full gauss-seidel:\n ");
-    	for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
+    		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
 		printf("\n");	
 	}
 

@@ -13,3 +13,4 @@ runGaussSeidelP:
 clean:
 	rm -f obj/unitTest* 
 	rm obj/gaussSeidelP
+	rm results/error.txt
