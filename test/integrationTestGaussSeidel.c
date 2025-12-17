@@ -131,31 +131,28 @@ int test_compare_gauss_seidel_serial_parallel(int testID, int rank, int n_procs)
 		}
  	}
 
-	// cleanup
- 	flag = deallocate_vectorP(&localVec);
- 	flag = deallocate_vectorP(&rhs);
-	if(rank == 0){
-		free(globalData);
-  	}
-
-	for (i = 0; i < 4; i++) {
-		printf("serial data %d: %f\n", i, x_serial.data[i]);
-		printf("parallel data %d: %f\n", i, globalData[i]);
-	}
-
-	if (fabs(x_serial.data[0] + globalData[0]) > tol ||
-		fabs(x_serial.data[1] + globalData[0]) > tol ||
-		fabs(x_serial.data[2] + globalData[0]) > tol ||
-		fabs(x_serial.data[3] + globalData[0]) > tol) {
+	if (rank == 0 && (fabs(x_serial.data[0] - globalData[0]) > tol ||
+		fabs(x_serial.data[1] - globalData[1]) > tol ||
+		fabs(x_serial.data[2] - globalData[2]) > tol ||
+		fabs(x_serial.data[3] - globalData[3]) > tol)) {
 		printf("ERROR in test %d ,  gauss_seidel parallel and serial returned different values \n", testID);
 		return 1;
 	}
-	
-	printf("Test %d passed.\n",testID);
+
+	// cleanup
+	flag = deallocate_vectorP(&localVec);
+	flag = deallocate_vectorP(&rhs);
+   	if(rank == 0){
+	   free(globalData);
+	}
+
+	if (rank == 0) {
+		printf("Test %d passed.\n",testID);
+	}
 	return 0;
 }
 
-int test_gauss_seidel_serial(int testID) {
+int test_gauss_seidel_serial(int testID, int rank) {
 	int flag = 0;
 	
 	vector Lap;
@@ -195,7 +192,9 @@ int test_gauss_seidel_serial(int testID) {
 		return 2;
 	}
 
-	printf("Test %d passed.\n",testID);
+	if (rank == 0) {
+		printf("Test %d passed.\n",testID);
+	}
 	return 0;
 }
 
@@ -346,19 +345,21 @@ int main(int argc, char** argv){
 	int testID = 0;
 	int flag;
 
-	flag = test_gauss_seidel_serial(testID);
+	flag = test_gauss_seidel_serial(testID, rank);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	flag += test_compare_gauss_seidel_serial_parallel(testID, rank, n_procs);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
-	
+
 	flag += test_convergence_of_parallel(testID, rank, n_procs);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
-
-	printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");
-	printf("---------------SUMMARY----------------\n");
-	printf("Tests passed: %d \n",nTestsPassed);
-	printf("Tests failed: %d \n",nTestsFailed);
+		
+	if (rank == 0) {
+		printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");
+		printf("---------------SUMMARY----------------\n");
+		printf("Tests passed: %d \n",nTestsPassed);
+		printf("Tests failed: %d \n",nTestsFailed);
+	}
 
 	MPI_Finalize();
 
