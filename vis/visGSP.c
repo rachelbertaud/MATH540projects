@@ -93,6 +93,9 @@ int main(int argc, char** argv){
 			fprintf(filePtr, "globalData at beginning of iteration %d : \n", iter);
 			for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
 			fprintf(filePtr, "\n");		
+
+			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
+                        fprintf(filePtr1, "\n");
 		}	
 			
 		apply_algorithm_red(rank, dx2, &localVec, &rhs);
