@@ -1,0 +1,71 @@
+Running weak scaling test
+Job ran on : c081
+mpicc -o obj/gaussSeidelP code/gaussSeidelP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm
+Wed Dec 17 03:00:58 PM MST 2025: Start loop
+--------------------------------------------------
+Running GaussSeidelP with 1 threads
+Gauss-Seidel Results 
+---------------------------- 
+Total iteration count: 88 
+Final Convergence Error: 0.000000e+00 
+Global vec after full gauss-seidel:
+ -3.999941 	-6.999896 	-8.999850 	-9.999840 	-9.999830 	-8.999860 	-6.999889 	-3.999944 	
+
+Total time: 0.081901
+--------------------------------------------------
+--------------------------------------------------
+Running GaussSeidelP with 2 threads
+Gauss-Seidel Results 
+---------------------------- 
+Total iteration count: 88 
+Final Convergence Error: 0.000000e+00 
+Global vec after full gauss-seidel:
+ -3.999941 	-6.999896 	-8.999850 	-9.999840 	-9.999830 	-8.999860 	-6.999889 	-3.999944 	
+
+Total time: 0.080311
+--------------------------------------------------
+--------------------------------------------------
+Running GaussSeidelP with 4 threads
+Gauss-Seidel Results 
+---------------------------- 
+Total iteration count: 88 
+Final Convergence Error: 0.000000e+00 
+Global vec after full gauss-seidel:
+ -3.999941 	-6.999896 	-8.999850 	-9.999840 	-9.999830 	-8.999860 	-6.999889 	-3.999944 	
+
+Total time: 0.080042
+--------------------------------------------------
+--------------------------------------------------
+Running GaussSeidelP with 8 threads
+Gauss-Seidel Results 
+---------------------------- 
+Total iteration count: 88 
+Final Convergence Error: 0.000000e+00 
+Global vec after full gauss-seidel:
+ -3.999941 	-6.999896 	-8.999850 	-9.999840 	-9.999830 	-8.999860 	-6.999889 	-3.999944 	
+
+Total time: 0.079752
+--------------------------------------------------
+--------------------------------------------------
+Running GaussSeidelP with 16 threads
+Gauss-Seidel Results 
+---------------------------- 
+Total iteration count: 88 
+Final Convergence Error: 0.000000e+00 
+Global vec after full gauss-seidel:
+ -3.999941 	-6.999896 	-8.999850 	-9.999840 	-9.999830 	-8.999860 	-6.999889 	-3.999944 	
+
+Total time: 0.079524
+--------------------------------------------------
+--------------------------------------------------
+Running GaussSeidelP with 32 threads
+Gauss-Seidel Results 
+---------------------------- 
+Total iteration count: 88 
+Final Convergence Error: 0.000000e+00 
+Global vec after full gauss-seidel:
+ -3.999941 	-6.999896 	-8.999850 	-9.999840 	-9.999830 	-8.999860 	-6.999889 	-3.999944 	
+
+Total time: 0.079414
+--------------------------------------------------
+Wed Dec 17 03:00:59 PM MST 2025: End loop

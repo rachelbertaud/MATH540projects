@@ -16,7 +16,7 @@ module purge
 module load mpi/openmpi/gcc
 
 #Building what we need
-make buildGaussSeidelP
+make gaussSeidelP
 
 echo "$( date ): Start loop" 
 for nthr in 1 2 4 8 16 32; do
