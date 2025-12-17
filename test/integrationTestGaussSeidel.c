@@ -211,7 +211,7 @@ int main(){
 	flag = test_gauss_seidel_serial(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
-	flag += test_compare_gauss_seidel_serial_paralleltestID);
+	flag += test_compare_gauss_seidel_serial_parallel(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");
