@@ -18,7 +18,9 @@ clean:
 txtClean:
 	rm -f results/error.txt
 	rm -f vis/change_over_iterations.txt
-
+runProject2Vis:
+	cd vis
+	sbatch vis/matlabSubmit.sh
 visGSP:
 	mpicc -o obj/visGSP vis/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
 
