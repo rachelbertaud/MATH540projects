@@ -5,25 +5,14 @@
 #include <time.h>
 #include "vectorP.h"
 #include "gaussSeidelPUtils.h"
-#include "vector.h"
-#include "laplacian.h"
 
 int main(int argc, char** argv){
 	int flag; 
 
-	FILE *filePtr;
-	
-        filePtr = fopen("results/error.txt", "w"); // refernced from project one
-        if(filePtr == NULL){
-                printf("ERROR in opening file in writeToFile \n");
-                return 1;
-        }	
-	fprintf(filePtr, "Error at each iteration \n");
-
 	clock_t beginning, ending;
 	double total_t;
 
-    	beginning = clock();
+    beginning = clock();
 
 	MPI_Init(&argc, &argv);
 	if(argc > 3 || argc == 0 || argc == 1){
@@ -41,7 +30,7 @@ int main(int argc, char** argv){
 	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
-	int max_iters = 1000;
+	int max_iters = 200;
 	
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
@@ -66,48 +55,21 @@ int main(int argc, char** argv){
 	for (k = 0; k < M_local; k++) {
 		rhs.data[k] = 1.0;
 	}
-	float* globalRHS;
-	if(rank == 0){
-		globalRHS = (float *)malloc(M*sizeof(float));
-		for(int r = 0; r < M; r++){
-			globalRHS[r] = 1.0;
-		}
-	}
-
-	//no init for localVec, we want it to start at 0. but if you wanted to change that, can be done here. 
-	//
 	
-    	// print the data for each process in order
-    	MPI_Status status;
+    // print the data for each process in order
+    MPI_Status status;
 
 	// full array (will have space allocated only on root)
 	float *globalData;
-	float *globalData_last;
 	if(rank == 0){
 		globalData = (float *)calloc(M,sizeof(float));
-		globalData_last = (float *)calloc(M,sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
 
-	
-	int check_c = 0;
-	double norm2 = 0; 
 
-	float* Lap;
-        float* rhs_check;
-
-	rhs_check = (float *)calloc(M,sizeof(float));
-        Lap = (float *)calloc((M*M),sizeof(float));
-
-        flag = build_lap_1D_P(Lap, dx, M);
 
 	for (iter = 0; iter < max_iters; iter++) {
-		if(rank == 0){
-			for(i=0; i < M; i++){
-				globalData_last[i] = globalData[i];
-			}
-		}
-		
+
 		apply_algorithm_red(rank, dx2, &localVec, &rhs);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
@@ -149,26 +111,8 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2001, MPI_COMM_WORLD, &status);
 		}		
 
-				
-		if(rank == 0){
-			check_c = convergence_checker(globalData, globalData_last, check_c, M); 
-			
-			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
-
-			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
-			fprintf(filePtr, "%f \n", norm2);
-
-		}
-					
-
-		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
-		// close file
-        	if (check_c) break;
-		
-		
  	}
 	
-	if(rank==0) fclose(filePtr);
 
 	ending = clock();
 	
@@ -176,7 +120,6 @@ int main(int argc, char** argv){
 		printf("Gauss-Seidel Results \n");
 		printf("---------------------------- \n");
 		printf("Total iteration count: %d \n", iter);
-		printf("Final Convergence Error: %e \n", norm2); // referenced class user website for %e call from wisc.edu
 		printf("Global vec after full gauss-seidel:\n ");
     		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
 		printf("\n");	
@@ -195,10 +138,6 @@ int main(int argc, char** argv){
  	flag = deallocate_vectorP(&rhs);
 	if(rank == 0){
 		free(globalData);
- 		free(globalData_last);
-		free(globalRHS);
-		free(Lap);
-		free(rhs_check);
   	}
  	MPI_Finalize();
 	return flag;
