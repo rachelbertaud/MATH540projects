@@ -6,14 +6,14 @@ rm -f obj/visGSP
 rm -f obj/integrationTestGaussSeidel
 rm -f results/*.txt
 mpicc -o obj/gaussSeidelP code/gaussSeidelP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm
-Wed Dec 17 09:18:20 PM MST 2025: Start loop
+Thu Dec 18 02:34:21 AM MST 2025: Start loop
 --------------------------------------------------
 Running GaussSeidelP with 1 threads and 8 globalData entires
 Gauss-Seidel Results 
 ---------------------------- 
 Total iteration count: 117 
 
-Total time: 0.083730
+Total time: 0.083196
 --------------------------------------------------
 --------------------------------------------------
 Running GaussSeidelP with 2 threads and 16 globalData entires
@@ -21,7 +21,7 @@ Gauss-Seidel Results
 ---------------------------- 
 Total iteration count: 388 
 
-Total time: 0.081714
+Total time: 0.082042
 --------------------------------------------------
 --------------------------------------------------
 Running GaussSeidelP with 4 threads and 32 globalData entires
@@ -29,7 +29,7 @@ Gauss-Seidel Results
 ---------------------------- 
 Total iteration count: 1322 
 
-Total time: 0.081263
+Total time: 0.081542
 --------------------------------------------------
 --------------------------------------------------
 Running GaussSeidelP with 8 threads and 64 globalData entires
@@ -37,7 +37,7 @@ Gauss-Seidel Results
 ---------------------------- 
 Total iteration count: 4585 
 
-Total time: 0.082683
+Total time: 0.083055
 --------------------------------------------------
 --------------------------------------------------
 Running GaussSeidelP with 16 threads and 128 globalData entires
@@ -45,7 +45,7 @@ Gauss-Seidel Results
 ---------------------------- 
 Total iteration count: 15837 
 
-Total time: 0.094452
+Total time: 0.094468
 --------------------------------------------------
 --------------------------------------------------
 Running GaussSeidelP with 32 threads and 256 globalData entires
@@ -53,6 +53,6 @@ Gauss-Seidel Results
 ---------------------------- 
 Total iteration count: 54001 
 
-Total time: 0.167308
+Total time: 0.166164
 --------------------------------------------------
-Wed Dec 17 09:18:21 PM MST 2025: End loop
+Thu Dec 18 02:34:22 AM MST 2025: End loop
