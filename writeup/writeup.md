@@ -62,3 +62,9 @@ This test helps us to know that our code is right because the black update shoul
 `test_matrix_multiply` -- Tests that the `matrix_multiply` function works correctly by passing in an arbitrary vector and an identity matrix of the appropriate dimensions and verifying that the resulting output vector is equivalent to the original vector. This test helps us to know that our code is right because we use the matrix multiply function to verify that the algorithm has completed and the matrix has been solved. A bug in the `matrix_multiply` function would mean that we couldn't trust our solution vector. 
 
 `test_apply_algorithm_serial` -- Tests that applying a single iteration of the algorithm in serial for manufactured values yields the expected updates. This test helps us to know that our code is right because we verify the serial results against the parallel results in an integration test, and independently checking the accuracy of the serial results helps us to trust that this integration test is a good evaluation of our code's correctness. 
+
+### Integration tests
+
+`test_compare_gauss_seidel_serial_parallel` -- Runs the full parallelized Gauss-Seidel algorithm and the full serial Gauss-Seidel algorithm and compares the results. Succeeds if the results match to a prescribed tolerance, and fails if they do not. This test helps us to know that our code is right by ensuring that parallelizing our serial implementation did not change the output. 
+
+`test_gauss_seidel_serial` -- Runs the full serial Gauss-Seidel algorithm for a fixed (high) number of iterations and ensures that the results match the expected value for solving the Poisson problem by hand. This test helps us to know that our code is right because we verify the serial results against the parallel results in another integration test, and independently checking the accuracy of the serial results helps us to trust that this integration test is a good evaluation of our code's correctness. 
