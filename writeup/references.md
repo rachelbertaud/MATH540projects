@@ -1,5 +1,5 @@
 ## For General Code
-https://ocw.mit.edu/courses/16-920j-numerical-methods-for-partial-differential-equations-sma-5212-spring-2003/2351cb5ce7f15d89fa4cb3fa17eb6f64_lec6_notes.pdf -- for inspiration and direction of our project.
+https://ocw.mit.edu/courses/16-920j-numerical-methods-for-partial-differential-equations-sma-5212-spring-2003/2351cb5ce7f15d89fa4cb3fa17eb6f64_lec6_notes.pdf -- for inspiration and direction of our project. \
 In-Class Lab 04 \
 In-Class Project 01 \
 https://mpitutorial.com/tutorials/mpi-scatter-gather-and-allgather/ - used to debug scatter \
