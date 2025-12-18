@@ -1,3 +1,6 @@
+allTest: 
+	sbatch test/test.sh
+
 unitTest:
 	mpicc test/unitTestGaussSeidel.c code/gaussSeidelPUtils.c code/vectorP.c code/gaussSeidel.c code/vector.c code/laplacian.c -o obj/unitTestGaussSeidel -lm
 	./obj/unitTestGaussSeidel
@@ -29,4 +32,4 @@ clean:
 	rm -f obj/visGSP
 	rm -f obj/integrationTestGaussSeidel
 	rm -f results/*.txt
-	rm -f slurm*
+	
