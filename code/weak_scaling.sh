@@ -23,7 +23,7 @@ for nthr in 1 2 4 8 16 32; do
 	export OMP_NUM_THREADS=$nthr
 	echo "--------------------------------------------------"
 	echo "Running GaussSeidelP with $OMP_NUM_THREADS threads"
-	obj/gaussSeidelP 8*$nthr 1.0
+	obj/gaussSeidelP 16*$nthr 1.0
 	echo "--------------------------------------------------"
 done 
 echo "$( date ): End loop"
