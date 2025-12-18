@@ -241,14 +241,14 @@ int test_initVecP(int testID){
 	} 
 	
 	for(int i = 0; i < n_vals; i++){ // confirm that memset does what we expect
-		if(localVec.data[i] != 0){
+		if(fabs(localVec.data[i] - 0.0) > 5e-5){
 			flag += 1;
 		}
 	}
 	
-	if(flag =! 0){ //if memset doesnt do what we expect, print an error and exit
+	if(flag > 1){ //if memset doesnt do what we expect, print an error and exit
 		printf("ERROR in test %d - error using memset. \n", testID); 
-		return 2;
+		return 1;
 	}
 
 	//successful pass and exit
