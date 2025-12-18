@@ -10,7 +10,7 @@ import sys
 inFileName = 'results/error.txt'
 
 # use this figName variable as the path where you will save the figures with your resulting histograms
-FigName = 'writeup/fig/error.png'
+FigName = 'writeup/images/error.png'
 
 error = np.loadtxt(inFileName,skiprows=1)
 domain_length = len(error)

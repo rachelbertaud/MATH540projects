@@ -14,15 +14,7 @@ runGaussSeidelP:
 	mpirun -np 4 ./obj/gaussSeidelP 8 1.0 
 
 plotError:
-	python test/plotError.py
-
-clean:
-	rm -f obj/gaussSeidelP
-	rm -f obj/unitTest*
-	rm -f obj/visGSP
-	rm -f obj/integrationTestGaussSeidel
-	rm -f results/*.txt
-	rm -f slurm*
+	python scriptsForVisualization/plotError.py 
 
 visGSP:
 	mpicc -o obj/visGSP scriptsForVisualization/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
@@ -31,4 +23,10 @@ visGSP:
 runVisGSP:
 	mpirun -np 4 ./obj/visGSP 8 1.0
 	sbatch scriptsForVisualization/matlabSubmit.sh
-
+clean:
+	rm -f obj/gaussSeidelP
+	rm -f obj/unitTest*
+	rm -f obj/visGSP
+	rm -f obj/integrationTestGaussSeidel
+	rm -f results/*.txt
+	rm -f slurm*
