@@ -9,13 +9,16 @@
 #include "../code/laplacian.h"
 
 int main(int argc, char** argv){
-	
+
+	//make and open file for human-friend changing in iterations
 	FILE *filePtr;
 	filePtr = fopen("results/change_over_iterations.txt", "w"); // refernced from project one
 	if(filePtr == NULL){
     		printf("ERROR in opening file in writeToFile \n");
     		return 1;
     	}
+
+	//make and open file for matlab friendly change in iterations
 	FILE *filePtr1;
 	filePtr1 = fopen("results/COIMatrix.txt","w");
 	if(filePtr1 == NULL){
@@ -88,28 +91,28 @@ int main(int argc, char** argv){
 
 
 	for (iter = 0; iter < max_iters; iter++) {
-		MPI_Barrier(MPI_COMM_WORLD);
+		MPI_Barrier(MPI_COMM_WORLD); //want to block so we are getting the exact data
 		if(rank == 0){
 			fprintf(filePtr, "globalData at beginning of iteration %d : \n", iter);
 			for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
-			fprintf(filePtr, "\n");		
+			fprintf(filePtr, "\n");	//printing globalData to file
 
 			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
-                        fprintf(filePtr1, "\n");
+                        fprintf(filePtr1, "\n"); //printing globalData to file
 		}	
 			
 		apply_algorithm_red(rank, dx2, &localVec, &rhs);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 		
-		MPI_Barrier(MPI_COMM_WORLD);
+		MPI_Barrier(MPI_COMM_WORLD);  //want to block so we are getting the exact data
 		if(rank == 0){
 			fprintf(filePtr, "globalData after red alg. of iteration %d : \n", iter);
 			for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
-			fprintf(filePtr, "\n");
+			fprintf(filePtr, "\n"); //printing globalData to file
 
 			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
-			fprintf(filePtr1, "\n");
+			fprintf(filePtr1, "\n"); //printing globalData to file
 		}		
 
 		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling on rank 0
@@ -133,14 +136,14 @@ int main(int argc, char** argv){
 		
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
 		
-                MPI_Barrier(MPI_COMM_WORLD);
+                MPI_Barrier(MPI_COMM_WORLD);  //want to block so we are getting the exact data
                 if(rank == 0){
                         fprintf(filePtr, "globalData after black alg. of iteration %d : \n", iter);
                         for(j=0; j<M; ++j) fprintf(filePtr, "%f \t", globalData[j]);
-			fprintf(filePtr, "\n");
+			fprintf(filePtr, "\n"); //printing globalData to file
 
 			for(j=0; j<M; ++j) fprintf(filePtr1, "%f \t", globalData[j]);
-			fprintf(filePtr1, "\n");
+			fprintf(filePtr1, "\n"); //printing globalData to file
                 }  
 
 		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling o    n rank 0
@@ -165,7 +168,7 @@ int main(int argc, char** argv){
 
 	if(rank==0){
 		fclose(filePtr);
-		fclose(filePtr1);
+		fclose(filePtr1); //closing files
 	}
 
 	// cleanup
