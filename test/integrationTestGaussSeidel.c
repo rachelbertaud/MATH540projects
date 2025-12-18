@@ -452,7 +452,7 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
 
 			// check error between rhs_check and actual rhs (global RHS)
-			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
+			norm2 = check_error(rhs_check, globalRHS, M);
 			fprintf(filePtr, "%.10f \n", norm2); // save error data to file
 			
 			if(fabs(norm2 - 0.0) < 5e-7) done = 1; // if we are within error tolerance, set break indicator to 1
