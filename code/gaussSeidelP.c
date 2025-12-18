@@ -30,7 +30,7 @@ int main(int argc, char** argv){
 	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
-	int max_iters = 2000;
+	int max_iters = 100000;
 	
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
@@ -141,9 +141,9 @@ int main(int argc, char** argv){
 		printf("Gauss-Seidel Results \n");
 		printf("---------------------------- \n");
 		printf("Total iteration count: %d \n", iter);
-		printf("Global vec after full gauss-seidel:\n ");
-    		for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
-		printf("\n");	
+		//printf("Global vec after full gauss-seidel:\n ");
+    		//for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
+		//printf("\n");	
 	}
 
 	//ending = clock();

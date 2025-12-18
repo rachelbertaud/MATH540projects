@@ -13,7 +13,7 @@ gaussSeidelP:
 	mpicc -o obj/gaussSeidelP code/gaussSeidelP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm
 
 runGaussSeidelP:
-	mpirun -np 4 ./obj/gaussSeidelP 8 1.0 
+	mpirun -np 4 ./obj/gaussSeidelP 16 1.0 
 
 plotError:
 	python scriptsForVisualization/plotError.py 
