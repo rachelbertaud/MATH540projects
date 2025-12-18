@@ -199,7 +199,7 @@ int test_gauss_seidel_serial(int testID, int rank) {
 }
 
 
-int test_convergence_of_parallel(int testID, int rank, int n_procs){
+int test_convergence_of_parallel(int testID, int rank, int n_procs, int max_iters){
 	
 	int flag; 
 
@@ -208,7 +208,6 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
 	float dx2 = pow(dx, 2);
 	
 	int j,k, i, iter, rank_iter;
-	int max_iters = 10;
 	   
 	// Initialize guess vector and RHS vector
 	vectorP localVec;
@@ -304,7 +303,7 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
  	}
 
 	if(check_c == 0){
-		printf("Algorithm did not converge within max iterations of %d", max_iters);
+		printf("ERROR: Algorithm did not converge within max iterations of %d", max_iters);
 		return 1;
 	}
 	
@@ -326,7 +325,7 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
                 printf("Test %d passed.\n",testID);
         }
 	
-	return 0;
+
 	
 	// cleanup
  	flag = deallocate_vectorP(&localVec);
@@ -335,12 +334,177 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs){
 		free(globalData);
  		free(globalData_last);
   	}
- 	MPI_Finalize();
+ 
+	return 0;	
+}
+
+int test_error_output(int testID, int rank, int n_procs, int max_iters){
+	int flag; 
+
+	FILE *filePtr;
 	
+        filePtr = fopen("results/error.txt", "w"); // refernced from project one
+        if(filePtr == NULL){
+                printf("ERROR in opening file in writeToFile \n");
+                return 1;
+        }	
+	fprintf(filePtr, "Error at each iteration \n");
+
+	int M = 4;
+	float dx = 1.0;
+	float dx2 = pow(dx, 2);
+	
+	int i, j, iter, rank_iter;
+	
+	   
+	// Initialize guess vector and RHS vector
+	vectorP localVec;
+	vectorP rhs;
+
+	flag = allocate_vectorP(&rhs, M, MPI_COMM_WORLD);
+	flag = allocate_vectorP(&localVec, M, MPI_COMM_WORLD);
+	localVec.pad_data = 0;
+
+	flag = initialize_vectorP(&localVec); //currently setting all data to 0
+	flag = initialize_vectorP(&rhs); //currently setting all data to 0
+	
+	int M_local = localVec.height_local;
+	// actually put the data into the vector
+	// for rhs and global RHS - make sure these are the same.
+	int k;
+	for (k = 0; k < M_local; k++) {
+		rhs.data[k] = 1.0;
+	}
+	
+    	// print the data for each process in order
+    	MPI_Status status;
+
+	// full array (will have space allocated only on root)
+	float *globalData;
+	if(rank == 0){
+		globalData = (float *)calloc(M,sizeof(float));
+	}
+
+	
+	int done = 0;
+	double norm2 = 0; 
+
+	float* Lap;
+        float* rhs_check;
+
+	rhs_check = (float *)calloc(M,sizeof(float));
+        Lap = (float *)calloc((M*M),sizeof(float));
+
+        flag = build_lap_1D_P(Lap, dx, M);
+
+	for (iter = 0; iter < max_iters; iter++) {
+		if(rank == 0){
+			for(i=0; i < M; i++){
+				globalData_last[i] = globalData[i];
+			}
+		}
+		
+		apply_algorithm_red(rank, dx2, &localVec, &rhs);
+
+		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+		
+		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling on rank 0
+		
+		if(rank == 0){
+			// rank 0
+			
+			localVec.pad_data = globalData[M_local];
+			
+			// other ranks
+			for (rank_iter = 1; rank_iter < n_procs - 1; rank_iter++) {
+				int upperPadIndex = (M_local + 1) * rank_iter;
+				MPI_Send(&globalData[upperPadIndex], 1, MPI_FLOAT, rank_iter, 2000, MPI_COMM_WORLD);
+			}
+		}
+		else if (rank != n_procs - 1) {
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2000, MPI_COMM_WORLD, &status);
+		}
+		
+		apply_algorithm_black(rank, n_procs, dx2, &localVec, &rhs);
+		
+		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
+	
+		MPI_Scatter(globalData, M_local, MPI_FLOAT, localVec.data, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD); //debugged this using mpitutortial.com/mpi-scatter-gather-and-allgather - realized we were only calling o    n rank 0
+		if(rank == 0){
+				
+			// rank 0
+			localVec.pad_data = globalData[M_local];
+			
+			// other ranks
+			for (rank_iter = 1; rank_iter < n_procs; rank_iter++) {
+				int lowerPadIndex = M_local * rank_iter - 1;
+				MPI_Send(&globalData[lowerPadIndex], 1, MPI_FLOAT, rank_iter, 2001, MPI_COMM_WORLD);
+			}
+		}
+		else {
+			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2001, MPI_COMM_WORLD, &status);
+		}		
+
+				
+		if(rank == 0){
+				
+			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
+
+			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
+			fprintf(filePtr, "%f \n", norm2);
+			
+			if(fabs(norm2 - 0.0) < 5e-7) done = 1; 
+		}
+					
+
+		MPI_Bcast(&done, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		// close file
+        	if (done) break;
+		
+		
+ 	}
+	
+	if(rank==0) fclose(filePtr);
+	
+	if(done == 0){
+		printf("ERROR: Algorithm never reached desired error tolerance in the given %d iterations. Check if algorithm converges or increase max iterations", iters);
+		return 1;
+	}
+	
+	if(rank == 0){
+		printf("Error Test Results \n");
+		printf("---------------------------- \n");
+		printf("Final Convergence Error: %e \n", norm2); // referenced class user website for %e call from wisc.edu
+		printf("Please refer to results/error.txt for all the error outputs");
+	}
+
+
+	
+	// cleanup
+ 	flag = deallocate_vectorP(&localVec);
+ 	flag = deallocate_vectorP(&rhs);
+	if(rank == 0){
+		free(globalData);
+		free(globalRHS);
+		free(Lap);
+		free(rhs_check);
+  	}
+	
+	if (rank == 0) {
+		printf("Test %d passed.\n",testID);
+	}
+	
+	return 0;
+
 }
 // The actual main function that runs all integration tests
 int main(int argc, char** argv){
 	MPI_Init(&argc, &argv);
+
+	if(argc == 0 || argc > 2){
+		printf("Should call as exectutable <max_iters>, where max iters is the maximum amount of iterations for convergence and error tests of parallel Gauss-Seidel Algorithm. \n");
+	}
+	int max_iters = atoi(argv[1]);
 
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
@@ -358,7 +522,10 @@ int main(int argc, char** argv){
 	flag += test_compare_gauss_seidel_serial_parallel(testID, rank, n_procs);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
-	flag += test_convergence_of_parallel(testID, rank, n_procs);
+	flag += test_convergence_of_parallel(testID, rank, n_procs, max_iters); // <testID, rank, n_procs, max_iters>
+	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	flag += test_error_output(testID, rank, n_procs, max_iters);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	if (rank == 0) {
