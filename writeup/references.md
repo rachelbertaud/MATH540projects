@@ -4,7 +4,7 @@ In-Class Project 01 \
 https://mpitutorial.com/tutorials/mpi-scatter-gather-and-allgather/ - used to debug scatter \
 https://user-web.icecube.wisc.edu/~dglo/c_class/printf.html - used for help formatting print statements in gaussSiedelP.c 
 
-## For MATLAB Vis Code
+## For MATLAB Visualization Code
 1. https://www.mathworks.com/help/matlab/ref/videowriter.html#busy5fx-1-FrameRate - Learning how to use videowriter
 2. https://www.mathworks.com/help/releases/R2024b/matlab/ref/gca.html?browser=F1help - Learning how to use gca for plots
 3. https://www.mathworks.com/help/matlab/ref/matlab.graphics.illustration.legend-properties.html - For some formatting setting on a legend
