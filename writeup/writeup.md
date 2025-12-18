@@ -6,13 +6,15 @@ Our serial algorithm implements the Gauss-Siedel algorithm to solve the 1D Poiss
 
 $$ \nabla^2 u(x) = f(x), $$ 
 
-where $\nabla^2$ is the Laplacian operator, $u(x)$ is the function of interest, and $f(x)$ is the resultant function. Note that this operator can be rewritten as:
+where $\nabla^2$ is the Laplacian operator, $u(x)$ is the function of interest, and $f(x)$ is the resultant function. Note that this equation can be rewritten as:
 
 $$ \frac{\partial^2}{\partial x^2} u(x) = Lx = b,$$
 
-where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of 0, $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$. 
+where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of $0$. $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$. 
 
-Poisson problems come up frequently across applied mathematics, such as in fluid dynamics. The issue with the application of these is that we typically know $f(x)$, and want to find $u(x)$. To find $u(x)$ given $f(x)$, we implement the well-studied and documented red-black Gauss-Seidel iterative method to solve for $u(x)$. We reference lecture materials from MIT as our source for the algorithm utilized and description that follows. 
+Poisson problems come up frequently across applied mathematics, such as in fluid dynamics. The issue with the application of these is that we typically know $f(x)$, and want to find $u(x)$. This is the motivation for this repository and project. 
+
+To find $u(x)$ given $f(x)$, we implement the well-studied and documented red-black Gauss-Seidel iterative method. We reference lecture materials from MIT as our source for the algorithm utilized and description that follows. This reference is listed in `write/references.md`.
 
 The idea of the red-black Gauss-Seidel algorithm is to update the even unknowns of $x$ first, which is the "red" porition of the implementation, and then the odd unknowns of $x$ second, which is the "black" portion of the implementation. The trick is the update of the black portion uses the already updated red portion for its approximation. This process can be defined mathematically as follows:
 
@@ -23,7 +25,9 @@ $x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^k + x_{i-1}^k + \Delta x^2 b_i\right)$. \
 for all odd entries of $x$, \
 $x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^{k+1} + x_{i-1}^{k+1} + \Delta x^2 b_i\right).$ 
 
-Note that for every implmentation of the red-black Gauss-Seidel algorithm in this project initialized $x$ as a vector of zeros. Throughout this project, we refer to the "red" porition as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
+Note that every implementation of the red-black Gauss-Seidel algorithm in this project initializes $x$ as a vector of zeros. Throughout this project, we refer to the "red" portion as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. 
+
+Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
 
 $$ \text{number of operations} = \frac{M}{2}\times4\times2\times2\times I = M\times8\times I $$
 
@@ -114,9 +118,9 @@ This test helps us to know that our code is right because the black update shoul
 
 ### (6%) Describe the aspect of your code you chose to visualize to understand (and quickly check) whether the code is be behaving as expected. What did you visualize? How did you do this? How do you know it should look like this? Include some of the figures you produced
 #### Error Plot of Approximation 
-The first aspect of our code we chose to visualize was the error of our approximation for $x$ as the number of iterations increased. We computed this error as follows. 
+The first aspect of our code we chose to visualize was the error of our approximation of $x$ as the number of iterations increased. We computed this error as follows. 
 
-We know what $b$ is (a vector of ones), we know what $L$ is (finite difference matrix for the second derivative, as described in question one), and we are approximating $b$. Thus, we can check how close our approximation $x$ is to $b$ by computing $b_{\text{approx}} as:
+We know what $b$ is (a vector of ones), we know what $L$ is (finite difference matrix for the second derivative, as described in question one), and we are approximating $b$. Thus, we can check how close our approximation for $x$ is to $x$ by computing $b_{\text{approx}$} as:
 
 $$ Lx_{\text{approx}} = b_{\text{approx}}. $$
 
@@ -124,7 +128,7 @@ Then, we can compute the norm 2 error of $b_{approx}$ for each iteration as
 
 $$ \text{norm2} = \frac{||b_{\text{approx}} - b||_2}{||b||_2}. $$
 
-Then, we can plot the error vs iteration number. Utilizing our integration test that calculates these values per iteration, we write the computed norm2 to a ```results/error.txt``` per iteration. Then, using a python script ``` scriptsForVisualization/plotError.py ```, we read the text file and plot the norm2 values using matplotlibs semilogy plot choiuce. We expect that this plot should approach zero, as the algorithm should converge to the correct solution. The gauss-Seidel method converges linearly, so we can expect a linear curve on a $\text{semilog-}y$ plot. Our results are as follows, and are as expected.
+Then, we can plot the error vs iteration number. We utilize our integration test that calculates these values per iteration, which writes the computed norm2  per iteration to ```results/error.txt```. Using ``` scriptsForVisualization/plotError.py ```, we read the text file and plot the norm2 values using matplotlib's $\text{semilog-}y$ plot. We expect that this plot should approach zero, as the algorithm should converge to the correct solution. The gauss-Seidel method converges linearly, so we can expect a linear curve on a $\text{semilog-}y$ plot. Our results are as follows, and are as expected.
 
  ![Gauss Seidel Error Plot](images/error.png)
 
@@ -139,7 +143,7 @@ After a lot of formatting and prepping for video writing, we loop through each r
 
 For each $i$, we start by plotting ```spy_mat``` in the color cyan, which represents each entry of $x$. Then, we use more conditionals. If we are on a row indexed by $i$ that was written after a black update, we spy plot that row of ``` data_clean``` in the color black. If the red entries of this row are the same as the red entires of the row above, they will not be plotted since we are using ```data_clean```. Similarly, if we are on a row indexed by $i$ that was written after a red update, we spy plot that row of ``` data_clean``` in the color red. In both cases, we use the original data to plot the value of that entry directly above the plot point. We format the text using color to really exemplify the changing of values. Note that, although these text entries are different colors, they come from the original data, not the cleaned data. Finally, if we are on a row indexed by $i$ that was written at the beginning of the iteration, we stay with simply plotting ```spy_mat``` as nothing is expected to be updated, and we write all the text from the original data in the color cyan, as this should be a step that nothing has changed after the last black update.
 
-We expect it iterate as follows. The even entries should turn from cyan to red, and their values should change. The odd entries should stay cyan, and not change value. Then, the odd entries should change from cyan to black, and their values should change. The even entries should stay cyan, and not change value. We expect this as it is how our code *should* be updating $x$. If this code showed us something different, we would know quickly that there is a bug in our code. After a quick visual scan of the original data, we can confirm this as well, but the movie is a nice way to see it. One can see upon download that the movie behaves as we expect!
+We expect it iterate as follows. The even entries should turn from cyan to red, and their values should change. The odd entries should stay cyan, and not change value. Then, the odd entries should change from cyan to black, and their values should change. The even entries should stay cyan, and not change value. We expect this as it is how our code *should* be updating $x$. If this code showed us something different, we would know quickly that there is a bug in our code. After a quick visual scan of the original data, we can confirm that our code works as expected, but the movie is a nice way to see it. One can see upon download that the movie behaves as we expect!
 
 
 ## Question 5
