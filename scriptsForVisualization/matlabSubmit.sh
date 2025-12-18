@@ -12,4 +12,4 @@
 # load the Matlab module
 module load apps/matlab/2024a
 # run your job
-matlab -nodisplay -nodesktop -r "run ./project2Vis.m ; quit"
+matlab -nodisplay -nodesktop -r "run ./scriptForVisualization/project2Vis.m ; quit"
