@@ -69,7 +69,6 @@ int build_lap_1D_P(float* Lap, float dx, int M){
 
 				Lap[row - 1] = W; 
 
-				counter += 1;
 			}
 			else{
 				Lap[row] = P; //middle (no BC)
