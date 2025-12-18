@@ -11,13 +11,13 @@
 int main(int argc, char** argv){
 	
 	FILE *filePtr;
-	filePtr = fopen("vis/change_over_iterations.txt", "w"); // refernced from project one
+	filePtr = fopen("results/change_over_iterations.txt", "w"); // refernced from project one
 	if(filePtr == NULL){
     		printf("ERROR in opening file in writeToFile \n");
     		return 1;
     	}
 	FILE *filePtr1;
-	filePtr1 = fopen("vis/COIMatrix.txt","w");
+	filePtr1 = fopen("results/COIMatrix.txt","w");
 	if(filePtr1 == NULL){
 		printf("ERROR in opening file in writeToFile \n");
 		return 1;
