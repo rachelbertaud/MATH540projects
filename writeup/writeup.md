@@ -10,7 +10,7 @@ where $\nabla^2$ is the Laplacian operator, $u(x)$ is the function of interest, 
 
 $$ \frac{\partial^2}{\partial x^2} u(x) = Lx = b,$$
 
-where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of 0, $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$.
+where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of 0, $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$. 
 
 Poisson problems come up frequently across applied mathematics, such as in fluid dynamics. The issue with the application of these is that we typically know $f(x)$, and want to find $u(x)$. To find $u(x)$ given $f(x)$, we implement the well-studied and documented red-black Gauss-Seidel iterative method to solve for $u(x)$. We reference lecture materials from MIT as our source for the algorithm utilized and description that follows. 
 
@@ -23,7 +23,7 @@ $x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^k + x_{i-1}^k + \Delta x^2 b_i\right)$. \
 for all odd entries of $x$, \
 $x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^{k+1} + x_{i-1}^{k+1} + \Delta x^2 b_i\right).$ 
 
-Throughout this project, we refer to the "red" porition as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
+Note that for every implmentation of the red-black Gauss-Seidel algorithm in this project initialized $x$ as a vector of zeros. Throughout this project, we refer to the "red" porition as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
 
 $$ \text{number of operations} = \frac{M}{2}\times4\times2\times2\times I = M\times8\times I $$
 
@@ -97,6 +97,29 @@ This test helps us to know that our code is right because the black update shoul
 `test_compare_gauss_seidel_serial_parallel` -- Runs the full parallelized Gauss-Seidel algorithm and the full serial Gauss-Seidel algorithm and compares the results. Succeeds if the results match to a prescribed tolerance, and fails if they do not. This test helps us to know that our code is right by ensuring that parallelizing our serial implementation did not change the output. 
 
 `test_gauss_seidel_serial` -- Runs the full serial Gauss-Seidel algorithm for a fixed (high) number of iterations and ensures that the results match the expected value for solving the Poisson problem by hand. This test helps us to know that our code is right because we verify the serial results against the parallel results in another integration test, and independently checking the accuracy of the serial results helps us to trust that this integration test is a good evaluation of our code's correctness. 
+## Question 4
+
+### (6%) Describe the aspect of your code you chose to visualize to understand (and quickly check) whether the code is be behaving as expected. What did you visualize? How did you do this? How do you know it should look like this? Include some of the figures you produced
+#### Error Plot of Approximation 
+The first aspect of our code we chose to visualize was the error of our approximation for $x$ as the number of iterations increased. We computed this error as follows. 
+
+We know what $b$ is (a vector of ones), we know what $L$ is (finite difference matrix for the second derivative, as described in question one), and we are approximating $b$. Thus, we can check how close our approximation $x$ is to $b$ by computing $b_{\text{approx}} as:
+
+$$ Lx_{\text{approx}} = b_{\text{approx}}. $$
+
+Then, we can compute the norm 2 error of $b_{approx}$ for each iteration as
+
+$$ \text{norm2} = \frac{||b_{\text{approx}} - b||_2}{||b||_2}. $$
+
+Then, we can plot the error vs iteration number. Utilizing our integration test that calculates these values per iteration, we write the computed norm2 to a ```results/error.txt``` per iteration. Then, using a python script ``` scriptsForVisualization/plotError.py ```, we read the text file and plot the norm2 values using matplotlibs semilogy plot choiuce. We expect that this plot should approach zero, as the algorithm should converge to the correct solution. The gauss-Seidel method converges linearly, so we can expect a linear curve on a $\text{semilog-}y$ plot. Our results are as follows, and are as expected.
+
+ ![Gauss Seidel Error Plot](images/error.png)
+
+ #### Visualization of the red-black Gauss Seidel Method
+
+ ![](./images/gaussSeidelVis.mp4)
+
+
 
 ## Question 5
 
