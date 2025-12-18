@@ -49,10 +49,6 @@ int matrix_multiply_P(float* A, float* x, float* b, int M) {
         for (j=0; j < Nx; j++) {
             // compute index in matrix
             int index = i * Ny + j;
-	    //printf("index : %d \n", index);
-	    //printf("A[index} = %f \n", A[index]);
-            //printf("j: %d \n", j);
-	    //printf("x[j] : %f \n", x[j]);
             b[i] += A[index] * x[j];
         }
     }
@@ -68,12 +64,12 @@ double check_error(float* rhs_check, float* globalRHS, int M){
 	double sq_diff; 
 	double diff = 0;
 	for(int i = 0; i < M; i++){
-		diff = rhs_check[i] - globalRHS[i];
-		sq_diff = diff*diff;
-		sum_sub += sq_diff;
-		sum += globalRHS[i]*globalRHS[i];
+		diff = rhs_check[i] - globalRHS[i]; // calculate difference between x aprrox and x actual
+		sq_diff = diff*diff; // square difference
+		sum_sub += sq_diff; // add all squared differences for each index together
+		sum += globalRHS[i]*globalRHS[i]; // add squares of x actual
 	}
-	norm2 = sqrt(sum_sub)/sqrt(sum);
+	norm2 = sqrt(sum_sub)/sqrt(sum); //compute norm 2 error
 	
 	return norm2; 
 }
@@ -85,14 +81,14 @@ int convergence_checker(float* globalData, float* globalData_last, int check_c, 
 	double sq_diff = 0;
 	double diff = 0;
 	for(int i = 0; i < M; i++){
-		diff = globalData[i] - globalData_last[i];
-		sq_diff = diff*diff;
-		sum_sub += sq_diff;
+		diff = globalData[i] - globalData_last[i]; // calculate difference between last iteration x and this iteration x
+		sq_diff = diff*diff;	//square that difference
+		sum_sub += sq_diff; //sum all the differences for each index
 	}
-	norm2 = sqrt(sum_sub);
-	if(fabs(norm2 - 0.0) < 5e-7){
-		check_c = 1;
+	norm2 = sqrt(sum_sub); //calculate norm2 difference
+	if(fabs(norm2 - 0.0) < 5e-7){ //if norm2 difference close to zero
+		check_c = 1; //set break indictor to 1
 	}
 	
-	return check_c;
+	return check_c; // return break indicator
 }

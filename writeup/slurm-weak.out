@@ -6,53 +6,51 @@ rm -f obj/visGSP
 rm -f obj/integrationTestGaussSeidel
 rm -f results/*.txt
 mpicc -o obj/gaussSeidelP code/gaussSeidelP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm
-Wed Dec 17 09:18:20 PM MST 2025: Start loop
 --------------------------------------------------
-Running GaussSeidelP with 1 threads and 8 globalData entires
+Running GaussSeidelP with 1 processes and 8 unknowns
 Gauss-Seidel Results 
 ---------------------------- 
 Total iteration count: 117 
 
-Total time: 0.083730
+Total time: 0.079152
 --------------------------------------------------
 --------------------------------------------------
-Running GaussSeidelP with 2 threads and 16 globalData entires
+Running GaussSeidelP with 2 processes and 16 unknowns
 Gauss-Seidel Results 
 ---------------------------- 
 Total iteration count: 388 
 
-Total time: 0.081714
+Total time: 0.082889
 --------------------------------------------------
 --------------------------------------------------
-Running GaussSeidelP with 4 threads and 32 globalData entires
+Running GaussSeidelP with 4 processes and 32 unknowns
 Gauss-Seidel Results 
 ---------------------------- 
-Total iteration count: 1322 
+Total iteration count: 930 
 
-Total time: 0.081263
+Total time: 0.084643
 --------------------------------------------------
 --------------------------------------------------
-Running GaussSeidelP with 8 threads and 64 globalData entires
+Running GaussSeidelP with 8 processes and 64 unknowns
 Gauss-Seidel Results 
 ---------------------------- 
-Total iteration count: 4585 
+Total iteration count: 989 
 
-Total time: 0.082683
+Total time: 0.094880
 --------------------------------------------------
 --------------------------------------------------
-Running GaussSeidelP with 16 threads and 128 globalData entires
+Running GaussSeidelP with 16 processes and 128 unknowns
 Gauss-Seidel Results 
 ---------------------------- 
-Total iteration count: 15837 
+Total iteration count: 1184 
 
-Total time: 0.094452
+Total time: 0.085676
 --------------------------------------------------
 --------------------------------------------------
-Running GaussSeidelP with 32 threads and 256 globalData entires
+Running GaussSeidelP with 32 processes and 256 unknowns
 Gauss-Seidel Results 
 ---------------------------- 
-Total iteration count: 54001 
+Total iteration count: 1229 
 
-Total time: 0.167308
+Total time: 0.096074
 --------------------------------------------------
-Wed Dec 17 09:18:21 PM MST 2025: End loop

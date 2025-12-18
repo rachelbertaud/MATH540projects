@@ -199,20 +199,21 @@ int test_allocate_vecP(int testID, int M, int size){
 
 	int rank; 
 		
-	rank = size - 1; 
+	rank = size - 1; // set arbitrary rank
 		
 	int height_local, r0;
  	int flag = 0;
- 	int flag_null = compute_subarray_size(M, size, rank, &height_local, &r0);
+ 	int flag_null = compute_subarray_size(M, size, rank, &height_local, &r0); // set height local 
 	
 	if(flag_null) printf("Error in compute subarray size within allocate vector unit test \n");
 		
-	if(height_local != (M/size)){
+	if(height_local != (M/size)){ //if the function we use to compute height_local is not what we expect it to be, print error, flag, and exit
 		flag++;
 		printf("ERROR in test %d - Height local not as expected. \n", testID);
 		return 1;
 	}
-	 
+
+	//successful completition and exit
 	printf("Test %d passed.\n",testID);
 	return 0;
 }
@@ -231,25 +232,26 @@ int test_initVecP(int testID){
 	int n_vals = localVec.height_local;
 	memset(localVec.data, 0, n_vals*sizeof(float));
  	
-	int flag;
+	int flag = 0;
 	
-	if(n_vals != height_local){
+	if(n_vals != height_local){ //confirm that what we set localVec.height_local to is what we expect it to be and exit
 		flag += 1; 
 		printf("ERROR in test %d - allocation size of data inside local vec not as expected. \n", testID);
 		return 1;
 	} 
 	
-	for(int i = 0; i < n_vals; i++){
-		if(localVec.data[i] != 0){
+	for(int i = 0; i < n_vals; i++){ // confirm that memset does what we expect
+		if(fabs(localVec.data[i] - 0.0) > 5e-5){
 			flag += 1;
 		}
 	}
 	
-	if(flag > 1){
+	if(flag > 1){ //if memset doesnt do what we expect, print an error and exit
 		printf("ERROR in test %d - error using memset. \n", testID); 
-		return 2;
+		return 1;
 	}
-	
+
+	//successful pass and exit
 	printf("Test %d passed.\n",testID);
 	return 0;
 }
@@ -266,6 +268,7 @@ int test_deallocate(int testID){
 	int flag_null = deallocate_vectorP(&localVec);
 	int flag;
 
+	//goes through exactly what we expect deallocate to do. if one of these breaks, exit and print error. 
 	if(localVec.height_local != 0){
 		flag += 1; 
 		printf("ERROR in test %d - height local not set to 0. \n", testID);
@@ -289,44 +292,40 @@ int test_deallocate(int testID){
 		printf("ERROR in test %d - data not set to null. \n", testID);
 		return 3;
 	}	
+
+	// if everything is as we expect, successful pass and exit.
 	printf("Test %d passed.\n",testID);
 	return 0;
 	
 }
 
-int test_inject(int testID){
- 	vectorP localVec;
-	localVec.data = malloc((5)*sizeof(float));
-	float* data = malloc((5)*sizeof(float));
-	
-	if(localVec.data == NULL){
-  		printf("Error allocating image data. \n");
-		return 5;
+int test_error(int testID){
+	float* one; 
+	float* two;
+	//make two float pointers of size 5 and allocate space for them
+	one = malloc((5)*sizeof(float));
+	two = malloc((5)*sizeof(float));
+	//set every entry of them equal to 1
+	for(int i = 0; i < 5; i++){
+		one[i] = 1.0;
+		two[i] = 1.0;
 	}
-	
-	if(&data == NULL){
-  		printf("Error allocating image data. \n");
-		return 6;
+
+	//calculate error between them, should be zero as tehy are the same thing. 
+	double norm2; 
+	int M = 5;
+	norm2 = check_error(one, two, M);
+
+	if(fabs(norm2 - 0.0) > 5e-10){
+		printf("ERROR: Check error not performing as expected."); //if error not basically zero, there is a problem
+		return 1;
 	}
-	memset(localVec.data, 0, 5*sizeof(float));
-	for(int j = 0; j < 5; j++) data[j] = 1.0;
-	
-	int flag = 0;
-	for(int j=0; j<5; ++j){
-		localVec.data[j] = data[j];
-		if(fabs(localVec.data[j] - 1.0) > 5e-5){
-			flag += 1;
-		}
- }
-	if(flag != 0){
-		printf("ERROR in test %d - error injecting data at %d indices. \n", testID, flag);
-		return 1; 
-	}
-	
+
+	// if everything is as we expect, successful pass and exit.
 	printf("Test %d passed.\n",testID);
 	return 0;
+	
 }
-
 // The actual main function that runs all tests
 int main(){
 	// this is a series  of unit tests of making a suite
@@ -357,7 +356,7 @@ int main(){
 	flag += test_deallocate(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
-	flag += test_inject(testID);
+	flag += test_error(testID);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 		
 	printf("----GAUSS SEIDEL UNIT TESTS----\n");

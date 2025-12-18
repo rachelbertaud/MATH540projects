@@ -6,13 +6,15 @@ Our serial algorithm implements the Gauss-Siedel algorithm to solve the 1D Poiss
 
 $$ \nabla^2 u(x) = f(x), $$ 
 
-where $\nabla^2$ is the Laplacian operator, $u(x)$ is the function of interest, and $f(x)$ is the resultant function. Note that this operator can be rewritten as:
+where $\nabla^2$ is the Laplacian operator, $u(x)$ is the function of interest, and $f(x)$ is the resultant function. Note that this equation can be rewritten as:
 
 $$ \frac{\partial^2}{\partial x^2} u(x) = Lx = b,$$
 
-where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of 0, $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$.
+where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of $0$. $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$. 
 
-Poisson problems come up frequently across applied mathematics, such as in fluid dynamics. The issue with the application of these is that we typically know $f(x)$, and want to find $u(x)$. To find $u(x)$ given $f(x)$, we implement the well-studied and documented red-black Gauss-Seidel iterative method to solve for $u(x)$. We reference lecture materials from MIT as our source for the algorithm utilized and description that follows. 
+Poisson problems come up frequently across applied mathematics, such as in fluid dynamics. The issue with the application of these is that we typically know $f(x)$, and want to find $u(x)$. This is the motivation for this repository and project. 
+
+To find $u(x)$ given $f(x)$, we implement the well-studied and documented red-black Gauss-Seidel iterative method. We reference lecture materials from MIT as our source for the algorithm utilized and description that follows. This reference is listed in `write/references.md`.
 
 The idea of the red-black Gauss-Seidel algorithm is to update the even unknowns of $x$ first, which is the "red" porition of the implementation, and then the odd unknowns of $x$ second, which is the "black" portion of the implementation. The trick is the update of the black portion uses the already updated red portion for its approximation. This process can be defined mathematically as follows:
 
@@ -23,7 +25,9 @@ $x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^k + x_{i-1}^k + \Delta x^2 b_i\right)$. \
 for all odd entries of $x$, \
 $x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^{k+1} + x_{i-1}^{k+1} + \Delta x^2 b_i\right).$ 
 
-Throughout this project, we refer to the "red" porition as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
+Note that every implementation of the red-black Gauss-Seidel algorithm in this project initializes $x$ as a vector of zeros. Throughout this project, we refer to the "red" portion as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. 
+
+Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
 
 $$ \text{number of operations} = \frac{M}{2}\times4\times2\times2\times I = M\times8\times I $$
 
@@ -92,11 +96,55 @@ This test helps us to know that our code is right because the black update shoul
 
 `test_apply_algorithm_serial` -- Tests that applying a single iteration of the algorithm in serial for manufactured values yields the expected updates. This test helps us to know that our code is right because we verify the serial results against the parallel results in an integration test, and independently checking the accuracy of the serial results helps us to trust that this integration test is a good evaluation of our code's correctness. 
 
+`test_allocate_vecP` -- Tests that the `allocate_vectorP` function behaves as we would expected it to. The working aspects of that function compute height_local, which we expect to be $M$/size. Thus, by initialiing a random rank and given $M$ and size, we can confirm that height_local is what we expect. This test helps us know our code is right because it verifies that all of our local vectors are the size we want them to be, thus confirming that there is no overlap in data between the processors. There are no major limitations to this test.
+
+`test_initVecP` -- Tests that the `initialize_vectorP` function behaves as we would expect. That function pulls out height_local and sets the memory using memset. Then, this unit tests confirms that height_local is set to what we expect it to be, and that memset is setting the data to the values we expect. This tests helps us know our code is right by confirming that when we initialize a vectorP structure, it is the size we expect and the local data is initialized to the values we expect. This confirms that each processor is getting data of size we want and does not contain any garbage values to start. There are no major limitations to this test.
+
+`test_deallocate` -- Tests that the `deallocate_vectorP` function behaves as we expect. Our unit test calls that function on a vectorP struct, then confirms that everything that function should do is done. This helps us confirm that our code is correct by ensuring we are properly cleaning our structures and memory after usage, which is a critial part of parallel computing. There are no major limitations to this test.
+
+`test_error` -- Tests that the `check_error` function behaves as expected. Our unit test creates two float pointers of size 5 filled with the same values, then computes the norm2 error between them using the `check_error` function. This error should be zero, as the two inputs are identical, and the unit test confirms this. This test helps us know our code is right because it confirms that our error checking is done properly, which is a critical part of our visual results and integration tests. There are no major limitations to this test.
+
 ### Integration tests
 
 `test_compare_gauss_seidel_serial_parallel` -- Runs the full parallelized Gauss-Seidel algorithm and the full serial Gauss-Seidel algorithm and compares the results. Succeeds if the results match to a prescribed tolerance, and fails if they do not. This test helps us to know that our code is right by ensuring that parallelizing our serial implementation did not change the output. 
 
 `test_gauss_seidel_serial` -- Runs the full serial Gauss-Seidel algorithm for a fixed (high) number of iterations and ensures that the results match the expected value for solving the Poisson problem by hand. This test helps us to know that our code is right because we verify the serial results against the parallel results in another integration test, and independently checking the accuracy of the serial results helps us to trust that this integration test is a good evaluation of our code's correctness. 
+
+`test_convergence_of_parallel` -- Runs the full parallelized Gauss-Seidel algorithm and confirms that the algorithm converges to a value. This test helps us confirm that our code is right because, if our answers for $x$ did not converge, we could not be confident in the solution, let alone the algorithm. One limitation of this test is that it only checks the norm2 difference between the current iteration and the last. Thus, it would be impossible to know, using this test, if the solution diverges for later iterations, or somewhere between the beginning and end. However, the latter of those concerns can be alleviated by referring to the plot of error vs. iteration in `write/images/error.png`.
+
+`test_error_output` -- Runs the full parallelized Gauss-Seidel algorithm and writes the error of each iteration to `results/error,txt`. The error is computed using `matrix_multiply_P` and multiplying our Laplacian by the current iterations approximation of $x$ to obtain an approximation of $b$. Then, we calculate the norm2 error of that approximation of $b$ with the real $b$. Through this, we can confirm that our algorithm and implementation converges to zero, implying that we are reaching the solution of interest and that it is correct. The only major limitation of this test is that the Laplacian and the function used to multiply the Laplacian and the $x$ approximation could be incorrect, but both are tested rigourously. 
+
+## Question 4
+
+### (6%) Describe the aspect of your code you chose to visualize to understand (and quickly check) whether the code is be behaving as expected. What did you visualize? How did you do this? How do you know it should look like this? Include some of the figures you produced
+#### Error Plot of Approximation 
+The first aspect of our code we chose to visualize was the error of our approximation of $x$ as the number of iterations increased. We computed this error as follows. 
+
+We know what $b$ is (a vector of ones), we know what $L$ is (finite difference matrix for the second derivative, as described in question one), and we are approximating $b$. Thus, we can check how close our approximation for $x$ is to $x$ by computing $b_{\text{approx}$} as:
+
+$$ Lx_{\text{approx}} = b_{\text{approx}}. $$
+
+Then, we can compute the norm 2 error of $b_{approx}$ for each iteration as
+
+$$ \text{norm2} = \frac{||b_{\text{approx}} - b||_2}{||b||_2}. $$
+
+Then, we can plot the error vs iteration number. We utilize our integration test that calculates these values per iteration, which writes the computed norm2  per iteration to ```results/error.txt```. Using ``` scriptsForVisualization/plotError.py ```, we read the text file and plot the norm2 values using matplotlib's $\text{semilog-}y$ plot. We expect that this plot should approach zero, as the algorithm should converge to the correct solution. The gauss-Seidel method converges linearly, so we can expect a linear curve on a $\text{semilog-}y$ plot. Our results are as follows, and are as expected.
+
+ ![Gauss Seidel Error Plot](images/error.png)
+
+ #### Visualization of the red-black Gauss Seidel Method
+This visualization is actually a movie in ```.avi``` format. Please download ```writeup/images/gaussSeidelVis.avi``` (or `writeup/images/gaussSeidelVis.mp4`) from this Github repo to view the movie. Note the video uses the verbage "globalData", which is the structure name we used for $x$ in our parallel algorithm. The movie was made as follows. 
+
+Using ```scriptsForVisualization/visGSP.c```, we ran our parallel algorithm for five iterations and wrote out $x$ at the beginning of each iteration, after the red algorithm, and after the black algorithm to ```results/change_over_iterations.txt``` and ```results/COIMatrix.txt```. The first file includes words that state where the data is coming from (iteration count, beginning/red/black step) and the second file includes the same data without words. This was done so that we could feed ```COIMatrix.txt``` into ```scriptsForVisualization/project2Vis.m``` with ease. Within ```scriptsForVisualization/project2Vis.m```, the following occurs. 
+
+First, we read our data from ```COIMatrix.txt``` and save it. Then, we replicate the data into another variable we call ```data_clean```, where we go through and set each entry of the matrix to $0$ if there is no difference between it and the entry in the row directly above it. We do this as we utilize spy plots to plot our data changing, and if the data has an entry of zero, then it won't plot a point that hasn't been updated. This way, we can use ```data_clean``` to visually show what entries are being updated.  We make a base set of data called ```spy_mat``` to plot for at the beginning of each plot step, since some of the data entires have values of zero and thus won't show on the spy plot. 
+
+After a lot of formatting and prepping for video writing, we loop through each row of our original data and our "cleaned" data. Since we know which rows account for $x$ after each update\step by design (beginning, red, black, beginning, red, black, ...), we can use if statements to help plot the data changing using spy charts. 
+
+For each $i$, we start by plotting ```spy_mat``` in the color cyan, which represents each entry of $x$. Then, we use more conditionals. If we are on a row indexed by $i$ that was written after a black update, we spy plot that row of ``` data_clean``` in the color black. If the red entries of this row are the same as the red entires of the row above, they will not be plotted since we are using ```data_clean```. Similarly, if we are on a row indexed by $i$ that was written after a red update, we spy plot that row of ``` data_clean``` in the color red. In both cases, we use the original data to plot the value of that entry directly above the plot point. We format the text using color to really exemplify the changing of values. Note that, although these text entries are different colors, they come from the original data, not the cleaned data. Finally, if we are on a row indexed by $i$ that was written at the beginning of the iteration, we stay with simply plotting ```spy_mat``` as nothing is expected to be updated, and we write all the text from the original data in the color cyan, as this should be a step that nothing has changed after the last black update.
+
+We expect it iterate as follows. The even entries should turn from cyan to red, and their values should change. The odd entries should stay cyan, and not change value. Then, the odd entries should change from cyan to black, and their values should change. The even entries should stay cyan, and not change value. We expect this as it is how our code *should* be updating $x$. If this code showed us something different, we would know quickly that there is a bug in our code. After a quick visual scan of the original data, we can confirm that our code works as expected, but the movie is a nice way to see it. One can see upon download that the movie behaves as we expect!
+
 
 ## Question 5
 
@@ -107,11 +155,15 @@ To implement our weak scalability test, we designed ``` code/weak_scalability.sh
 
 |    Number of Threads ($P$)  |   Size of Problem      |    $T_p$     |   $E_p$     | Number of Iterations ($I$)|
 |:----------------------------:|:----------------------:|:------------:|:----------:|:-------------------------:|
-|              1               |          8             |    0.083730  |      1     | 117                       |    
-|              2               |          16            |    0.081714  | 1.0247     | 388                       |     
-|              4               |          32            |    0.081263  | 1.0304     | 1322                      |   
-|              8               |          64            |    0.082683  | 1.0127     | 4585                      |      
-|              16              |          128           |    0.094452  | 0.88648    | 15837                     |  
-|              32              |          256           |    0.167308  | 0.50045    | 54001                     | 
+|              1               |          8             |    0.079152  |      1     | 117                       |    
+|              2               |          16            |    0.082889  | 0.9549     | 388                       |     
+|              4               |          32            |    0.084643  | 0.9351     | 930                       |   
+|              8               |          64            |    0.094880  | 0.8342     | 989                       |      
+|              16              |          128           |    0.085676  | 0.9239    | 1184                       |  
+|              32              |          256           |    0.096074  | 0.8239    | 1129                       | 
 
-One will note that for $P = 2, 4$ and $8$ perform rather well, with an efficency of #\approx 1$. However, for $P \geq 16$, our efficency drops dramatically. The most likely cause for this sudden drop is the reliance of this method on the necessary communication. There are 6 points of communication *per processor per iteration* for all processors except rank 0. For rank 0, there at $(P-1)*6$ communications *per iteration*, due to 2 sends to each processor, and 2 scatter/gathers to and from rank 0.   As one can see from the column depicting the number of iterations until convergence, the number of iterations as the problem gets larger increases nonlinearly. For $P = 32$, rank 0 has $47616$ points of communication. This is a much larger number than $P = 2$, rank 0 has $12,416$ points of communication. One will note too that the recieves that are required (2 per iteration) would hold up some of the threads as they wait for the send. This would result in a lot of idle time for threads that are lower in the list of sending order. Another point of contention might be the writing of ```globalData_last``` at the beginning of each iteration, which is needed to confirm convergence and break the process before it reaches the maximum iterations. As the size of the problem gets larger, the more writes are necessary. One point of interest is that $P = 8$ is the most efficent by this standard. One possible explanation is that the size is perfect such that there is not much idle time between recieves and sends.
+One will note that, overall, our program perform rather well, with an effciency of $\approx 1$ for three out of five, and the other two having an effciency around $0.8$. One will note that it steadily drops except at $P = 16$, which performs rather well compared to the tests above and below it. 
+
+The most likely cause for a change in efficency is the reliance of this method on communication. There are 6 points of communication *per iteration* for all processors except rank 0 and rank $(P - 1)$. Rank $(P - 1)$ has 5 points of communication *per iteration*, as it does not participate in the send after the red algorithm. For rank 0, there at $(P-1)*4$ communications *per iteration*, due to 2 scatter/gathers to and from rank 0 and $(P - 1) + (P - 2)$ sends for each for loop before and after red/black implementation. So a total of $(P-1)*4 + (2P - 3)$ communication points *per iteration* on rank 0. Therefore, for $P = 32$, rank 0 has $206,607$ points of communication overall. This is a much larger number than for $P = 2$, where rank 0 has $1,940$ points of communication. One will note too that the recieves that are required (2 per iteration) would hold up some of the threads as they wait for the send. This would result in a lot of idle time for threads that are lower in the list of sending order. 
+
+Another point of contention might be the writing of ```globalData_last``` at the beginning of each iteration, which is needed to confirm convergence and break the process before it reaches the maximum iterations. As the size of the problem gets larger, the more writes are necessary. One point of interest is that $P = 2$ is the most efficent by this standard. One possible explanation is that the size is ideal such that there is not much idle time between recieves and sends and not much contributions to time in terms of writes.
