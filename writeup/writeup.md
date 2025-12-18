@@ -120,7 +120,7 @@ This test helps us to know that our code is right because the black update shoul
 #### Error Plot of Approximation 
 The first aspect of our code we chose to visualize was the error of our approximation of $x$ as the number of iterations increased. We computed this error as follows. 
 
-We know what $b$ is (a vector of ones), we know what $L$ is (finite difference matrix for the second derivative, as described in question one), and we are approximating $b$. Thus, we can check how close our approximation for $x$ is to $x$ by computing $b_{\text{approx}$} as:
+We know what $b$ is (a vector of ones), we know what $L$ is (finite difference matrix for the second derivative, as described in question one), and we are approximating $b$. Thus, we can check how close our approximation for $x$ is to $x$ by computing $b_{\text{approx}}$ as:
 
 $$ Lx_{\text{approx}} = b_{\text{approx}}. $$
 
@@ -151,7 +151,7 @@ We expect it iterate as follows. The even entries should turn from cyan to red, 
 ### (7%) Describe how you designed your strong and weak scalability tests (dimensions and number of processes). Fill out two tables with the headers (number of procs, weak test time, weak test efficiency) and (number of procs, strong test time, strong test efficiency). Comment on whether your efficiency changes, and make a case for what the biggest contributing factors may be to any slowdowns.
 
 #### Weak Scalability 
-To implement our weak scalability test, we designed ``` code/weak_scalability.sh```.  This code makes our Gauss Seidel executable, and then runs the code with $1, 2, 4, 8, 16,$ and $32$ threads with vectors of length $8, 16, 32, 64, 128$ and $256$, respectively. Note that this trend helps us judge how our code performs as we increase the number of compute resources avaliable to solve a growing problem size. Also note that the lenght of vectors is determined by taking the current number of threads and multiplying that number by $8$ ($ M = nthr * 8 $) and our number of threads is increase by a factor of two each step. By doing this, we can confirm that we are investigating how our code tackling growing problem sizes with a growing number of threads in a linear fashion. These are the results for the weak scaling. 
+To implement our weak scalability test, we designed ``` code/weak_scaling.sh```.  This code makes our Gauss Seidel executable, and then runs the code with $1, 2, 4, 8, 16,$ and $32$ threads with vectors of length $8, 16, 32, 64, 128$ and $256$, respectively. Note that this trend helps us judge how our code performs as we increase the number of compute resources avaliable to solve a growing problem size. Also note that the lenght of vectors is determined by taking the current number of threads and multiplying that number by $8$ ($ M = nthr * 8 $) and our number of threads is increase by a factor of two each step. By doing this, we can confirm that we are investigating how our code tackling growing problem sizes with a growing number of threads in a linear fashion. These are the results for the weak scaling. 
 
 |    Number of Threads ($P$)  |   Size of Problem      |    $T_p$     |   $E_p$     | Number of Iterations ($I$)|
 |:----------------------------:|:----------------------:|:------------:|:----------:|:-------------------------:|
@@ -167,3 +167,20 @@ One will note that, overall, our program perform rather well, with an effciency 
 The most likely cause for a change in efficency is the reliance of this method on communication. There are 6 points of communication *per iteration* for all processors except rank 0 and rank $(P - 1)$. Rank $(P - 1)$ has 5 points of communication *per iteration*, as it does not participate in the send after the red algorithm. For rank 0, there at $(P-1)*4$ communications *per iteration*, due to 2 scatter/gathers to and from rank 0 and $(P - 1) + (P - 2)$ sends for each for loop before and after red/black implementation. So a total of $(P-1)*4 + (2P - 3)$ communication points *per iteration* on rank 0. Therefore, for $P = 32$, rank 0 has $206,607$ points of communication overall. This is a much larger number than for $P = 2$, where rank 0 has $1,940$ points of communication. One will note too that the recieves that are required (2 per iteration) would hold up some of the threads as they wait for the send. This would result in a lot of idle time for threads that are lower in the list of sending order. 
 
 Another point of contention might be the writing of ```globalData_last``` at the beginning of each iteration, which is needed to confirm convergence and break the process before it reaches the maximum iterations. As the size of the problem gets larger, the more writes are necessary. One point of interest is that $P = 2$ is the most efficent by this standard. One possible explanation is that the size is ideal such that there is not much idle time between recieves and sends and not much contributions to time in terms of writes.
+
+#### Strong Scalability 
+To implement our strong scalability test, we designed ``` code/strong-scaling.sh```.  This code makes our Gauss Seidel executable, and then runs the code with $1, 2, 4, 8, 16,$ and $32$ threads with a vector of fixed length $512$. Note that this trend helps us judge how our code performs as we increase the number of compute resources avaliable to solve a fixed problem size. The results for the strong scaling are as follows: 
+
+|    Number of Threads ($P$)  |   Size of Problem      |    $T_p$     |   $E_p$     | Number of Iterations ($I$)|
+|:----------------------------:|:----------------------:|:------------:|:----------:|:-------------------------:|
+|              1               |          512             |    0.545152  |      1     | 179411                       |    
+|              2               |          512            |    0.768271  | 0.35477     | 179413                       |     
+|              4               |          512            |    0.636931  | 0.21396     | 106987                       |   
+|              8               |          512            |    0.246703  | 0.27620    | 32492                       |      
+|              16              |          512           |    0.105044  | 0.32434    | 10799                       |  
+|              32              |          512           |    0.065860  | 0.25865   | 4803                       | 
+
+Strong scaling efficiency is computed as follows: first, the serial time $T_s$ and each parallel time $T_p$ are recorded. Then, speedup for a given number of processes $S_p$ is given by $S_p = T_s / T_p$. Finally, strong efficiency is given by $S_p / P$, the ratio between the speedup and the number of processes. 
+
+The processors are doing the least amount of "useful work" for $P = 4$ processes. The overhead of coordinating between four processes is not offset by the benefits of applying red and black updates in parallel. $P = 2$ and $P = 16$ processes yield the best efficiency, similarly to the weak scaling test. For $P = 2$ processes coordinating between different processes does not require substantial extra overhead, and it's likely that $P = 16$ processes is where we hit the ideal ratio between the distribution of the algorithm work and the coordination work. Consistently, we see lower overall execution times with more processes. 
+
