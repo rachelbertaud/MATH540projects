@@ -1,5 +1,8 @@
+## For General Code
+In-Class Lab 04 \
+In-Class Project 01 \
 https://mpitutorial.com/tutorials/mpi-scatter-gather-and-allgather/ - used to debug scatter \
-https://user-web.icecube.wisc.edu/~dglo/c_class/printf.html - used for formatting print statements in gaussSiedelP.c \
+https://user-web.icecube.wisc.edu/~dglo/c_class/printf.html - used for help formatting print statements in gaussSiedelP.c 
 
 ## For MATLAB Vis Code
 1. https://www.mathworks.com/help/matlab/ref/videowriter.html#busy5fx-1-FrameRate - Learning how to use videowriter
