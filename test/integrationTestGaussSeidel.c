@@ -226,19 +226,18 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs, int max_iter
 		rhs.data[k] = 1.0;
 	}
 
-    	MPI_Status status;
+    MPI_Status status;
 
 	float *globalData;
 	// make global data last to compare each iteration to the previous
 	float *globalData_last;
 	if(rank == 0){
 		globalData = (float *)calloc(M,sizeof(float));
-		globalData_last = (float *)calloc(M,sizeof(float));
-		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
+		globalData_last = (float *)calloc(M,sizeof(float)); // will be updated at beignning of each iteration and used to check convergence
 	}
 
 	
-	int check_c = 0;
+	int check_c = 0; //convergence indicator 
 
 	for (iter = 0; iter < max_iters; iter++) {
 		//saving the pervious' iteration before manipulation
@@ -291,37 +290,29 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs, int max_iter
 
 				
 		if(rank == 0){
-			check_c = convergence_checker(globalData, globalData_last, check_c, M); 
+			check_c = convergence_checker(globalData, globalData_last, check_c, M); //call function to check convergence, will output indicator (0 no convergence, 1 convergence)
 		}
 					
 
-		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD); //broadcast if things are converging or not
 		// close file
-        	if (check_c) break;
+        if (check_c) break; //if things are converging, all ranks break.
 		
 		
  	}
 	if(rank == 0){
-		if(check_c == 0){
+		if(check_c == 0){ //if we never converge, output wrror statement
 			printf("ERROR: Algorithm did not converge within max iterations of %d \n", max_iters);
 			return 1;
 		}
 	}
 	
-	
+	// if we do converge, at what iteration? 
 	if(rank == 0){
 		printf("Convergence Test Results");
 		printf("---------------------------- \n");
 		printf("Total iteration count until convergence: %d \n", iter);
 	}
-	
-	flag = deallocate_vectorP(&localVec);
-        flag = deallocate_vectorP(&rhs);
-        
-	
-        if (rank == 0) {
-                printf("Test %d passed.\n",testID);
-        }
 	
 
 	
@@ -332,13 +323,19 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs, int max_iter
 		free(globalData);
  		free(globalData_last);
   	}
- 
+
+	// successful exit.
+	if (rank == 0) {
+            printf("Test %d passed.\n",testID);
+    }
+	
 	return 0;	
 }
 
 int test_error_output(int testID, int rank, int n_procs, int max_iters){
 	int flag; 
 
+	//open file to print error data into
 	FILE *filePtr;
 	
         filePtr = fopen("results/error.txt", "w"); // refernced from project one
@@ -346,6 +343,7 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
                 printf("ERROR in opening file in writeToFile \n");
                 return 1;
         }	
+	//add header to error data file
 	fprintf(filePtr, "Error at each iteration \n");
 
 	int M = 4;
@@ -373,6 +371,7 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 	for (k = 0; k < M_local; k++) {
 		rhs.data[k] = 1.0;
 	}
+	// make globalRHS -- this is used to verify out approximation is satifsfactorily close to the true RHS (globalRHS)
 	float* globalRHS;
 	if(rank == 0){
 		globalRHS = (float *)malloc(M*sizeof(float));
@@ -381,8 +380,8 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 		}
 	}
 	
-    	// print the data for each process in order
-    	MPI_Status status;
+    // print the data for each process in order
+    MPI_Status status;
 
 	// full array (will have space allocated only on root)
 	float *globalData;
@@ -394,13 +393,14 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 	int done = 0;
 	double norm2 = 0; 
 
+	// initalize Lap and rhs_check for later use
 	float* Lap;
-        float* rhs_check;
+    float* rhs_check;
 	if(rank == 0){
 		rhs_check = (float *)calloc(M,sizeof(float));
-        	Lap = (float *)calloc((M*M),sizeof(float));
+        Lap = (float *)calloc((M*M),sizeof(float));
 	
-        	flag = build_lap_1D_P(Lap, dx, M);
+        flag = build_lap_1D_P(Lap, dx, M); //build Laplacian!
 	}
 
 	for (iter = 0; iter < max_iters; iter++) {
@@ -448,26 +448,27 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 
 				
 		if(rank == 0){
-				
+			//multiply Lap and globalData, output is rhs_check
 			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
 
+			// check error between rhs_check and actual rhs (global RHS)
 			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
-			fprintf(filePtr, "%.10f \n", norm2);
+			fprintf(filePtr, "%.10f \n", norm2); // save error data to file
 			
-			if(fabs(norm2 - 0.0) < 5e-7) done = 1; 
+			if(fabs(norm2 - 0.0) < 5e-7) done = 1; // if we are within error tolerance, set break indicator to 1
 		}
 					
 
-		MPI_Bcast(&done, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		MPI_Bcast(&done, 1, MPI_INT, 0, MPI_COMM_WORLD); //broadcast break indicator
 		// close file
-        	if (done) break;
+        if (done) break; // if done = 1, all ranks break
 		
 		
  	}
 	
 	if(rank==0) fclose(filePtr);
 	if(rank ==0){
-		if(done == 0){
+		if(done == 0){ //if we never indicate a good approximation, print an error statement and exit
 			printf("ERROR: Algorithm never reached desired error tolerance in the given %d iterations. Check if algorithm converges or increase max iterations \n", iter);
 			return 1;
 		}
@@ -491,7 +492,8 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 		free(Lap);
 		free(rhs_check);
   	}
-	
+
+	//Successful exit
 	if (rank == 0) {
 		printf("Test %d passed.\n",testID);
 	}
@@ -528,7 +530,7 @@ int main(int argc, char** argv){
 	
 	MPI_Barrier(MPI_COMM_WORLD);
 
-	flag += test_convergence_of_parallel(testID, rank, n_procs, max_iters); // <testID, rank, n_procs, max_iters>
+	flag += test_convergence_of_parallel(testID, rank, n_procs, max_iters); 
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
 	MPI_Barrier(MPI_COMM_WORLD);
