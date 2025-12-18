@@ -1,4 +1,33 @@
 # Writeup
+## Question 1
+### (5%) Describe the serial algorithm that you are parallelizing. What problem is it aiming to address? Describe the algorithm with specific sentences or pseudocode. How many operations does the serial algorithm for a particular problem size?
+
+Our serial algorithm implements the Gauss-Siedel algorithm to solve the 1D Poisson problem. The Poisson problem is described as such:
+
+$$ \nabla^2 u(x) = f(x), $$ 
+
+where $\nabla^2$ is the Laplacian operator, $u(x)$ is the function of interest, and $f(x)$ is the resultant function. Note that this operator can be rewritten as:
+
+$$ \frac{\partial^2}{\partial x^2} u(x) = Lx = b,$$
+
+where $L$ is the matrix approximation of the second derivative, which we discretize using the second-order finite difference method with Dirichlet boundary conditions of 0, $x$ is a vector of $u(x)$, and $b$ is a vector of $f(x)$. All of our solutions assume that $f(x) = 1 \ \forall \ x$, or that every entry of $b$ is equal to $1$.
+
+Poisson problems come up frequently across applied mathematics, such as in fluid dynamics. The issue with the application of these is that we typically know $f(x)$, and want to find $u(x)$. To find $u(x)$ given $f(x)$, we implement the well-studied and documented red-black Gauss-Seidel iterative method to solve for $u(x)$. We reference lecture materials from MIT as our source for the algorithm utilized and description that follows. 
+
+The idea of the red-black Gauss-Seidel algorithm is to update the even unknowns of $x$ first, which is the "red" porition of the implementation, and then the odd unknowns of $x$ second, which is the "black" portion of the implementation. The trick is the update of the black portion uses the already updated red portion for its approximation. This process can be defined mathematically as follows:
+
+
+for iteration $k$, \
+for all even entries of $x$, \
+$x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^k + x_{i-1}^k + \Delta x^2 b_i\right)$. \
+for all odd entries of $x$, \
+$x_i^{k+1} = \frac{1}{2}\left(x_{i+1}^{k+1} + x_{i-1}^{k+1} + \Delta x^2 b_i\right).$ 
+
+Throughout this project, we refer to the "red" porition as the red algorithm and the "black" portion as the black algorithm. We assume in this project that we are only dealing with vectors $x$ of even size for simplicity. Thus, we can imagine if we have $M$ equal to the length of $x$, each algorithm is implemented $M/2$ times per iteration. We precompute $\Delta x^2$ before iterating, as this is constant. Therefore, each algorithm has 4 operations (two multiplications and two additions). Then, for a given $M$ and number of iterations, $I$,
+
+$$ \text{number of operations} = \frac{M}{2}\times4\times2\times2\times I = M\times8\times I $$
+
+Pulling an example from our weak scaling test, it took $2$ processors $388$ iterations ($I = 388$) to compute $x$ of size $16$ ($M = 16$). Thus, using our equation above, this took $49,664$ operations to complete.
 
 ## Question 2
 
@@ -43,9 +72,9 @@ After either a red or black update, we use `MPI_Gather` to gather the local data
 
 `test_apply_algorithm_red_parallel` -- Tests a single iteration of the parallel `apply_algorithm_red` function to verify that the results match our manual computation. `dx` is initialized to $1.0$, `localVec.data` is initialized to $[0, 0, 0, 0]$, `rhs` is initialized to $[1.0, 1.0, 1.0, 1.0]$, `localVec.pad_data` is initialized to $3.0$, and we assume that we are applying the algorithm for a rank that is not the last rank (so it should use the padding in its computation). The new values should be given by: 
 
-$x_1 = -0.5*(1.0*1.0 - 3.0) = 1.0$\
+$x_1 = -0.5\times(1.0\times1.0 - 3.0) = 1.0$\
 $x_2 = 0$\
-$x_3 = -0.5*(1.0*1.0 - 0) = -0.5$\
+$x_3 = -0.5\times(1.0\times1.0 - 0) = -0.5$\
 $x_4 = 0$
 
 This test helps us to know that our code is right because the red update should apply the Gauss-Seidel algorithm to the red values, but leave the black values unchanged if our parallelized scheme is to be successful. Verifying this for a small, controlled case gives us confidence that the code works correctly for other cases. 
@@ -53,9 +82,9 @@ This test helps us to know that our code is right because the red update should 
 `test_apply_algorithm_black_parallel` -- Tests a single iteration of the parallel `apply_algorithm_black` function to verify that the results match our manual computation. `dx` is initialized to $1.0$, `localVec.data` is initialized to $[0, 0, 0, 0]$, `rhs` is initialized to $[1.0, 1.0, 1.0, 1.0]$, `localVec.pad_data` is initialized to $3.0$, and we assume that we are applying the algorithm for a rank that is not the last rank (so it should use the padding in its computation). The new values should be given by: 
 
 $x_1 = 0$\
-$x_2 = -0.5*(1.0*1.0 - 0) = -0.5$\
+$x_2 = -0.5\times(1.0\times1.0 - 0) = -0.5$\
 $x_3 = 0$\
-$x_4 = -0.5*(1.0*1.0 - 3.0) = 1.0$
+$x_4 = -0.5\times(1.0\times1.0 - 3.0) = 1.0$
 
 This test helps us to know that our code is right because the black update should apply the Gauss-Seidel algorithm to the black values, but leave the red values unchanged if our parallelized scheme is to be successful. Verifying this for a small, controlled case gives us confidence that the code works correctly for other cases. 
 
