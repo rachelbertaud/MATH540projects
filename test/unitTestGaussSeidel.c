@@ -310,17 +310,6 @@ int test_error(int testID){
 		one[i] = 1.0;
 		two[i] = 1.0;
 	}
-	// print them to confirm there are what we think they are
-	for(int i = 0; i < 5; i++){
-		printf("one: ");
-		printf("%f \t", one[i]);
-	}
-	printf("\n");
-	for(int i = 0; i < 5; i++){
-		printf("two: ");
-		printf("%f \t", two[i]);
-	}
-	printf("\n");
 
 	//calculate error between them, should be zero as tehy are the same thing. 
 	double norm2; 
