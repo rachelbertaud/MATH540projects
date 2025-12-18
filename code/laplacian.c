@@ -9,59 +9,37 @@ int build_lap_1D(vector *aVector, float dx){
 	unsigned int Nx = aVector->Nx;
 	unsigned int Ny = aVector->Ny;
 
-	//assuming periodic BC
-	int counter = 0;
-	//for(int i=0;i<Ny;i++){
-		//int k = 0;
+	//assuming dirichlet = 0 BC
+
+
 		for(int j=0;j<Nx;j++){
 			int row = Nx*j + j;
 			if(j==0){
-				int row_lp = Nx*j + (Nx - 1);
+				int row_lp = Nx*j + (Nx - 1); // for right BC
 				aVector->data[row] = P;
-				//printf("P, j=%d, i=%d \n",j, i);
-				//print_vector(aVector);
+
 				aVector->data[row + 1] = E;
-				//printf("E, j=%d, i=%d \n",j, i);
-				//print_vector(aVector);
-				//aVector->data[row_lp] = W;
-				//printf("W,j=%d, i=%d \n",j, i);	
-				//print_vector(aVector);
-	//			k += 1;
-				counter += 1;
+
 			}
 			else if(j==(Nx-1)){
-				int row_rp = row - (Nx -1);
-				//printf("In Nx - 1 condition. j = %d \n", j); 
+				int row_rp = row - (Nx -1); //for left BC
+
 				aVector->data[row] = P;
-				//printf("P, j=%d, i=%d \n",j, i);
-				//print_vector(aVector);
+
 				aVector->data[row - 1] = W; 
-				//printf("W, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
-				//aVector->data[row_rp] = E;
-				//printf("E, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
-	//			k += 1;
-				counter += 1;
+
 			}
 			else{
-				//printf("Inside else condition, j =  %d \n",j);	
-				//printf("Current row value: %d \n", row);
-				aVector->data[row] = P;
-				//printf("P, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);                              
+
+				aVector->data[row] = P; //for middle (no BC)
+                            
 				aVector->data[row+1] = E;
-				//printf("E, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
+
 				aVector->data[row-1] = W;
-				//printf("W, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
-	//			k += 1;
-				counter += 1;
+
 			}
 		}
-	//}
-	//printf("Counter Final Value: %d \n", counter);
+
 	return 0;
 };
 
@@ -73,58 +51,35 @@ int build_lap_1D_P(float* Lap, float dx, int M){
 	int Nx = M;
 	int Ny = M;
 
-	//assuming periodic BC
-	int counter = 0;
-	//for(int i=0;i<Ny;i++){
-		//int k = 0;
+	//assuming dirichlet = 0 BC
+
 		for(int j=0;j<Nx;j++){
 			int row = Nx*j + j;
 			if(j==0){
-				int row_lp = Nx*j + (Nx - 1);
+				int row_lp = Nx*j + (Nx - 1); // left BC
 				Lap[row] = P;
-				//printf("P, j=%d, i=%d \n",j, i);
-				//print_vector(aVector);
+
 				Lap[row + 1] = E;
-				//printf("E, j=%d, i=%d \n",j, i);
-				//print_vector(aVector);
-				//Lap[row_lp] = W;
-				//printf("W,j=%d, i=%d \n",j, i);	
-				//print_vector(aVector);
-	//			k += 1;
-				counter += 1;
+
 			}
 			else if(j==(Nx-1)){
-				int row_rp = row - (Nx -1);
-				//printf("In Nx - 1 condition. j = %d \n", j); 
+				int row_rp = row - (Nx -1); //right BC
+
 				Lap[row] = P;
-				//printf("P, j=%d, i=%d \n",j, i);
-				//print_vector(aVector);
+
 				Lap[row - 1] = W; 
-				//printf("W, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
-				//Lap[row_rp] = E;
-				//printf("E, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
-	//			k += 1;
+
 				counter += 1;
 			}
 			else{
-				//printf("Inside else condition, j =  %d \n",j);	
-				//printf("Current row value: %d \n", row);
-				Lap[row] = P;
-				//printf("P, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);                              
+				Lap[row] = P; //middle (no BC)
+                           
 				Lap[row+1] = E;
-				//printf("E, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
+
 				Lap[row-1] = W;
-				//printf("W, j=%d, i=%d \n",j, i);
-                                //print_vector(aVector);
-	//			k += 1;
-				counter += 1;
+
 			}
 		}
-	//}
-	//printf("Counter Final Value: %d \n", counter);
+
 	return 0;
 };
