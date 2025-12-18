@@ -1,4 +1,4 @@
-data = readmatrix("results/COIMatrix.txt"); %referenced import text files matlab documentation
+data = readmatrix("../results/COIMatrix.txt"); %referenced import text files matlab documentation
 
 % now I am going to "clean" the data so that I can utilize spy to plot how
 % things are changing
@@ -18,7 +18,7 @@ base = zeros(1,8);
 
 
 
-v = VideoWriter("writeup/figs/gaussSeidelVis.avi"); %referenced from MATLABS videowriter documentation
+v = VideoWriter("../writeup/images/gaussSeidelVis.avi"); %referenced from MATLABS videowriter documentation
 v.FrameRate = 1;
 open(v)
 
@@ -55,7 +55,7 @@ for i = 1:1:15
             posx = [(j - 0.1)];
             posy = [0.75];
             txt = num2str(data(i,j)); % referenenced MATLABs text documetation for all of the text outputs
-            text(posx, posy,txt, 'Color','k')
+            text(posx, posy,txt, 'Color','k') 
         end
         for j = 1:2:8
             posx = [(j - 0.1)];

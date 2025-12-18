@@ -22,7 +22,7 @@ clean:
 	rm -f obj/visGSP
 	rm -f obj/integrationTestGaussSeidel
 	rm -f results/*.txt
-
+	rm -f slurm*
 
 visGSP:
 	mpicc -o obj/visGSP scriptsForVisualization/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
