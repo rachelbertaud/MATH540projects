@@ -133,7 +133,7 @@ Then, we can plot the error vs iteration number. We utilize our integration test
  ![Gauss Seidel Error Plot](images/error.png)
 
  #### Visualization of the red-black Gauss Seidel Method
-This visualization is actually a movie in ```.avi``` format. Please download ```writeup/images/gaussSeidelVis.avi``` from this Github repo. to view the movie. Note the video uses the verbage "globalData", which is the structure name we used for $x$ in our parallel algorithm. The movie was made as follows. 
+This visualization is actually a movie in ```.avi``` format. Please download ```writeup/images/gaussSeidelVis.avi``` (or `writeup/images/gaussSeidelVis.mp4`) from this Github repo to view the movie. Note the video uses the verbage "globalData", which is the structure name we used for $x$ in our parallel algorithm. The movie was made as follows. 
 
 Using ```scriptsForVisualization/visGSP.c```, we ran our parallel algorithm for five iterations and wrote out $x$ at the beginning of each iteration, after the red algorithm, and after the black algorithm to ```results/change_over_iterations.txt``` and ```results/COIMatrix.txt```. The first file includes words that state where the data is coming from (iteration count, beginning/red/black step) and the second file includes the same data without words. This was done so that we could feed ```COIMatrix.txt``` into ```scriptsForVisualization/project2Vis.m``` with ease. Within ```scriptsForVisualization/project2Vis.m```, the following occurs. 
 
