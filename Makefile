@@ -4,7 +4,7 @@ unitTest:
 
 integrationTest:
 	mpicc test/integrationTestGaussSeidel.c code/gaussSeidelPUtils.c code/vectorP.c code/gaussSeidel.c code/vector.c code/laplacian.c -o obj/integrationTestGaussSeidel -lm
-	mpirun -np 2 ./obj/integrationTestGaussSeidel
+	mpirun -np 2 ./obj/integrationTestGaussSeidel 50
 
 tests:
 	

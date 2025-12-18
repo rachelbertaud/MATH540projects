@@ -8,6 +8,6 @@ int matrix_multiply_P(float* A, float* x, float* b, int M);
 
 
 int allocate_error_checker(float* Lap, float* rhs_check, float dx, int M);
-int check_error(float* rhs_check, float* globalRHS, int M, FILE* filePtr);
+double check_error(float* rhs_check, float* globalRHS, int M, FILE* filePtr);
 int convergence_checker(float* globalData, float* globalData_last, int check_c, int M);
 #endif

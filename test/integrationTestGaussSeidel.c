@@ -301,26 +301,24 @@ int test_convergence_of_parallel(int testID, int rank, int n_procs, int max_iter
 		
 		
  	}
-
-	if(check_c == 0){
-		printf("ERROR: Algorithm did not converge within max iterations of %d", max_iters);
-		return 1;
+	if(rank == 0){
+		if(check_c == 0){
+			printf("ERROR: Algorithm did not converge within max iterations of %d \n", max_iters);
+			return 1;
+		}
 	}
 	
 	
 	if(rank == 0){
-		printf("Convergence Test Results")
+		printf("Convergence Test Results");
 		printf("---------------------------- \n");
 		printf("Total iteration count until convergence: %d \n", iter);
 	}
 	
 	flag = deallocate_vectorP(&localVec);
         flag = deallocate_vectorP(&rhs);
-        if(rank == 0){
-                free(globalData);
-                free(globalData_last);
-        }
-        	
+        
+	
         if (rank == 0) {
                 printf("Test %d passed.\n",testID);
         }
@@ -375,6 +373,13 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 	for (k = 0; k < M_local; k++) {
 		rhs.data[k] = 1.0;
 	}
+	float* globalRHS;
+	if(rank == 0){
+		globalRHS = (float *)malloc(M*sizeof(float));
+		for(int r = 0; r < M; r++){
+			globalRHS[r] = 1.0;
+		}
+	}
 	
     	// print the data for each process in order
     	MPI_Status status;
@@ -391,18 +396,14 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 
 	float* Lap;
         float* rhs_check;
-
-	rhs_check = (float *)calloc(M,sizeof(float));
-        Lap = (float *)calloc((M*M),sizeof(float));
-
-        flag = build_lap_1D_P(Lap, dx, M);
+	if(rank == 0){
+		rhs_check = (float *)calloc(M,sizeof(float));
+        	Lap = (float *)calloc((M*M),sizeof(float));
+	
+        	flag = build_lap_1D_P(Lap, dx, M);
+	}
 
 	for (iter = 0; iter < max_iters; iter++) {
-		if(rank == 0){
-			for(i=0; i < M; i++){
-				globalData_last[i] = globalData[i];
-			}
-		}
 		
 		apply_algorithm_red(rank, dx2, &localVec, &rhs);
 
@@ -451,7 +452,7 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
 			flag = matrix_multiply_P(Lap, globalData, rhs_check, M);
 
 			norm2 = check_error(rhs_check, globalRHS, M, filePtr);
-			fprintf(filePtr, "%f \n", norm2);
+			fprintf(filePtr, "%.10f \n", norm2);
 			
 			if(fabs(norm2 - 0.0) < 5e-7) done = 1; 
 		}
@@ -465,17 +466,18 @@ int test_error_output(int testID, int rank, int n_procs, int max_iters){
  	}
 	
 	if(rank==0) fclose(filePtr);
-	
-	if(done == 0){
-		printf("ERROR: Algorithm never reached desired error tolerance in the given %d iterations. Check if algorithm converges or increase max iterations", iters);
-		return 1;
+	if(rank ==0){
+		if(done == 0){
+			printf("ERROR: Algorithm never reached desired error tolerance in the given %d iterations. Check if algorithm converges or increase max iterations \n", iter);
+			return 1;
+		}
 	}
 	
 	if(rank == 0){
 		printf("Error Test Results \n");
 		printf("---------------------------- \n");
-		printf("Final Convergence Error: %e \n", norm2); // referenced class user website for %e call from wisc.edu
-		printf("Please refer to results/error.txt for all the error outputs");
+		printf("Final Convergence Error after %d iterations: %.10e \n", norm2, iter); // referenced class user website for %e call from wisc.edu
+		printf("Please refer to results/error.txt for each iteration's  error output and the figure in writeup for their graph. \n");
 	}
 
 
@@ -518,15 +520,23 @@ int main(int argc, char** argv){
 
 	flag = test_gauss_seidel_serial(testID, rank);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+	
+	MPI_Barrier(MPI_COMM_WORLD);
 
 	flag += test_compare_gauss_seidel_serial_parallel(testID, rank, n_procs);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+	
+	MPI_Barrier(MPI_COMM_WORLD);
 
 	flag += test_convergence_of_parallel(testID, rank, n_procs, max_iters); // <testID, rank, n_procs, max_iters>
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
 
+	MPI_Barrier(MPI_COMM_WORLD);
+
 	flag += test_error_output(testID, rank, n_procs, max_iters);
 	incrementTestCtr(flag, &nTestsPassed, &nTestsFailed, &testID);
+
+	MPI_Barrier(MPI_COMM_WORLD);
 		
 	if (rank == 0) {
 		printf("----GAUSS SEIDEL INTEGRATION TESTS----\n");

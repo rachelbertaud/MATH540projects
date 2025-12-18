@@ -61,7 +61,7 @@ int matrix_multiply_P(float* A, float* x, float* b, int M) {
 }
 
 
-int check_error(float* rhs_check, float* globalRHS, int M){
+double check_error(float* rhs_check, float* globalRHS, int M){
 	double sum_sub = 0;
 	double norm2 = 0;
 	double sum = 0;
@@ -90,7 +90,7 @@ int convergence_checker(float* globalData, float* globalData_last, int check_c, 
 		sum_sub += sq_diff;
 	}
 	norm2 = sqrt(sum_sub);
-	if(fabs(norm2) < 5e-5){
+	if(fabs(norm2 - 0.0) < 5e-7){
 		check_c = 1;
 	}
 	
