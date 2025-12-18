@@ -21,16 +21,15 @@ clean:
 	rm -f obj/unitTest*
 	rm -f obj/visGSP
 	rm -f obj/integrationTestGaussSeidel
-	rm -f results/error.txt
-	rm -f vis/change_over_iterations.txt
+	rm -f results/*.txt
 
 
 visGSP:
-	mpicc -o obj/visGSP vis/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
+	mpicc -o obj/visGSP scriptsForVisualization/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
 
 
 runVisGSP:
 	mpirun -np 4 ./obj/visGSP 8 1.0
 	cd vis
-	sbatch vis/matlabSubmit.sh
+	sbatch scriptsForVisualization/matlabSubmit.sh
 
