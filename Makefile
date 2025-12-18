@@ -30,6 +30,5 @@ visGSP:
 
 runVisGSP:
 	mpirun -np 4 ./obj/visGSP 8 1.0
-	cd vis
 	sbatch scriptsForVisualization/matlabSubmit.sh
 
