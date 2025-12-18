@@ -30,7 +30,7 @@ int main(int argc, char** argv){
 	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
-	int max_iters = 200;
+	int max_iters = 2000;
 	
 	int rank, n_procs;
 	MPI_Comm_size(MPI_COMM_WORLD, &n_procs);
@@ -61,15 +61,25 @@ int main(int argc, char** argv){
 
 	// full array (will have space allocated only on root)
 	float *globalData;
+	// make global data last to compare each iteration to the previous
+	float *globalData_last;
 	if(rank == 0){
 		globalData = (float *)calloc(M,sizeof(float));
+		globalData_last = (float *)calloc(M,sizeof(float));
 		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
 
-
+	
+	int check_c = 0;
 
 	for (iter = 0; iter < max_iters; iter++) {
-
+		//saving the pervious' iteration before manipulation
+		if(rank == 0){
+			for(i=0; i < M; i++){
+				globalData_last[i] = globalData[i];
+			}
+		}
+		
 		apply_algorithm_red(rank, dx2, &localVec, &rhs);
 
 		MPI_Gather(localVec.data, M_local, MPI_FLOAT, globalData, M_local, MPI_FLOAT, 0, MPI_COMM_WORLD);
@@ -111,8 +121,19 @@ int main(int argc, char** argv){
 			MPI_Recv(&localVec.pad_data, 1, MPI_FLOAT, 0, 2001, MPI_COMM_WORLD, &status);
 		}		
 
+				
+		if(rank == 0){
+			check_c = convergence_checker(globalData, globalData_last, check_c, M); 
+		}
+					
+
+		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
+		// close file
+        	if (check_c) break;
+		
+		
  	}
-	
+
 
 	ending = clock();
 	
