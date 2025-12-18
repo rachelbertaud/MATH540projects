@@ -315,18 +315,20 @@ int test_error(int testID){
 		printf("one: ");
 		printf("%f \t", one[i]);
 	}
-	printf{"\n");
+	printf("\n");
 	for(int i = 0; i < 5; i++){
 		printf("two: ");
 		printf("%f \t", two[i]);
 	}
-	printf{"\n");
+	printf("\n");
 
 	//calculate error between them, should be zero as tehy are the same thing. 
-	double norm2 = check_error(one, two, 5);
+	double norm2; 
+	int M = 5;
+	norm2 = check_error(one, two, M);
 
 	if(fabs(norm2 - 0.0) > 5e-10){
-		printf("ERROR: Check error not performing as expected.") //if error not basically zero, there is a problem
+		printf("ERROR: Check error not performing as expected."); //if error not basically zero, there is a problem
 		return 1;
 	}
 
