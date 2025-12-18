@@ -14,7 +14,5 @@ Number in no particular order.
 11. `vector.h` -- Header file for `vector.c`. Defines the `vector` struct.
 12. `vectorP.c` -- Contains the required methods for vector operations and executing thte Gauss-Seidel algorithm to solve the Poisson problem in parallel.
 13. `vectorP.h` -- Header file for 'vectorP.c'
-14. `slurm-strong.out` -- Contains results from the strong scalability test.
-15. `slurm-weak.out` -- Contains results from the weak scalability test.
 16. `test.sh` -- Executes unit and integration tests. 
 17. `scriptsForVisualization` -- Contains required scripts for visualizing results. 
