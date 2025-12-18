@@ -22,10 +22,10 @@ plotError:
 visGSP:
 	mpicc -o obj/visGSP scriptsForVisualization/visGSP.c code/vectorP.c code/gaussSeidelPUtils.c code/laplacian.c -lm	
 
-
 runVisGSP:
 	mpirun -np 4 ./obj/visGSP 8 1.0
 	sbatch scriptsForVisualization/matlabSubmit.sh
+
 clean:
 	rm -f obj/gaussSeidelP
 	rm -f obj/unitTest*
