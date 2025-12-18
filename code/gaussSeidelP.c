@@ -18,15 +18,13 @@ int main(int argc, char** argv){
 	if(argc > 3 || argc == 0 || argc == 1){
 		printf("Should call as exectutable <number-of-entries-in-global-array> <dx> \n");
 	}
-	//printf("argc : %d \n", argc);
+	
 	int M = atoi(argv[1]);
 	if(M % 2 != 0){
 		printf("Number of entries needs to be an even number \n");
 	}; 
-	//printf("M : %d \n", M);
 
 	float dx = atof(argv[2]);
- 	//printf("dx: %f \n", dx);
 	float dx2 = pow(dx, 2);
 	
 	int i, j, iter, rank_iter;
@@ -66,7 +64,6 @@ int main(int argc, char** argv){
 	if(rank == 0){
 		globalData = (float *)calloc(M,sizeof(float));
 		globalData_last = (float *)calloc(M,sizeof(float));
-		//printf("Rank %d has data[0] before gather = %d \n",rank, data[0]);
 	}
 
 	
@@ -129,7 +126,7 @@ int main(int argc, char** argv){
 
 		MPI_Bcast(&check_c, 1, MPI_INT, 0, MPI_COMM_WORLD);
 		// close file
-        	if (check_c) break;
+        if (check_c) break;
 		
 		
  	}
@@ -141,12 +138,7 @@ int main(int argc, char** argv){
 		printf("Gauss-Seidel Results \n");
 		printf("---------------------------- \n");
 		printf("Total iteration count: %d \n", iter);
-		//printf("Global vec after full gauss-seidel:\n ");
-    		//for(j=0; j<M; ++j) printf("%f \t", globalData[j]);
-		//printf("\n");	
 	}
-
-	//ending = clock();
 
    	total_t = (double)(ending - beginning) / CLOCKS_PER_SEC;
 	
