@@ -7,6 +7,7 @@
 #include "vector.h"
 #include "laplacian.h"
 
+// updates red entries ("odd" indices) of localVec using the Gauss-Seidel algorithm
 int apply_algorithm_red(int rank, float dx2, vectorP *localVec, vectorP *rhs) {
 	int i;
 	for(i=0; i < localVec->height_local - 1; i+=2)
@@ -24,6 +25,7 @@ int apply_algorithm_red(int rank, float dx2, vectorP *localVec, vectorP *rhs) {
 	return 0;
 } 
 
+// updates black entries ("even" indices) of localVec using the Gauss-Seidel algorithm
 int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, vectorP *rhs) {
 	int j;
 	for(j=1; j < localVec->height_local; j+=2)
@@ -40,6 +42,7 @@ int apply_algorithm_black(int rank, int n_procs, float dx2, vectorP *localVec, v
 	}
 }
 
+// computes Ax and stores the result in b
 int matrix_multiply_P(float* A, float* x, float* b, int M) {
     int i, j;
     int Nx = M;
@@ -56,7 +59,7 @@ int matrix_multiply_P(float* A, float* x, float* b, int M) {
     return 0;
 }
 
-
+// computes the norm 2 error between globalRHS and rhs_check
 double check_error(float* rhs_check, float* globalRHS, int M){
 	double sum_sub = 0;
 	double norm2 = 0;
@@ -74,6 +77,7 @@ double check_error(float* rhs_check, float* globalRHS, int M){
 	return norm2; 
 }
 
+// determines whether or not the guess has converged, to a tolerance of 5e-7
 int convergence_checker(float* globalData, float* globalData_last, int check_c, int M){
 	// confirming convergence and forcing to break once converged
 	double sum_sub = 0;
@@ -87,7 +91,7 @@ int convergence_checker(float* globalData, float* globalData_last, int check_c, 
 	}
 	norm2 = sqrt(sum_sub); //calculate norm2 difference
 	if(fabs(norm2 - 0.0) < 5e-7){ //if norm2 difference close to zero
-		check_c = 1; //set break indictor to 1
+		check_c = 1; //set break indicator to 1
 	}
 	
 	return check_c; // return break indicator

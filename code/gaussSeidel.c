@@ -3,6 +3,7 @@
 #include <math.h>
 #include "vector.h"
 
+// applies a single iteration of the Gauss-Seidel algorithm in serial
 int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     int i, j;
 
@@ -30,6 +31,7 @@ int apply_algorithm(vector *rhs, vector *target_vec, float dx) {
     }
 }
 
+// computes A*target_vec and stores the result in result_vec
 int matrix_multiply(vector *A, vector *target_vec, vector *result_vec) {
     int i, j;
 
@@ -44,16 +46,4 @@ int matrix_multiply(vector *A, vector *target_vec, vector *result_vec) {
     }
 
     return 0;
-}
-
-int check_convergence(vector *lap, vector *guess, vector *RHS) {
-    vector result;
-
-    int resultLength = lap->Ny;
-
-    init_vector(&result, 1, resultLength);
-
-    matrix_multiply(lap, guess, &result);
-
-    // check norm of result - RHS
 }
