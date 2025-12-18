@@ -15,7 +15,7 @@ module load apps/matlab/2024a
 
 #make sure we are in the right directory
 cd $PWD
-cd scriptsForVisualization
+cd code/scriptsForVisualization
 
 #run our matlab code
 matlab -nodisplay -nodesktop -r "run ./project2Vis.m ; quit"

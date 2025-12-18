@@ -3,10 +3,10 @@
 #include <mpi.h>
 #include <math.h>
 #include <time.h>
-#include "../code/vectorP.h"
-#include "../code/gaussSeidelPUtils.h"
-#include "../code/vector.h"
-#include "../code/laplacian.h"
+#include "../vectorP.h"
+#include "../gaussSeidelPUtils.h"
+#include "../vector.h"
+#include "../laplacian.h"
 
 int main(int argc, char** argv){
 
