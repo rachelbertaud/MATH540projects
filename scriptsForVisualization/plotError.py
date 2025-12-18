@@ -18,5 +18,5 @@ iters = range(domain_length)  #define domain as the range of the legnth, this ou
 plt.semilogy(iters, error) #plot error vs iteration on semilogy axis
 plt.xlabel("Iteration Number")
 plt.ylabel("Log of Norm 2 Error")
-plt.title("Norm 2 Error of Approximation using Gauss-Seidel in Parallel with 4 Processors") 
+plt.title("Norm 2 Error of Approx. using Gauss-Seidel in Parallel with 4 Proc.") 
 plt.savefig(FigName) #save figure to writeup/images/error.png
