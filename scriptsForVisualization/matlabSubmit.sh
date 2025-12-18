@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH -n 1
-#SBATCH -t 00:10:00
+#SBATCH -t 01:00:00
 #SBATCH -J project2vis
 #SBATCH -o slurm.%j.out
 #SBATCH -e slurm.%j.err
