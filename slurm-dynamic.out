@@ -1,0 +1,29 @@
+Running dynamic weak scaling test
+Job ran on: c080
+gcc test/pointSim.c code/material.c code/checkPt.c code/simulation.c code/suite.c -o obj/pointSim -lm -fopenmp
+Sat Nov 22 07:14:16 PM MST 2025: Start loop
+---------------------------------------------
+Run pointSim with 1 threads
+Dynamic time (s) is: 5.848939e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 2 threads
+Dynamic time (s) is: 3.953001e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 4 threads
+Dynamic time (s) is: 3.019929e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 8 threads
+Dynamic time (s) is: 2.625036e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 16 threads
+Dynamic time (s) is: 2.394338e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 32 threads
+Dynamic time (s) is: 2.312428e+00 
+---------------------------------------------
+Sat Nov 22 07:14:36 PM MST 2025: End loop

@@ -1,0 +1,29 @@
+slurm-54212667.out running static weak scaling test
+Job ran on: c080
+gcc test/pointSim.c code/material.c code/checkPt.c code/simulation.c code/suite.c -o obj/pointSim -lm -fopenmp
+Sat Nov 22 07:20:03 PM MST 2025: Start loop
+---------------------------------------------
+Run pointSim with 1 threads
+Static time (s) is: 6.238583e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 2 threads
+Static time (s) is: 3.781677e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 4 threads
+Static time (s) is: 2.911202e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 8 threads
+Static time (s) is: 2.561195e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 16 threads
+Static time (s) is: 2.377661e+00 
+---------------------------------------------
+---------------------------------------------
+Run pointSim with 32 threads
+Static time (s) is: 2.295986e+00 
+---------------------------------------------
+Sat Nov 22 07:20:23 PM MST 2025: End loop
